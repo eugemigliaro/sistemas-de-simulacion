@@ -1,0 +1,118 @@
+# Decisiones del TP final — Evacuación con fuerza social, manada y visibilidad
+
+La consigna está en [consigna.md](consigna.md). Las decisiones en las que el grupo modificó la recomendación del agente están en [recomendaciones-modificadas.md](recomendaciones-modificadas.md); acá figuran todas, con su fuente o su justificación. Lo marcado como **inferencia** no está en la consigna ni en los papers.
+
+## Sistema
+
+- Sala del TP5: L = 50 m, puerta de d = 0,8 m centrada en la pared y = 0, N = 500 (salvo el barrido de N del estudio 1). Radios uniformes en [0,18; 0,25] m y v_d = 1,5 m/s [TP05, p. 3]. El grupo eligió esta sala, en lugar de la de 15 m de la figura 3 de [B26, p. 4], para comparar con el TP5.
+- Masa proporcional al área, m_i = 80 kg·(r_i/0,215 m)², como en el TP5, donde la cátedra la aceptó (consulta del 06/11).
+- τ = 0,5 s, k = 1,2·10⁵ N/m y κ = 2,4·10⁵ kg/(m·s) [B26, p. 2].
+- Targets y retiro como en el TP5:
+  - Adentro, el punto más cercano del 60 % central de la puerta [B28, p. 4].
+  - Al cruzar la línea de la puerta, alejarse de ella (−ŷ debajo de la puerta).
+  - Retiro a 1 m de la puerta [TP05, p. 3].
+
+## Modelo
+
+### Fuerza social
+
+- Es A exp((r_ij − d_ij)/B) n_ij entre agentes y A exp((r_i − d_iW)/B) n_iW con las paredes y los marcos de la puerta [B26, pp. 1–2].
+- B = 0,08 m fijo [B26, p. 2]. Parisi lo confirmó ("entiendo que B queda fijo, perfecto").
+- A es el input del estudio 1; por defecto vale 2000 N, el del paper.
+- **Corte:** se ignora si la separación entre bordes supera 1 m. Con A = 2000 N vale ahí 0,0075 N, unas 3·10⁻⁵ veces la fuerza de deseo m v_d/τ ≈ 240 N. Se valida comparando el caudal con un corte de 2 m.
+- **Inferencia:** como no hay oclusión, la fuerza actúa también entre un agente que ya salió y uno adentro, a través de la pared. Solo pasa en el metro previo al retiro.
+
+### Visibilidad
+
+- Un agente ve la puerta cuando la distancia de su centro al segmento de la puerta es menor que d_vis, y desde entonces la recuerda.
+- No hay oclusión por otros agentes.
+- Al cruzar la línea de la puerta cuenta como que la vio.
+- El motor escribe `seen <t> <id>`; con t = 0 si arranca viéndola.
+
+### Dirección propia y reflexión
+
+- Cada agente sortea al principio una dirección propia al azar [B26, p. 4]. Lo hace con un generador aparte, así que con la misma semilla las posiciones y los radios son los del TP5, y las direcciones propias no dependen ni de d_vis ni de p.
+- El que ve la puerta arranca hacia ella; los demás, con v = v_d por su dirección propia.
+- **Reflexión** [B26, p. 4]: si el borde del agente está a menos de 0,5 m de una pared (o de un marco) y su dirección apunta hacia ella, e ← e − 2 (e·n) n.
+- La reflexión se dispara a distancia y no al contacto. Con A = 2000 N, la fuerza social de la pared iguala a la de deseo a B ln(A τ/(m v_d)) ≈ 0,17 m, así que el agente se frena antes de tocarla. El choque físico lo sigue resolviendo el SFM.
+
+### Manada
+
+- Regla: e ← Norm[(1 − p) e_propia + p ⟨e_j⟩] [B26, p. 3].
+- ⟨e_j⟩ es el versor de la suma de las direcciones deseadas de los vecinos adentro de la sala a menos de R = 5 m entre centros [B26, p. 4]. Incluye a los que ya ven la puerta, que apuntan hacia ella.
+- Sin vecinos, o si la suma se anula, queda e_propia.
+- **Revisión sincrónica cada Δt_d = 0,5 s** (propuesta del grupo), como el Δt de Vicsek en el TP2. Entre revisiones, la dirección deseada no cambia, así que el ritmo de la manada no depende del dt numérico. Δt_d = τ porque la velocidad tarda del orden de τ en seguir un cambio de la dirección deseada. Falta una prueba de sensibilidad con 0,25 y 1 s.
+- **Memoria:** abierto, ver más abajo. El motor admite las dos opciones (`--herd-memory 1|0`). También admite un ruido angular opcional por revisión (`--herd-noise eta`), apagado por defecto.
+
+### Atasco
+
+- Una corrida queda trabada si pasan 300 s seguidos sin salidas con alguien adentro que ya vio la puerta.
+- El reloj arranca en la última salida, o cuando aparece alguien que ve la puerta. Mientras solo quedan agentes buscándola, no corre: no están trabados.
+- Corrección del 01/12: la primera versión medía desde la última salida, y marcaba como trabada la corrida en el instante en que alguien veía la puerta después de una búsqueda de más de 300 s (p = 0, semilla 401, t = 2636 s).
+
+## Esquema numérico
+
+- TSDMD con Beeman, como en el TP5.
+- La aceleración inicial a(0) = a(−dt) se evalúa con el estado inicial, porque con fuerza social no es cero.
+- Cuando cambia la dirección deseada de algún agente (ve la puerta, se refleja o revisa su dirección), se reevalúa a(t_n) con los contactos del paso.
+- EDMD puro y el híbrido son los del TP5, sin cambios. Solo admiten A = 0 y visibilidad total.
+- dt: a validar con la fuerza social. En el TP5 se usó 2 ms.
+
+## Verificación del motor (01/12)
+
+- **Equivalencia con el TP5:** con A = 0 y visibilidad total, el motor reproduce exactamente las salidas, los cambios de modo y el fin de la corrida del motor del TP5. Se probó con TSDMD, EDMD e híbrido (N = 40 en 12 m), con TSDMD e híbrido (N = 60 en 50 m, incluida una corrida trabada) y con TSDMD (N = 500 hasta 200 s).
+- **Pruebas** (`cpp/tests/test_navigation.cpp` y `test_collision.cpp`):
+  - fuerza social: valor, tercera ley, corte, pared, suma con el resorte en contacto;
+  - choque frontal con fuerza social a 1,5 m/s: no se tocan y el rebote es elástico;
+  - visibilidad, reflexión (incluida una esquina) y manada (p = 1, 0,5 y 0, sincronía y radio);
+  - estado inicial;
+  - corrida chica: cada salida tiene antes su `seen`;
+  - criterio de atasco con agentes que buscan.
+- Las pruebas también pasan con los sanitizadores de memoria y de comportamiento indefinido. El post-proceso tiene sus pruebas en `python/tests`.
+
+## Pilotos (01/12)
+
+N = 500, dt = 2 ms, en `experiments/raw/piloto/` (sin versionar).
+
+| Caso | t_evac | Tiempo de reloj |
+|---|---|---|
+| A = 0 (TP5), semillas 401 y 402 | 1034 y 1029 s | 16 y 13 s |
+| A = 2000 N, semillas 401 y 402 | 236 y 256 s | 7 y 10 s |
+
+- Con A = 2000 N el caudal se multiplica por ~4: J/d ≈ 2,6 p/(m·s), por encima del rango experimental de 1,25 a 2 [T06, p. 22]. El A del estudio 1 queda entre 0 y 2000 N.
+- **Inferencia:** la fuerza social separa a los agentes antes del contacto, y sin contacto no hay fricción ni arcos.
+
+### La trampa de la memoria
+
+d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
+
+| Variante | Salen (de 500) | Última vez que alguien ve la puerta | t90 |
+|---|---|---|---|
+| Con memoria, p = 0,2 | 48–137 | 46–181 s | — |
+| Con memoria, p = 0,5 | 44–335 | 10–72 s | — |
+| Con memoria, p = 0,8 | 49–176 | 12–33 s | — |
+| Con memoria y ruido η = 1 rad, p = 0,5 | 47–429 | 18–101 s | — |
+| Sin memoria, p = 0 | 491–496 | 2219–2636 s | 418–456 s |
+| Sin memoria, p = 0,2 | 494–497 | 1192–1380 s | 308–358 s |
+| Sin memoria, p = 0,5 | 500 | 632–804 s | 215–281 s |
+| Sin memoria, p = 0,8 | 84–345 | 73–233 s | — |
+| Sin memoria, p = 1 | 49–178 | 11–32 s | — |
+
+- **Mecanismo**, visto en los cuadros de la semilla 401 con p = 0,5 y memoria:
+  - Desde los ~100 s, 165 agentes que nunca vieron la puerta quedan casi quietos (0,01–0,02 m/s) en la esquina inferior izquierda, a 25 m de la puerta.
+  - Los de adelante reflejan su dirección, pero los de atrás siguen apuntando a la esquina y los empujan.
+  - En cada revisión, la regla devuelve a todos hacia el promedio del grupo.
+- Con memoria, el consenso del grupo es absorbente para cualquier p > 0, y la manada termina en una pared o una esquina. Es lo que el paper anticipa para la manada pura [B26, p. 3].
+- Sin memoria, cada agente conserva el peso (1 − p) de su dirección propia. Hay un óptimo intermedio y una transición a la trampa para p alto.
+
+## Abierto: memoria de la dirección propia
+
+El grupo había decidido usar memoria. Con los pilotos, la memoria deja trabada a la manada con cualquier p, y el barrido de p no tendría resultados. Se consulta con el grupo.
+
+## Observables (acordados con la cátedra; ver consigna.md)
+
+- **En todos los estudios:** población N(t) → t90, el instante de la salida número ⌈0,9 N⌉.
+- **Estudio 1:** además, el caudal específico J/d, con J la pendiente entre el 10 % y el 90 % de las salidas.
+- **Estudio 2:** polarización de los que todavía no ven la puerta, v_a(t) = |Σ v_i/|v_i|| / n, con versores porque la rapidez no es constante → su media en el estacionario.
+- **Estudio 3:** agentes que todavía no vieron la puerta → tiempo de búsqueda, el instante en que la vio el 90 %. Se compara con t90.
+- Las corridas en las que no sale el 90 % se informan aparte: trabadas, o con la manada atrapada al llegar a t_max.

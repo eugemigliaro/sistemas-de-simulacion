@@ -1,0 +1,10 @@
+# Recomendaciones modificadas por el grupo
+
+Registro de las decisiones del TP final en las que el grupo contradijo o modificó la recomendación del agente de programación. Cada entrada dice qué se recomendó y por qué, qué se decidió y qué consecuencias tiene. Las demás decisiones están en [decisiones.md](decisiones.md).
+
+| Fecha | Decisión | Recomendación del agente | Decisión del grupo | Consecuencias |
+|---|---|---|---|---|
+| 2026-11-26 | Sala y N | Sala de 15 m con N = 90 y R = 5 m, como la figura 3 de [B26, p. 4], para que la manada tenga el mismo peso (h = πR²ρ ≈ 31 vecinos). | **La sala del TP5 (50 m) con N = 500**, para comparar con el TP5 y poder correr casos con su motor. | Con N = 500, h ≈ 16 vecinos. Las corridas son más largas, y la distancia de visibilidad del estudio de manada se escala a 7 m (los 2 m del paper por 50/15). |
+| 2026-12-01 | Estudios | Fuerza social, manada y agentes informados: los dos últimos con d_vis = 7 m fijo, contando cómo la manada transmite la información; las corridas con d_vis de 1 y 2 m son las más caras. | **Fuerza social, manada y visibilidad.** | Se descarta el de informados. El estudio de visibilidad necesita un t_max mayor para las distancias cortas. |
+| 2026-12-01 | Motor | Carpeta nueva con solo TSDMD, porque el punto extra parecía usar el motor del TP5. | **Copia completa del motor del TP5**, con EDMD y el híbrido: Parisi pidió el híbrido explícitamente, y el punto extra todavía no está definido. | El motor conserva los tres esquemas; EDMD y el híbrido solo admiten el modelo del TP5. |
+| 2026-12-01 | Dirección propia en la regla de manada | Fija: sorteada al principio y solo reflejada en las paredes. Con memoria y una revisión por paso, el resultado depende del dt. | **Con memoria** (la dirección deseada anterior) **y revisión cada Δt_d fijo**, para que p controle qué tan rápido se polariza la manada. | Los pilotos del 01/12 muestran que con memoria la manada queda atrapada en una esquina con cualquier p (ver decisiones.md). Pendiente de revisión con el grupo. |
