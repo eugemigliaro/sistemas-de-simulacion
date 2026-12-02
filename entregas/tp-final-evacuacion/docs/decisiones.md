@@ -168,6 +168,44 @@ t90 en s. En B y B_sin salen los 500 en todas las corridas.
   - Con p = 1 no hay trampa, y el t90 baja con p y se satura desde p ≈ 0,2. No hay un óptimo intermedio.
   - Con la fija aparecen el óptimo y la trampa de la manada pura, como en [B26, p. 4].
 
+## Modelo nuevo propuesto: Vicsek con velocidades y paredes (02/12)
+
+Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Reemplaza a "Dirección propia y reflexión" y a "Manada", y deja sin efecto la discusión de la memoria. **Pendiente:** falta mandarle el cambio a Parisi, y el motor todavía no lo implementa.
+
+### Regla
+
+- **Manada:** la dirección deseada es la de la suma de las velocidades de los agentes que ve, más un ruido. Es el Vicsek del TP2 [T02, p. 42] con velocidades, que es lo que un agente puede observar, en lugar de direcciones deseadas.
+- **Vecinos:** los agentes adentro de la sala a menos de d_vis entre centros. d_vis pasa a ser la única distancia de percepción: puerta, paredes y vecinos. Desaparece R = 5 m.
+- **Suma de velocidades** (decisión del grupo): es una suma vectorial, así que pesa más el que camina y el que está trabado casi no pesa. Es la idea de la variante B.
+- **Pánico:** lo representa el ruido η. Desaparece p (decisión del grupo).
+- **Paredes: deslizar** (decisión del grupo, revisable). Si el agente ve una pared (está a menos de d_vis) y su dirección apunta hacia ella, se anula esa componente y sigue en paralelo. Si la manada va hacia adentro de la sala, se despega. El grupo eligió esta opción en lugar de la recomendada (ver [recomendaciones-modificadas.md](recomendaciones-modificadas.md)). **Alternativa si trae problemas:** proyectar siempre la dirección sobre la pared, de modo que el agente nunca se despega.
+- **Esquinas** (decisión del grupo): si la dirección apunta a dos paredes y se anula, el agente dobla. Sigue en paralelo a la pared nueva, alejándose de la esquina.
+
+### Supuestos del agente, a confirmar por el grupo
+
+- El agente se cuenta a sí mismo en la suma, como en Vicsek [T02, p. 42].
+- Se usa la velocidad instantánea en el instante de la revisión. Alternativa: el desplazamiento desde la revisión anterior, como en la variante B.
+- Ruido uniforme en [−η/2, η/2] [T02, p. 42], sorteado en cada revisión. La revisión sigue siendo sincrónica cada Δt_d = 0,5 s. η va de 0 a 2π.
+- Los que ya ven la puerta cuentan como vecinos: así se transmite la información. Sin oclusión.
+- Las paredes no se recuerdan: cuenta lo que el agente ve en ese instante. La puerta sí se recuerda.
+- Si la suma de velocidades se anula, queda la dirección anterior.
+- Estado inicial: dirección al azar con v_d, como hasta ahora.
+- "No informados" son los que todavía no vieron la puerta. El estudio de agentes informados sigue afuera.
+
+### Estudios
+
+- **Estudio 1:** sin cambios. Usa visibilidad total, así que la manada no interviene. Las validaciones del dt y del corte siguen valiendo.
+- **Estudio 2:** barrido de η con d_vis = 7 m, en lugar del barrido de p.
+- **Estudio 3:** barrido de d_vis, con η = 0 y con un η elegido en el estudio 2, en lugar de p = 0 y el p óptimo.
+
+### A mirar con los primeros pilotos
+
+Las tres son **inferencia**: todavía no hay corridas con esta regla.
+
+- **Polarización:** si los agentes recorren el perímetro en un mismo sentido, las velocidades de paredes opuestas se cancelan, y la polarización del TP2 puede dar baja con la manada ordenada.
+- **Estudio 3 con η = 0:** deslizando por las paredes y doblando las esquinas, un agente pasa frente a la puerta en menos de una vuelta para cualquier d_vis. El tiempo de búsqueda podría depender poco de d_vis.
+- **Choque de frente con η = 0:** dos grupos que se cruzan sobre una pared se frenan. Si la suma de velocidades se anula, cada uno mantiene su dirección y podrían quedar trabados.
+
 ## Observables (acordados con la cátedra; ver consigna.md)
 
 - **En todos los estudios:** población N(t) → t90, el instante de la salida número ⌈0,9 N⌉.
