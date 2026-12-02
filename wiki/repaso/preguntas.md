@@ -165,3 +165,7 @@
 124. ¿Cómo se garantiza que no se pierdan contactos ni aparezcan superposiciones al cambiar de esquema?
 125. ¿Qué curvas y escalares pide el Problema 2 para comparar los tres esquemas, y qué se mide en la misma computadora?
 126. ¿Qué dos variantes de escalamiento con N pide el Problema 2 y por qué separan densidad de tamaño?
+127. Según la devolución del TP5, ¿qué parte de la descripción del sistema va en la Introducción y qué parte en Simulaciones? ¿Por qué el esquema híbrido es una excepción a la guía?
+128. ¿Por qué un contador acumulado en el bucle del motor, como `agent_steps`, cuenta como observable calculado en el motor? ¿Cómo se obtiene la misma cifra en el post-proceso?
+129. ¿Qué diferencia hay entre graficar el número de agentes en cada esquema y la fracción en cada esquema? ¿Qué muestra la fracción después de los 35 s que el conteo no muestra?
+130. ¿Por qué un corte arbitrario de la simulación no debe fijar la escala del eje temporal de las curvas de población?

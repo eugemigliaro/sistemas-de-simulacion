@@ -60,6 +60,17 @@ La devolución aportada del TP3 (G7, nota 6,5) identifica mejoras aplicables a l
 
 La devolución también valora el estudio de rendimiento hasta $N=700$; los artefactos locales disponibles deben revisarse antes de usarlos como evidencia de ese rango [COR03]. Estas reglas complementan, sin sustituir, la consigna del TP4 y las guías [TP04, p. 1].
 
+## Lecciones de la devolución del TP5
+
+La devolución aportada del TP5 (G7, nota 7) repite dos errores de devoluciones anteriores y agrega criterios nuevos [COR05]. El contraste punto por punto con la entrega está en [Elusión, evacuación y TP5](elusion-evacuacion-y-tp5.md#devolución-de-la-entrega-problema-2).
+
+- **Errores repetidos:** la descripción del sistema particular volvió a aparecer en la Introducción, como en la D3 del TP3 [COR03]. Los observables volvieron a calcularse en el motor, como en el TP2 [COR02]. La guía penaliza los errores que se repiten de un trabajo al siguiente [GPRES, p. 3]. Esto incluye contadores acumulados en el bucle aunque solo sirvan para justificar una decisión de diseño.
+- **Qué va en la Introducción:** las ecuaciones del modelo, sin valores. Los valores de los parámetros y la geometría van en Simulaciones [GPRES, p. 2]. Cuando la consigna convierte el esquema numérico en el objeto de estudio, como el híbrido del TP5, su descripción matemática forma parte del modelo e integra la Introducción [TP05, p. 4] [COR05]. En Implementación queda la arquitectura del motor.
+- **Cubrir exactamente lo pedido:** verificar cada verbo de la consigna, como "graficar la fracción", y no un sustituto equivalente, como un conteo. Los estudios no pedidos van al apéndice [COR05]. Antes de mover un resultado, comprobar que la consigna no lo pida.
+- **Escalas de los ejes:** el rango tiene que ajustarse a los datos con significado físico. Un corte arbitrario de la simulación, como 300 s sin salidas, no debe fijar la escala. Las curvas superpuestas se distinguen con estilos de línea o marcadores [COR05].
+- **Sin texto redundante:** no repetir debajo de la figura lo que ya dicen sus títulos. No agregar ajustes no pedidos; si se ajusta, mostrar cómo se obtuvo el mejor ajuste [COR05] [GPRES, p. 2].
+- **Uso de IA:** la cátedra valoró que el grupo pudiera explicar el modelo en la clase siguiente, como señal de trabajo activo y uso correcto de la IA [COR05].
+
 ## Exposición oral
 
 La guía externa recomienda adaptar el nivel a la audiencia, reservar tiempo suficiente para la introducción, respetar estrictamente la duración y limitar ecuaciones y elementos visuales a los que sostienen las ideas principales [B02, p. 1] [B02, p. 2]. También recomienda ensayar en voz alta, mantener contacto visual y repetir o reformular las preguntas para toda la sala [B02, p. 3] [B02, p. 4].

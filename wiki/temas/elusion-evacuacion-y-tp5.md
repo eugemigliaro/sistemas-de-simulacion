@@ -154,6 +154,30 @@ Antecedentes en la bibliografía:
 - **CPM:** los agentes apuntan a un punto dentro del 60 % central de la puerta y, al cruzarla, reciben un target exterior [B28, p. 4]. El caudal específico simulado queda dentro del rango experimental de 1,25 a 2 p/(m·s) [B28, p. 5].
 - **Recuperar la velocidad deseada tras un choque:** en SFM sin fuerza social, la relajación hacia $v_d$ es exponencial con escala $\tau$ [T06, p. 31]. En CPM, el radio crece paso a paso [T06, p. 49]. **Inferencia:** en EDMD, la primera admite una solución analítica entre eventos; la segunda obliga a respetar la grilla de pasos del modelo.
 
+## Devolución de la entrega (problema 2)
+
+La entrega del Grupo 7 resolvió el problema 2 con el SFM sin fuerza social y obtuvo nota 7 [COR05]. Cada observación se contrastó con el PDF entregado, la consigna y el código de [`entregas/tp5-evacuacion/`](../../entregas/tp5-evacuacion/README.md). En la devolución, Dn es la página del PDF: D14, D25 y D31 contienen lo que la devolución les atribuye.
+
+| Observación [COR05] | Contraste con la entrega | Veredicto |
+|---|---|---|
+| Presentación sobrecargada, con demasiado texto y resultados no pedidos. | 42 diapositivas para 13 minutos; la propia D35 declara una "presentación de más de 13 minutos". D14, D28, D30 y D31 suman cuatro o cinco viñetas con cifras a la figura. La guía pide poco texto [GPRES, p. 1]. | Correcta. |
+| En la Introducción va el modelo abstracto; D3 y "los parámetros de la D42" van a Simulaciones. | D3 describe el sistema particular ($L$, $d$, $N=60$, $v_d$) y D4 tiene la tabla de parámetros ($\tau$, $k$, $\kappa$, radios, masa). La guía reserva la Introducción al modelo general y la configuración a Simulaciones [GPRES, p. 2]. Es el mismo error de la D3 del TP3 [COR03], y los errores repetidos se penalizan [GPRES, p. 3]. D42 es el apéndice del segundo target y no tiene parámetros del modelo: se lee como errata por D4. | Correcta, con errata (ver [dudas](../dudas-y-conflictos.md)). |
+| La mayor parte de Implementación es descripción del modelo y va en la Introducción, "como pedía el enunciado". | D7–D14 desarrollan la regla de choque, la recuperación de $v_d$ y el híbrido. Es lo que la consigna pide describir matemáticamente, con más tiempo que la introducción matemática habitual [TP05, p. 4]. La guía limita la Introducción a 3 diapositivas, sin métodos de resolución [GPRES, p. 2], pero la consigna tiene prioridad [GPRES, p. 1]. **Inferencia:** en Implementación quedan la arquitectura del motor (D15) y el integrador (D6). | Correcta (ver dudas). |
+| (a) 1/2: falta la fracción de partículas en cada esquema; D25 no es la fracción. | D25 muestra cuántos agentes hay en EDMD y en TSDMD (de 0 a 60), no la fracción que pide la consigna [TP05, p. 4]. El post-proceso ya reconstruía esos conteos desde los cambios de modo (`mode_counts`); faltaba dividir por los agentes adentro. | Correcta. |
+| (b) Curvas de población: el eje $x$ debería llegar a unos 110 s, no a 350 s; usar formatos que distingan las curvas superpuestas. | D26 llega a unos 380 s porque dibuja las corridas trabadas hasta el corte de 300 s sin salidas, un umbral arbitrario. La última salida de las corridas que terminan fue a los 108 s (TSDMD), 98 s (híbrido) y 117 s (EDMD) (`experiments/results/poblacion-corridas.csv`). Las tres medias se superponen con el mismo estilo de línea. | Correcta. Con EDMD, el eje tiene que llegar a unos 120 s. |
+| (c) y (d) hechos, pero desordenados. | El punto (c) quedó repartido entre D27, D28, D29 y D30. D28 tiene dos paneles chicos, de wall-clock y de costo. | Correcta. |
+| D29, D30 y D32 van al apéndice, como resultados no pedidos. | La consigna no pide D30 (costo pareado por semilla) ni D32 (patadas frente a relajación analítica). D29 ($t_{\rm evac}$ en función de $T^*$) sí la pide: el punto (c) exige graficar el tiempo de ejecución y el de evacuación en función del parámetro [TP05, p. 4]. | Correcta para D30 y D32. Para D29 contradice la consigna (ver dudas). |
+| D31: ajustes $N^\alpha$ no pedidos; repite debajo lo que ya está sobre cada figura. | La primera viñeta repite los títulos de los paneles. La consigna pide estudiar cómo escalan los tiempos [TP05, p. 4], no ajustarlos; además, todo ajuste debe mostrar cómo se obtuvo [GPRES, p. 2], y los exponentes se dieron sin método ni incertidumbre. | Correcta. |
+| No calcular observables en el motor: de `agent_steps` e `isolated_unrelaxed_steps` salen el 68,5 % y el 67 % de D14. | El motor acumula ambos contadores en el bucle (`cpp/src/hybrid.cpp:103-104`, `cpp/src/tsdmd.cpp:52`) y los escribe en el pie. `scripts/build_figures.py` calcula el 68,5 % con `agent_steps`. El 67 % está escrito a mano en el `.tex`, sin corrida registrada, pero mide lo mismo que `isolated_unrelaxed_steps`, que según `docs/decisiones.md` se "corrige en el motor". Es la observación del TP2 repetida [COR02]. Las dos cifras se podían obtener en el post-proceso: la primera, de los cambios de modo que el motor ya escribe; la segunda, de los cuadros, como la estimación del 87 % que figura en el registro de decisiones. | Correcta; error repetido. |
+
+**Faltas que la devolución no menciona** (contraste del grupo):
+
+- El punto (c) pide los valores de EDMD puro como referencia en los dos gráficos [TP05, p. 4]. D29 no los muestra. En el panel de wall-clock de D28, EDMD ($176\pm69$ ms) queda fuera del rango del eje, que corta en unos 125 ms.
+- El punto (d) pide tiempos de ejecución [TP05, p. 4], pero D31 grafica el costo por segundo simulado de todas las corridas, trabadas incluidas.
+- D14 mezcla resultados ("¿Por qué dos?" y "Cota del ahorro") dentro de la descripción del esquema.
+
+El [punto extra del TP final](../../entregas/tp-final-evacuacion/docs/consigna.md) repite el punto (c) con radios iguales y lo compara con la figura del TP5. Esa comparación tiene que corregir estas faltas. El motor `tpf` heredó los contadores del TP5.
+
 ## Referencias de la consigna
 
 - [1] SFM: Helbing, Farkas y Vicsek, *Nature* 407, 487–490 (2000), catalogado como B26.
