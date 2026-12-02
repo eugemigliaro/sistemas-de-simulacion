@@ -25,11 +25,14 @@ make test       # pruebas de C++ y de Python
 
 ```bash
 cpp/build/release/tpf evacuate --social-a 2000 --visibility 7 --panic 0.5 --seed 1 --dt 2e-3 --output corrida.txt
+cpp/build/release/tpf evacuate --social-a 2000 --visibility 7 --herd-model vicsek --herd-noise 1 --seed 1 --dt 2e-3 --output corrida.txt
 ```
+
+La primera usa la regla de manada de Helbing (`--panic`); la segunda, el modelo del grupo: Vicsek con las velocidades de los agentes a menos de d_vis, ruido η (`--herd-noise`) y paredes visibles evitadas (ver `docs/decisiones.md`).
 
 `tpf --help` lista todas las opciones. La salida tiene una cabecera `#` con los parámetros y un renglón `agent <id> <radio> <masa>` por agente. Después vienen, en orden de tiempo:
 
-- cuadros `frame <t> <adentro>`, cada `--output-dt`, con un renglón `<id> x y vx vy modo` por agente;
+- cuadros `frame <t> <adentro>`, cada `--output-dt`, con un renglón `<id> x y vx vy modo ex ey` por agente, donde (ex, ey) es la dirección deseada de los que no ven la puerta (0 0 si la ven);
 - los instantes de salida `exit <t> <id>`;
 - los instantes en que cada agente ve la puerta, `seen <t> <id>` (t = 0 si arranca viéndola);
 - en el híbrido, los cambios de modo `mode <t> <id> <modo>`.

@@ -9,7 +9,7 @@ Escribe experiments/raw/memoria/<izq>_vs_<der>.mp4, un fotograma por cada instan
 POSTERS y <izq>_esquina.png: la esquina inferior izquierda de la variante de la izquierda,
 ampliada (donde queda atrapada la manada con memoria).
 Uso: python scripts/anim_memoria.py [--comparar <izq> <der>] [--rerun] [--hasta <t>] [--solo-esquina]
-     variantes: memoria, fija, A, B, B_sin (ver piloto_memoria.py); --hasta: prueba corta
+     variantes: memoria, fija, A, B, B_sin (piloto_memoria.py), vicsek0, vicsek2, vicsek4; --hasta: prueba corta
 """
 from __future__ import annotations
 
@@ -47,27 +47,37 @@ SEES, BLIND = "#1baf7a", "#eb6834"      # ve la puerta / la busca
 INK, MUTED, WALL, GRID = "#0b0b0b", "#52514e", "#3a3936", "#dddcd8"
 FAR = np.array([-1e3, -1e3])
 
+HELBING = ["--panic", f"{PANIC:g}"]  # las variantes de la regla de Helbing usan p = PANIC
 # nombre: (opciones del motor, título, subtítulo, color)
 VARIANTS = {
-    "memoria": (["--herd-memory", "1"], "Con memoria", "la dirección propia es la deseada anterior", "#7b4fc9"),
-    "fija": (["--herd-memory", "0"], "Dirección propia fija", "sorteada al principio y reflejada en las paredes",
-             "#2a78d6"),
-    "A": (["--herd-memory", "1", "--herd-frustration", "0.15"], "A: memoria y frustración",
+    "memoria": ([*HELBING, "--herd-memory", "1"], "Con memoria", "la dirección propia es la deseada anterior",
+                "#7b4fc9"),
+    "fija": ([*HELBING, "--herd-memory", "0"], "Dirección propia fija",
+             "sorteada al principio y reflejada en las paredes", "#2a78d6"),
+    "A": ([*HELBING, "--herd-memory", "1", "--herd-frustration", "0.15"], "A: memoria y frustración",
           "el que no avanza (< 0,15 m/s) sortea otra dirección", "#b07a00"),
-    "B": (["--herd-memory", "1", "--herd-motion", "1", "--herd-frustration", "0.15"], "B: marcha y frustración",
-          "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
-    "B_sin": (["--herd-memory", "1", "--herd-motion", "1"], "B: marcha",
+    "B": ([*HELBING, "--herd-memory", "1", "--herd-motion", "1", "--herd-frustration", "0.15"],
+          "B: marcha y frustración", "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
+    "B_sin": ([*HELBING, "--herd-memory", "1", "--herd-motion", "1"], "B: marcha",
               "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
+    # Modelo del grupo (02/12): Vicsek con velocidades y paredes, con ruido eta.
+    "vicsek0": (["--herd-model", "vicsek", "--herd-noise", "0"], "Vicsek, η = 0",
+                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#7b4fc9"),
+    "vicsek2": (["--herd-model", "vicsek", "--herd-noise", "2"], "Vicsek, η = 2",
+                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
+    "vicsek4": (["--herd-model", "vicsek", "--herd-noise", "4"], "Vicsek, η = 4",
+                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
 }
 
 
 def simulate(name: str, rerun: bool) -> Path:
-    path = OUT / f"{name}_p{PANIC:g}_s{SEED}.txt.gz"
+    panic = f"_p{PANIC:g}" if "--panic" in VARIANTS[name][0] else ""
+    path = OUT / f"{name}{panic}_s{SEED}.txt.gz"
     if path.exists() and not rerun:
         return path
     OUT.mkdir(parents=True, exist_ok=True)
     command = [str(ENGINE), "evacuate", "--scheme", "tsdmd", "--agents", "500", "--dt", "0.002",
-               "--social-a", "2000", "--visibility", f"{VISIBILITY:g}", "--panic", f"{PANIC:g}",
+               "--social-a", "2000", "--visibility", f"{VISIBILITY:g}",
                "--seed", str(SEED), "--t-max", f"{T_MAX:g}", "--output-dt", f"{OUTPUT_DT:g}",
                *VARIANTS[name][0]]
     partial = path.with_suffix(".partial")
@@ -213,6 +223,7 @@ def main() -> None:
                            Line2D([], [], color=MUTED, linewidth=2.2, label="adentro"),
                            Line2D([], [], color=MUTED, linewidth=1.8, linestyle="--", label="sin ver la puerta")],
                   loc="upper right", ncol=2, frameon=False, fontsize=13)
+    panic_text = f"p = {comma(PANIC, 1)}, " if all("--panic" in VARIANTS[name][0] for name in chosen) else ""
     clock = figure.text(0.5, 0.015, "", ha="center", fontsize=15, color=INK)
 
     figure.canvas.draw()
@@ -256,7 +267,7 @@ def main() -> None:
                 a.set_data(times[: k + 1], inside_curve[: k + 1])
                 b.set_data(times[: k + 1], searching_curve[: k + 1])
             cursor.set_xdata([t, t])
-            clock.set_text(f"t = {comma(t)} s   (p = {comma(PANIC, 1)}, d_vis = {comma(VISIBILITY)} m, "
+            clock.set_text(f"t = {comma(t)} s   ({panic_text}d_vis = {comma(VISIBILITY)} m, "
                            f"N = {n}, semilla {SEED}; video a 15 veces el tiempo real)")
             figure.canvas.draw()
             writer.send(np.ascontiguousarray(np.asarray(figure.canvas.buffer_rgba())[:, :, :3]))

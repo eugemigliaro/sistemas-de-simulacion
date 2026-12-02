@@ -1,6 +1,7 @@
 // Fuerza social, visibilidad, reflexión de la dirección propia, regla de manada y
 // criterio de atasco del TP final.
 #include <cmath>
+#include <stdexcept>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -284,6 +285,121 @@ int main() {
         one[0].position += Vec2{0.0, -0.3};
         alone.herd(one, {0});
         CHECK_NEAR(one[0].heading.y, -1.0, 1e-12);
+    }
+
+    // ---------------------------------------------------------------- vicsek: paredes
+    {
+        // Sala de 20 m; la puerta va de x = 9,6 a 10,4 m en y = 0.
+        const double s = std::sqrt(0.5);
+        Vec2 e = avoid_walls(room, {10.0, 10.0}, {0.0, -1.0}, {}, 5.0);  // no ve ninguna pared
+        CHECK(e == (Vec2{0.0, -1.0}));
+        e = avoid_walls(room, {15.0, 3.0}, {s, -s}, {}, 5.0);  // ve la de abajo y va en diagonal: paralela
+        CHECK_NEAR(e.x, 1.0, 1e-12);
+        CHECK_NEAR(e.y, 0.0, 1e-12);
+        e = avoid_walls(room, {15.0, 3.0}, {s, s}, {}, 5.0);  // se aleja: no cambia
+        CHECK_NEAR(e.x, s, 1e-12);
+        CHECK_NEAR(e.y, s, 1e-12);
+        e = avoid_walls(room, {15.0, 3.0}, {0.0, -1.0}, {-0.1, -1.5}, 5.0);  // de frente: el lado de su velocidad
+        CHECK_NEAR(e.x, -1.0, 1e-12);
+        CHECK_NEAR(e.y, 0.0, 1e-12);
+        e = avoid_walls(room, {15.0, 3.0}, {0.0, -1.0}, {0.1, -1.5}, 5.0);
+        CHECK_NEAR(e.x, 1.0, 1e-12);
+        // Esquina: baja pegado a la pared izquierda (a 2 m) y ve la de abajo (a 3 m). Volver
+        // hacia la izquierda no está permitido: dobla hacia la derecha, alejándose de la esquina.
+        e = avoid_walls(room, {2.0, 3.0}, {0.0, -1.0}, {0.0, -1.5}, 5.0);
+        CHECK_NEAR(e.x, 1.0, 1e-12);
+        CHECK_NEAR(e.y, 0.0, 1e-12);
+        // En el centro con d_vis = 15 ve las cinco paredes y ninguna dirección las evita a
+        // todas: deja de contar los dos tramos de abajo (a 10,008 m) y puede bajar.
+        e = avoid_walls(room, {10.0, 10.0}, {0.0, -1.0}, {}, 15.0);
+        CHECK_NEAR(e.y, -1.0, 1e-12);
+        e = avoid_walls(room, {10.0, 10.0}, {1.0, 0.0}, {}, 15.0);  // hacia la derecha no: baja
+        CHECK_NEAR(e.x, 0.0, 1e-12);
+        CHECK_NEAR(e.y, -1.0, 1e-12);
+    }
+
+    // ---------------------------------------------------------------- vicsek: revisión
+    {
+        Params q = p;
+        q.agents = 5;
+        q.herd_model = HerdModel::Vicsek;
+        q.visibility = 3.0;
+        const Room room_q(q);
+        Navigation navigation(q, room_q);
+        // 0, 1 y 2 están a menos de 3 m entre sí; 3 está lejos y solo; 4 está quieto y solo.
+        // 1 ve la puerta: no se revisa, pero cuenta como vecino.
+        std::vector<Agent> agents{agent_at({10.0, 10.0}), agent_at({11.0, 10.0}), agent_at({10.0, 12.0}),
+                                  agent_at({16.0, 10.0}), agent_at({5.0, 15.0})};
+        for (Agent& a : agents) {
+            a.sees_door = false;
+            a.heading = a.own = {0.0, 1.0};
+        }
+        agents[1].sees_door = true;
+        agents[0].velocity = {1.0, 0.0};
+        agents[1].velocity = {0.0, 1.5};
+        agents[2].velocity = {0.0, 0.1};
+        agents[3].velocity = {-1.5, 0.0};
+        agents[4].velocity = {0.0, 0.0};
+        agents[4].heading = agents[4].own = {-1.0, 0.0};
+        const std::vector<std::size_t> all{0, 1, 2, 3, 4};
+        navigation.start(agents, all);
+        navigation.herd(agents, all);
+        CHECK(navigation.steer(agents, all));
+        const Vec2 sum{1.0, 1.6};  // él incluido
+        CHECK_NEAR(agents[0].heading.x, sum.x / norm(sum), 1e-12);
+        CHECK_NEAR(agents[0].heading.y, sum.y / norm(sum), 1e-12);
+        CHECK_NEAR(agents[2].heading.x, sum.x / norm(sum), 1e-12);  // 3 queda fuera de su alcance
+        CHECK(agents[1].heading == (Vec2{0.0, 1.0}));               // ve la puerta: no se toca
+        CHECK_NEAR(agents[3].heading.x, -1.0, 1e-12);               // solo: su propia velocidad
+        CHECK_NEAR(agents[4].heading.x, -1.0, 1e-12);               // suma nula: la anterior
+        CHECK(!navigation.steer(agents, all));                      // sin cambios hasta la próxima revisión
+
+        // Ruido: un agente solo que camina hacia +x gira a lo sumo eta/2 por revisión.
+        Params r = q;
+        r.agents = 1;
+        r.herd_noise = 1.0;
+        const Room room_r(r);
+        Navigation noisy(r, room_r);
+        std::vector<Agent> one{agent_at({10.0, 10.0})};
+        one[0].sees_door = false;
+        one[0].heading = one[0].own = {1.0, 0.0};
+        noisy.start(one, {0});
+        bool bounded = true;
+        bool moved = false;
+        for (int k = 0; k < 200; ++k) {
+            one[0].velocity = {1.5, 0.0};
+            noisy.herd(one, {0});
+            noisy.steer(one, {0});
+            const double angle = std::atan2(one[0].heading.y, one[0].heading.x);
+            bounded = bounded && std::abs(angle) <= 0.5 + 1e-12;
+            moved = moved || std::abs(angle) > 1e-6;
+        }
+        CHECK(bounded);
+        CHECK(moved);
+
+        // Opciones de Helbing con vicsek: error.
+        Params bad = q;
+        bad.panic = 0.5;
+        CHECK_THROWS(std::invalid_argument, validate(bad));
+    }
+
+    // ---------------------------------------------------------------- vicsek: corrida chica
+    {
+        Params q;
+        q.agents = 40;
+        q.side = 12.0;
+        q.seed = 3;
+        q.visibility = 3.0;
+        q.herd_model = HerdModel::Vicsek;
+        q.herd_noise = 0.5;
+        q.dt = 2e-3;
+        q.t_max = 2000.0;
+        std::ostringstream out;
+        Writer writer(&out);
+        const Summary s = simulate(q, initial_agents(q, Room(q)), writer);
+        CHECK(s.exited + s.remaining == q.agents);
+        CHECK(s.exited == q.agents);
+        CHECK(count_lines(out.str(), "seen ") == q.agents);
     }
 
     // ---------------------------------------------------------------- estado inicial

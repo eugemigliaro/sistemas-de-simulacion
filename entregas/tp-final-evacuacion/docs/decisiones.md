@@ -170,7 +170,7 @@ t90 en s. En B y B_sin salen los 500 en todas las corridas.
 
 ## Modelo nuevo propuesto: Vicsek con velocidades y paredes (02/12)
 
-Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Reemplaza a "Dirección propia y reflexión" y a "Manada", y deja sin efecto la discusión de la memoria. **Pendiente:** falta mandarle el cambio a Parisi, y el motor todavía no lo implementa.
+Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Reemplaza a "Dirección propia y reflexión" y a "Manada", y deja sin efecto la discusión de la memoria. **Pendiente:** la respuesta de Parisi al mail con el cambio. Implementado en el motor como `--herd-model vicsek` (02/12), sin borrar la regla de Helbing ni sus variantes.
 
 ### Regla
 
@@ -178,10 +178,16 @@ Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Re
 - **Vecinos:** los agentes adentro de la sala a menos de d_vis entre centros. d_vis pasa a ser la única distancia de percepción: puerta, paredes y vecinos. Desaparece R = 5 m.
 - **Suma de velocidades** (decisión del grupo): es una suma vectorial, así que pesa más el que camina y el que está trabado casi no pesa. Es la idea de la variante B.
 - **Pánico:** lo representa el ruido η. Desaparece p (decisión del grupo).
-- **Paredes: deslizar** (decisión del grupo, revisable). Si el agente ve una pared (está a menos de d_vis) y su dirección apunta hacia ella, se anula esa componente y sigue en paralelo. Si la manada va hacia adentro de la sala, se despega. El grupo eligió esta opción en lugar de la recomendada (ver [recomendaciones-modificadas.md](recomendaciones-modificadas.md)). **Alternativa si trae problemas:** proyectar siempre la dirección sobre la pared, de modo que el agente nunca se despega.
-- **Esquinas** (decisión del grupo): si la dirección apunta a dos paredes y se anula, el agente dobla. Sigue en paralelo a la pared nueva, alejándose de la esquina.
+- **Paredes** (decisión del grupo, 02/12). La dirección deseada es la más cercana a la de Vicsek que no tenga componente hacia ninguna pared (o marco de la puerta) que el agente ve, es decir, a menos de d_vis de su centro. Con una sola pared es deslizar: se anula la componente normal y sigue en paralelo. Si la manada va hacia adentro de la sala, se despega. El grupo eligió deslizar en lugar de la proyección recomendada (ver [recomendaciones-modificadas.md](recomendaciones-modificadas.md)).
+  - La dirección deseada cambia de golpe al ver la pared. La velocidad la sigue con τ, así que el agente avanza todavía v_n τ ≤ v_d τ = 0,75 m hacia la pared y queda caminando en paralelo entre d_vis − 0,75 m y d_vis de ella.
+  - **Esquinas:** no hace falta una regla aparte. Al llegar a la pared nueva, la paralela que vuelve hacia la anterior apunta a una pared que ve, así que la única permitida es la que se aleja de la esquina.
+  - **Llegada de frente:** entre las dos paralelas, la más alineada con su velocidad.
+  - **Si ninguna dirección evita todas las paredes que ve** (solo con d_vis > 25 m, cuando ve paredes opuestas), se dejan de contar las más lejanas hasta que alguna la evite. Ejemplo: con d_vis = 35 m, un agente en (16, 34) m vería las cuatro paredes sin ver la puerta (a 35,3 m).
+  - Se aplica en cada paso (como la vista de la puerta); la dirección de Vicsek se revisa cada Δt_d.
 
-### Supuestos del agente, a confirmar por el grupo
+### Supuestos del agente
+
+Implementados tal como están; el grupo no los objetó (02/12).
 
 - El agente se cuenta a sí mismo en la suma, como en Vicsek [T02, p. 42].
 - Se usa la velocidad instantánea en el instante de la revisión. Alternativa: el desplazamiento desde la revisión anterior, como en la variante B.
@@ -200,11 +206,31 @@ Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Re
 
 ### A mirar con los primeros pilotos
 
-Las tres son **inferencia**: todavía no hay corridas con esta regla.
+Anotado antes de las corridas; el resultado de los pilotos está más abajo.
 
 - **Polarización:** si los agentes recorren el perímetro en un mismo sentido, las velocidades de paredes opuestas se cancelan, y la polarización del TP2 puede dar baja con la manada ordenada.
 - **Estudio 3 con η = 0:** deslizando por las paredes y doblando las esquinas, un agente pasa frente a la puerta en menos de una vuelta para cualquier d_vis. El tiempo de búsqueda podría depender poco de d_vis.
 - **Choque de frente con η = 0:** dos grupos que se cruzan sobre una pared se frenan. Si la suma de velocidades se anula, cada uno mantiene su dirección y podrían quedar trabados.
+
+### Pilotos (02/12)
+
+`scripts/piloto_vicsek.py`: N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s, cuadros cada 1 s. Polarización: media de v_a en los cuadros con al menos 20 agentes buscando.
+
+| η | Salen (de 500) | t90 (s) | Búsqueda 90 % (s) | Polarización media |
+|---|---|---|---|---|
+| 0 | 500 | 202, 182, 220 | 124, 143, 153 | 0,91, 0,52, 0,94 |
+| 1 | 500 | 190, 188, 220 | 115, 134, 135 | 0,89, 0,42, 0,93 |
+| 2 | 500 | 207, 204, 242 | 199, 115, 223 | 0,86, 0,79, 0,88 |
+| 4 | 479–492 | 449, 432, 792 | 441, 426, 785 | 0,41, 0,38, 0,43 |
+| 2π | 184–200 | — | — | 0,05 |
+
+Como referencia, con la regla de Helbing y la dirección propia fija: t90 de 418–456 s con p = 0 y de 215–281 s con p = 0,5.
+
+- **Transición orden–desorden, como en el TP2.** Hasta η = 2 la manada está ordenada y salen todos en unos 200 s. Con η = 4 el t90 se duplica o triplica. Con η = 2π cada uno cambia de rumbo al azar cada 0,5 s, la búsqueda es difusiva y en 1500 s sale menos del 40 %. No aparece un η óptimo intermedio: el t90 empeora con el ruido.
+- **Carril a d_vis de las paredes: confirmado.** La distancia mediana de los que buscan a la pared más cercana es de 6,5–7 m. La manada recorre el anillo y ve la puerta al pasar frente a ella. Con 113 buscando, la semilla 401 tarda una vuelta, unos 100 s, en volver a pasar.
+- **Polarización con circulación: confirmado.** En la semilla 402 los que buscan giran en sentido antihorario alrededor de la sala. El parámetro de giro, ⟨(r̂ × v̂)_z⟩ con r medido desde el centro, da +0,9. Repartidos en varios lados del anillo, v_a cae a 0,08 entre los 60 y 75 s aunque el movimiento está ordenado. **A decidir para el estudio 2:** medir también el giro, o una polarización local (con los vecinos a menos de d_vis).
+- **Choque de frente:** no se vio. En los pilotos la rapidez mediana de los que buscan se mantiene en 1,5 m/s.
+- Con η = 2π hace falta un t_max mucho mayor para medir t90.
 
 ## Observables (acordados con la cátedra; ver consigna.md)
 

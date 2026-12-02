@@ -31,6 +31,8 @@ constexpr std::string_view usage =
     "             --herd-memory 1 --herd-noise 0 (eta [rad])\n"
     "             --herd-frustration 0 (v_min [m/s]: el que no avanza sortea otra direccion)\n"
     "             --herd-motion 0 (1: promedia desplazamientos de los vecinos y recuerda la marcha propia)\n"
+    "             --herd-model helbing|vicsek (vicsek: suma de velocidades a menos de d_vis, ruido\n"
+    "             --herd-noise y paredes visibles evitadas; sin --panic)\n"
     "             (EDMD y el hibrido solo con --social-a 0 y visibilidad total)\n"
     "  TSDMD:     --dt 1e-3\n"
     "  hibrido:   --t-star 0.5 --t-out-factor 2 --speed-bound 3 --relax-check-every 10\n"
@@ -159,6 +161,7 @@ void read_model(Arguments& a, tpf::Params& p) {
     a.real_into("--herd-noise", p.herd_noise);
     a.real_into("--herd-frustration", p.herd_frustration);
     if (const auto m = a.integer("--herd-motion")) p.herd_motion = *m != 0;
+    if (const auto m = a.text("--herd-model")) p.herd_model = tpf::parse_herd_model(*m);
     a.real_into("--dt", p.dt);
 }
 

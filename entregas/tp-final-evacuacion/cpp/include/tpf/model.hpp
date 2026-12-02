@@ -19,12 +19,18 @@ enum class SecondTarget { Away, Point };
 // Recuperación de v_d en EDMD puro: patadas cada delta o relajación analítica.
 enum class Relaxation { Kicks, Analytic };
 
+// Regla de los agentes que no ven la puerta: la de Helbing [B26, ec. 4], con p, o el
+// modelo del grupo (02/12), un Vicsek con velocidades y paredes (ver Params::herd_model).
+enum class HerdModel { Helbing, Vicsek };
+
 [[nodiscard]] Scheme parse_scheme(std::string_view name);
 [[nodiscard]] std::string_view to_string(Scheme scheme) noexcept;
 [[nodiscard]] SecondTarget parse_second_target(std::string_view name);
 [[nodiscard]] std::string_view to_string(SecondTarget target) noexcept;
 [[nodiscard]] Relaxation parse_relaxation(std::string_view name);
 [[nodiscard]] std::string_view to_string(Relaxation relaxation) noexcept;
+[[nodiscard]] HerdModel parse_herd_model(std::string_view name);
+[[nodiscard]] std::string_view to_string(HerdModel model) noexcept;
 
 struct Params {
     // Sistema [TP05, p. 3].
@@ -77,6 +83,14 @@ struct Params {
     // desplazamientos de los vecinos desde la revisión anterior (pesa más el que se mueve) y,
     // con memoria, la dirección propia es la del desplazamiento propio en ese intervalo.
     bool herd_motion = false;
+    // Modelo de los que no ven la puerta. Helbing: lo de arriba. Vicsek (modelo del grupo,
+    // 02/12): cada decision_dt, la dirección de la suma de las velocidades de los agentes
+    // adentro a menos de `visibility` (él incluido, también los que ven la puerta) girada un
+    // ángulo uniforme en [-herd_noise/2, herd_noise/2]; si la suma se anula, queda la anterior.
+    // En cada paso, la deseada es la dirección más cercana a esa que no tiene componente
+    // hacia ninguna pared a menos de `visibility`; si no hay ninguna, se dejan de contar las
+    // paredes más lejanas hasta que la haya. Ignora panic, herd_radius y reflect_gap.
+    HerdModel herd_model = HerdModel::Helbing;
 
     // Esquema.
     Scheme scheme = Scheme::TimeStep;

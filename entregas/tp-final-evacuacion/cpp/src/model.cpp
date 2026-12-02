@@ -43,6 +43,16 @@ std::string_view to_string(Relaxation relaxation) noexcept {
     return relaxation == Relaxation::Kicks ? "kicks" : "analytic";
 }
 
+HerdModel parse_herd_model(std::string_view name) {
+    if (name == "helbing") return HerdModel::Helbing;
+    if (name == "vicsek") return HerdModel::Vicsek;
+    throw std::invalid_argument("modelo de manada desconocido: " + std::string(name) + " (helbing o vicsek)");
+}
+
+std::string_view to_string(HerdModel model) noexcept {
+    return model == HerdModel::Helbing ? "helbing" : "vicsek";
+}
+
 void validate(const Params& p) {
     auto require = [](bool condition, const char* message) {
         if (!condition) throw std::invalid_argument(message);
@@ -92,6 +102,9 @@ void validate(const Params& p) {
     require(p.herd_noise >= 0.0 && p.herd_noise <= 2.0 * 3.14159265358979323846, "herd_noise debe estar en [0, 2 pi]");
     require(p.herd_frustration >= 0.0 && std::isfinite(p.herd_frustration),
             "herd_frustration debe ser no negativo");
+    require(p.herd_model == HerdModel::Helbing ||
+                (p.panic == 0.0 && p.herd_frustration == 0.0 && !p.herd_motion),
+            "el modelo vicsek no usa panic, herd_frustration ni herd_motion (el desorden es herd_noise)");
     const double decisions = p.decision_dt / p.dt;
     require(decisions >= 1.0 && std::abs(decisions - std::round(decisions)) < 1e-9 * decisions,
             "decision_dt debe ser un múltiplo entero de dt");

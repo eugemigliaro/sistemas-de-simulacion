@@ -56,6 +56,18 @@ No hay un enunciado publicado. La consigna es la propuesta que el grupo le mand�
 >
 > RECUERDO que Uds. deben tener TODO el entendimento y conocimiento de lo que estan mostrando.
 
+## Segunda respuesta de Parisi (registrada el 02/12/2026)
+
+Respuesta a la consulta del grupo sobre el punto extra y los observables:
+
+> Hola como están
+>
+> OK con t90 y/o t100 pueden usar mismo para todos o uno u otro segun la necesidad, solo que no estaba aclarado en la propuesta, pero en los resultados puede ser que tenga sentido usar uno u otro dependiendo el caso.
+>
+> El punto extra no tiene relacion con esta propuesta. Seria algo extra del TP5. Los 3 casos son TSD o ED o híbrido. Solo comparar el tiempo de wall clock de las simulaciones. cuando los radios no tienen dispersión (son todos iguales al medio del usado en el TP5).
+>
+> Saludos
+
 ## Qué quedó acordado
 
 Según la respuesta del grupo, preparada el 01/12. El texto exacto que se mandó no está en el repositorio.
@@ -71,4 +83,6 @@ Según la respuesta del grupo, preparada el 01/12. El texto exacto que se mandó
   - Estudio 2: polarización de los que todavía no ven la puerta → su media en el estacionario.
   - Estudio 3: agentes que todavía no vieron la puerta → tiempo de búsqueda (cuando la vio el 90 %), para compararlo con t90.
   - Corridas trabadas: 300 s sin salidas mientras queda adentro alguien que ya vio la puerta. Se informan aparte.
-- **Punto extra:** pendiente de la aclaración de Parisi. La lectura del grupo es repetir el estudio de tiempos de ejecución del TP5 (punto c) con todos los radios iguales, con el motor del TP5.
+  - t90 y t100: Parisi acepta usar uno u otro según el caso (02/12), siempre que quede aclarado cuál se usa.
+- **Punto extra** (confirmado el 02/12): es del TP5, no de este trabajo. Se repite el estudio de tiempos de ejecución del TP5 (punto c), con TSDMD, EDMD e híbrido, con todos los radios iguales al centro del rango del TP5: (0,18 + 0,25)/2 = 0,215 m. Solo se compara el tiempo de reloj de las simulaciones, en una figura junto con la del TP5 (6 curvas).
+- **Modelo de manada:** el grupo propone reemplazar la regla de Helbing por un Vicsek con velocidades y paredes (ver decisiones.md). Pendiente de la respuesta de Parisi.

@@ -9,11 +9,28 @@
 
 namespace tpf {
 
+// Dirección más cercana a `e` sin componente hacia ninguna pared (o marco de la puerta)
+// cuyo segmento esté a menos de `visibility` del centro `position` (modelo vicsek). Si
+// ninguna dirección cumple con todas, se dejan de contar las más lejanas hasta que alguna
+// cumpla. Entre dos igual de cercanas (llegada de frente) elige la más alineada con
+// `velocity` y, si empatan, la de la tangente (-n_y, n_x).
+[[nodiscard]] Vec2 avoid_walls(const Room& room, const Vec2& position, const Vec2& e, const Vec2& velocity,
+                               double visibility);
+
 // Dirección deseada de los agentes que todavía no ven la puerta [B26, pp. 3-4]:
 // visibilidad, reflexión de la dirección propia en las paredes y regla de manada.
+// Con herd_model = vicsek, la regla es la del grupo (ver Params::herd_model).
 class Navigation {
 public:
     Navigation(const Params& params, const Room& room);
+
+    // Estado inicial: posiciones de referencia y, con vicsek, la dirección de Vicsek de
+    // cada agente (la sorteada) con las paredes que ya ve.
+    void start(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
+
+    // Vicsek: en cada paso, la dirección deseada de los que no ven la puerta es la de
+    // Vicsek sin acercarse a las paredes que ven (avoid_walls). Devuelve si alguna cambió.
+    bool steer(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
 
     // Marca como que ven la puerta a los que llegaron a menos de d_vis de ella (o la
     // cruzaron) y escribe `seen <t> <id>`. Devuelve si alguno cambió.
@@ -40,6 +57,8 @@ public:
     // Variante B (herd_motion): <e_j> usa los desplazamientos de los vecinos en lugar de sus
     // direcciones deseadas y, con memoria, e_propia es el versor del desplazamiento propio
     // (la e anterior si se reflejó o si no se movió en absoluto).
+    // Con vicsek, la revisión es la del modelo del grupo: dirección de la suma de las
+    // velocidades a menos de d_vis más el ruido; la aplica steer() en el mismo paso.
     void herd(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
 
 private:
@@ -53,9 +72,13 @@ private:
     std::vector<Vec2> updated_;
     std::vector<Vec2> anchor_;      // posición en la revisión anterior
     std::vector<char> reflected_;   // se reflejó desde la revisión anterior
+    std::vector<Vec2> vicsek_;      // vicsek: dirección de la última revisión, antes de las paredes
     std::mt19937_64 rng_;
 
     Vec2 random_direction();
+    Vec2 rotate_noise(const Vec2& e);
+    void fill_grid(const std::vector<Agent>& agents, const std::vector<std::size_t>& active);
+    void herd_vicsek(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
 };
 
 }  // namespace tpf

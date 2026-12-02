@@ -1,0 +1,84 @@
+"""Pilotos del modelo del grupo (02/12): Vicsek con velocidades y paredes (--herd-model vicsek).
+
+N = 500, A = 2000 N, d_vis = 7 m, dt = 2 ms, semillas 401-403, corte a los T_MAX s, con
+cuadros cada OUTPUT_DT s (comprimidos) para la polarización. Barre el ruido eta.
+Escribe en experiments/raw/vicsek/pilotos y resume, por eta: salidas, t90, tiempo de
+búsqueda (cuando vio la puerta el 90 %) y polarización media de los que buscan.
+Uso: python scripts/piloto_vicsek.py [--workers 4]
+"""
+from __future__ import annotations
+
+import gzip
+import math
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python" / "src"))
+from tpfanalysis.io import read_run  # noqa: E402
+from tpfanalysis.observables import polarization, search_time, t90  # noqa: E402
+
+ENGINE = ROOT / "cpp" / "build" / "release" / "tpf"
+OUT = ROOT / "experiments" / "raw" / "vicsek" / "pilotos"
+SEEDS = (401, 402, 403)
+ETAS = (0.0, 1.0, 2.0, 4.0, 2.0 * math.pi)
+VISIBILITY, T_MAX, OUTPUT_DT = 7.0, 1500.0, 1.0
+MIN_SEARCHING = 20  # polarización: solo cuadros con al menos tantos agentes buscando
+
+
+def path_of(eta: float, seed: int) -> Path:
+    return OUT / f"eta{eta:.3g}_s{seed}.txt.gz"
+
+
+def run(eta: float, seed: int) -> Path:
+    path = path_of(eta, seed)
+    if path.exists():
+        return path
+    command = [str(ENGINE), "evacuate", "--scheme", "tsdmd", "--agents", "500", "--dt", "0.002",
+               "--social-a", "2000", "--visibility", f"{VISIBILITY:g}", "--herd-model", "vicsek",
+               "--herd-noise", f"{eta:.17g}", "--seed", str(seed), "--t-max", f"{T_MAX:g}",
+               "--output-dt", f"{OUTPUT_DT:g}"]
+    partial = path.with_suffix(".partial")
+    with gzip.open(partial, "wb", compresslevel=6) as out:
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        shutil.copyfileobj(process.stdout, out)
+        if process.wait():
+            raise RuntimeError(f"falló {' '.join(command)}")
+    partial.rename(path)
+    return path
+
+
+def text(values, digits: int = 0) -> str:
+    return " ".join("—" if np.isnan(v) else f"{v:.{digits}f}" for v in values)
+
+
+def main() -> None:
+    workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 4
+    OUT.mkdir(parents=True, exist_ok=True)
+    jobs = [(eta, seed) for eta in ETAS for seed in SEEDS]
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(lambda job: run(*job), jobs))
+
+    print(f"{'eta':>5} | {'salen':>9} | {'t90 (s)':>13} | {'búsqueda 90 % (s)':>17} | polarización media (buscando >= {MIN_SEARCHING})")
+    for eta in ETAS:
+        exited, t90s, searches, polars = [], [], [], []
+        for seed in SEEDS:
+            path = path_of(eta, seed)
+            r = read_run(path)
+            exited.append(int(r.summary["exited"]))
+            t90s.append(t90(r))
+            searches.append(search_time(r, 0.9))
+            times, va, count = polarization(path, r)
+            mask = count >= MIN_SEARCHING
+            polars.append(float(np.mean(va[mask])) if mask.any() else np.nan)
+        print(f"{eta:5.2f} | {min(exited):>4}–{max(exited):<4} | {text(t90s):>13} | {text(searches):>17} | "
+              f"{text(polars, 2)}")
+
+
+if __name__ == "__main__":
+    main()
