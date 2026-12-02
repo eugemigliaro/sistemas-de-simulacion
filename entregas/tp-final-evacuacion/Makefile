@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env
+.PHONY: release test sanitize python-env dt corte
 
 release:
 	$(MAKE) -C cpp release
@@ -17,3 +17,9 @@ sanitize:
 python-env:
 	python3 -m venv python/.venv
 	python/.venv/bin/python -m pip install -r python/requirements.txt
+
+# Validaciones numéricas (ver docs/decisiones.md).
+dt: release
+	$(PYTHON) scripts/run_dt.py && $(PYTHON) scripts/resumen_dt.py
+corte: release
+	$(PYTHON) scripts/run_corte.py && $(PYTHON) scripts/resumen_corte.py

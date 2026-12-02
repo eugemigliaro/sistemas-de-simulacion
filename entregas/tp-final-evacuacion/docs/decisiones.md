@@ -19,7 +19,7 @@ La consigna está en [consigna.md](consigna.md). Las decisiones en las que el gr
 - Es A exp((r_ij − d_ij)/B) n_ij entre agentes y A exp((r_i − d_iW)/B) n_iW con las paredes y los marcos de la puerta [B26, pp. 1–2].
 - B = 0,08 m fijo [B26, p. 2]. Parisi lo confirmó ("entiendo que B queda fijo, perfecto").
 - A es el input del estudio 1; por defecto vale 2000 N, el del paper.
-- **Corte:** se ignora si la separación entre bordes supera 1 m. Con A = 2000 N vale ahí 0,0075 N, unas 3·10⁻⁵ veces la fuerza de deseo m v_d/τ ≈ 240 N. Se valida comparando el caudal con un corte de 2 m.
+- **Corte:** se ignora si la separación entre bordes supera 1 m. Con A = 2000 N vale ahí 0,0075 N, unas 3·10⁻⁵ veces la fuerza de deseo m v_d/τ ≈ 240 N. Validado contra un corte de 2 m (ver Validaciones numéricas).
 - **Inferencia:** como no hay oclusión, la fuerza actúa también entre un agente que ya salió y uno adentro, a través de la pared. Solo pasa en el metro previo al retiro.
 
 ### Visibilidad
@@ -56,7 +56,7 @@ La consigna está en [consigna.md](consigna.md). Las decisiones en las que el gr
 - La aceleración inicial a(0) = a(−dt) se evalúa con el estado inicial, porque con fuerza social no es cero.
 - Cuando cambia la dirección deseada de algún agente (ve la puerta, se refleja o revisa su dirección), se reevalúa a(t_n) con los contactos del paso.
 - EDMD puro y el híbrido son los del TP5, sin cambios. Solo admiten A = 0 y visibilidad total.
-- dt: a validar con la fuerza social. En el TP5 se usó 2 ms.
+- dt = 2 ms, el del TP5, validado con la fuerza social (ver Validaciones numéricas).
 
 ## Verificación del motor (01/12)
 
@@ -106,6 +106,35 @@ d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
 - Sin memoria, cada agente conserva el peso (1 − p) de su dirección propia. Hay un óptimo intermedio y una transición a la trampa para p alto.
 - **Animación:** `scripts/anim_memoria.py` corre las dos variantes con la semilla 401 y p = 0,5, y escribe `experiments/raw/memoria/memoria_vs_fija.mp4` (con `--comparar` compara otro par). Muestra lado a lado las direcciones deseadas de los que buscan la puerta, más las curvas de agentes adentro y de agentes sin ver la puerta. Para eso, cada renglón de los cuadros lleva ahora la dirección propia (`ex ey`, 0 0 si el agente ve la puerta). La dinámica no cambia: las dos corridas reproducen los pilotos. `memoria_esquina.png` amplía la esquina a los 30, 60 y 150 s.
 - **Polarización de la manada atrapada** (semilla 401, t = 150 y 400 s): los 165 apuntan hacia la esquina, con la mediana de e a −139° y una polarización de las direcciones deseadas de 0,93. Como están casi quietos, la polarización con la dirección de la velocidad da 0,07–0,14. **A revisar para el estudio 2:** con la velocidad, una manada trabada parece desordenada.
+
+## Validaciones numéricas (02/12)
+
+TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Cada tabla usa las mismas 10 semillas en todas sus filas, y las diferencias son pareadas (misma semilla), con el intervalo del 95 % de la t de Student. Los valores son media ± desvío estándar entre realizaciones. Ninguna corrida quedó trabada.
+
+### Paso temporal: dt = 2 ms
+
+`scripts/run_dt.py`, `scripts/resumen_dt.py`, `experiments/results/dt.csv`; semillas 201 a 210. Mismo diseño y mismo criterio que en el TP5: el mayor dt cuyo resultado no difiera significativamente del de 0,5 ms.
+
+| dt | J/d (p/(m·s)) | J/d − J/d(0,5 ms), IC 95 % | t90 (s) | t90 − t90(0,5 ms), IC 95 % |
+|---|---|---|---|---|
+| 2 ms | 2,87 ± 0,13 | +0,05 ± 0,15 | 197 ± 8 | −4 ± 9 |
+| 1 ms | 2,80 ± 0,13 | −0,03 ± 0,10 | 203 ± 9 | +1 ± 7 |
+| 0,5 ms | 2,83 ± 0,11 | referencia | 202 ± 8 | referencia |
+
+- Ninguna diferencia es significativa, así que se mantiene **dt = 2 ms**. Con A = 0 vale el test del TP5.
+- El test no incluye la búsqueda ni la manada. **Inferencia:** no cambian el dt admisible, porque lo fija el contacto (0,1·√(m/k) ≈ 2,2 ms para el agente más liviano [T05, p. 19]) y la manada se revisa cada Δt_d, que no depende del dt.
+- Con la definición acordada (pendiente entre el 10 % y el 90 % de las salidas), J/d con A = 2000 N es 2,8 p/(m·s). El 2,6 de los pilotos corresponde a N/(t_evac·d).
+
+### Corte de la fuerza social: 1 m
+
+`scripts/run_corte.py`, `scripts/resumen_corte.py`, `experiments/results/corte.csv`; semillas 211 a 220, dt = 2 ms.
+
+| Corte | J/d (p/(m·s)) | J/d − J/d(2 m), IC 95 % | t90 (s) | t90 − t90(2 m), IC 95 % |
+|---|---|---|---|---|
+| 1 m | 2,82 ± 0,09 | −0,01 ± 0,08 | 201 ± 7 | +1 ± 6 |
+| 2 m | 2,83 ± 0,12 | referencia | 201 ± 8 | referencia |
+
+- Ninguna diferencia es significativa, así que se mantiene el corte en **1 m**. Con 2 m cada corrida tardó cerca del doble (13 a 16 s contra 7 a 8 s, de a 7 en paralelo).
 
 ## Abierto: memoria de la dirección propia
 

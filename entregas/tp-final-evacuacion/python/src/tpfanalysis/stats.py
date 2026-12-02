@@ -14,6 +14,22 @@ def mean_std(values) -> tuple[float, float, int]:
     return float(v.mean()), float(v.std(ddof=1)) if len(v) > 1 else 0.0, len(v)
 
 
+# Cuantiles 0,975 de la t de Student (gl = 1..30), para no depender de scipy.
+T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131,
+        2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
+
+
+def mean_ci95(values) -> tuple[float, float, int]:
+    """Media y semiancho del intervalo del 95 % de la media (t de Student). Sirve para
+    diferencias pareadas: la diferencia es significativa si el intervalo no contiene al cero.
+    El semiancho es NaN con menos de dos valores."""
+    mean, std, n = mean_std(values)
+    if n < 2:
+        return mean, float("nan"), n
+    quantile = T975[n - 2] if n - 1 <= len(T975) else 1.960
+    return mean, quantile * std / math.sqrt(n), n
+
+
 def band(curves: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Media y desvío punto a punto de curvas sobre una grilla común (filas = realizaciones)."""
     c = np.asarray(curves, dtype=float)

@@ -13,6 +13,7 @@ from tpfanalysis.observables import (  # noqa: E402
     evacuation_time, flow, mode_counts, polarization, population, quantile_time, search_time, specific_flow, t90,
     unseen,
 )
+from tpfanalysis.stats import mean_ci95  # noqa: E402
 
 SAMPLE = """# tpf evacuacion con SFM completo, manada y visibilidad
 # scheme hybrid agents 3 side 10 door 0.8 desired_speed 1.5
@@ -139,6 +140,15 @@ class SightTest(unittest.TestCase):
         frame = next(iter_frames(self.path))
         np.testing.assert_array_equal(frame.heading[:2], np.zeros((2, 2)))  # 0 y 1 ven la puerta
         np.testing.assert_array_equal(frame.heading[5], [-1.0, 0.0])         # quieto, pero con dirección propia
+
+
+class StatsTest(unittest.TestCase):
+    def test_mean_ci95(self):
+        # Desvío muestral 1 con n = 4: semiancho = t(0,975; 3 gl) / sqrt(4).
+        mean, half, n = mean_ci95([1.0, 2.0, 2.0, 3.0, float("nan")])
+        self.assertEqual((mean, n), (2.0, 4))
+        self.assertAlmostEqual(half, 3.182 * np.std([1.0, 2.0, 2.0, 3.0], ddof=1) / 2.0)
+        self.assertTrue(np.isnan(mean_ci95([5.0])[1]))
 
 
 if __name__ == "__main__":
