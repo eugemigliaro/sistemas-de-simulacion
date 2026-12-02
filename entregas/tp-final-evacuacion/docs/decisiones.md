@@ -42,7 +42,7 @@ La consigna está en [consigna.md](consigna.md). Las decisiones en las que el gr
 - ⟨e_j⟩ es el versor de la suma de las direcciones deseadas de los vecinos adentro de la sala a menos de R = 5 m entre centros [B26, p. 4]. Incluye a los que ya ven la puerta, que apuntan hacia ella.
 - Sin vecinos, o si la suma se anula, queda e_propia.
 - **Revisión sincrónica cada Δt_d = 0,5 s** (propuesta del grupo), como el Δt de Vicsek en el TP2. Entre revisiones, la dirección deseada no cambia, así que el ritmo de la manada no depende del dt numérico. Δt_d = τ porque la velocidad tarda del orden de τ en seguir un cambio de la dirección deseada. Falta una prueba de sensibilidad con 0,25 y 1 s.
-- **Memoria:** abierto, ver más abajo. El motor admite las dos opciones (`--herd-memory 1|0`). También admite un ruido angular opcional por revisión (`--herd-noise eta`), apagado por defecto.
+- **Memoria:** abierto, ver más abajo. El motor admite las dos opciones (`--herd-memory 1|0`). También admite un ruido angular opcional por revisión (`--herd-noise eta`) y las variantes A y B, todo apagado por defecto.
 
 ### Atasco
 
@@ -104,12 +104,40 @@ d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
   - En cada revisión, la regla devuelve a todos hacia el promedio del grupo.
 - Con memoria, el consenso del grupo es absorbente para cualquier p > 0, y la manada termina en una pared o una esquina. Es lo que el paper anticipa para la manada pura [B26, p. 3].
 - Sin memoria, cada agente conserva el peso (1 − p) de su dirección propia. Hay un óptimo intermedio y una transición a la trampa para p alto.
-- **Animación:** `scripts/anim_memoria.py` corre las dos variantes con la semilla 401 y p = 0,5, y escribe `experiments/raw/memoria/memoria.mp4`. Muestra lado a lado las direcciones deseadas de los que buscan la puerta, más las curvas de agentes adentro y de agentes sin ver la puerta. Para eso, cada renglón de los cuadros lleva ahora la dirección propia (`ex ey`, 0 0 si el agente ve la puerta). La dinámica no cambia: las dos corridas reproducen los pilotos. `memoria_esquina.png` amplía la esquina a los 30, 60 y 150 s.
+- **Animación:** `scripts/anim_memoria.py` corre las dos variantes con la semilla 401 y p = 0,5, y escribe `experiments/raw/memoria/memoria_vs_fija.mp4` (con `--comparar` compara otro par). Muestra lado a lado las direcciones deseadas de los que buscan la puerta, más las curvas de agentes adentro y de agentes sin ver la puerta. Para eso, cada renglón de los cuadros lleva ahora la dirección propia (`ex ey`, 0 0 si el agente ve la puerta). La dinámica no cambia: las dos corridas reproducen los pilotos. `memoria_esquina.png` amplía la esquina a los 30, 60 y 150 s.
 - **Polarización de la manada atrapada** (semilla 401, t = 150 y 400 s): los 165 apuntan hacia la esquina, con la mediana de e a −139° y una polarización de las direcciones deseadas de 0,93. Como están casi quietos, la polarización con la dirección de la velocidad da 0,07–0,14. **A revisar para el estudio 2:** con la velocidad, una manada trabada parece desordenada.
 
 ## Abierto: memoria de la dirección propia
 
-El grupo había decidido usar memoria. Con los pilotos, la memoria deja trabada a la manada con cualquier p, y el barrido de p no tendría resultados. Se consulta con el grupo.
+El grupo había decidido usar memoria. Con los pilotos, la memoria deja trabada a la manada con cualquier p, y el barrido de p no tendría resultados.
+
+**Diagnóstico.** Con memoria, la regla es un Vicsek sin ruido: el consenso no se deshace, y p solo fija cuánto tarda en formarse. Lo único que dice "por acá no" es la reflexión, y la sienten solo los que tocan la pared. En la revisión siguiente, la regla los devuelve al promedio de sus vecinos. Esos vecinos están trabados, pero su dirección deseada apunta a la esquina y pesa lo mismo que la de uno que camina. El ruido (η = 1 rad) no alcanzó.
+
+El grupo pidió probar dos variantes que mantienen la memoria (02/12). Las dos son **inferencia** nuestra, no están en [B26], y el motor las admite como opciones:
+
+- **A: frustración** (`--herd-frustration v_min`). En cada revisión, el que no ve la puerta y se desplazó menos que v_min Δt_d desde la revisión anterior sortea una dirección propia nueva, como al principio. No se aplica al que se reflejó en ese intervalo, porque al darse vuelta frena. Generaliza "cambia de dirección al llegar a una pared" a una pared de gente. v_min = 0,1 v_d = 0,15 m/s: los atrapados van a 0,01–0,03 m/s y los que caminan, cerca de 1,5 m/s.
+- **B: marcha** (`--herd-motion 1`). ⟨e_j⟩ es el versor de la suma de los desplazamientos de los vecinos desde la revisión anterior, así que pesa más el que se mueve. Con memoria, la dirección propia es el versor del desplazamiento propio, o la e anterior si se reflejó o si no se movió. Es el Vicsek del TP2 con la marcha real: uno ve hacia dónde camina el otro, no hacia dónde quiere ir. Se prueba con y sin frustración.
+- Sin estas opciones, el motor reproduce exactamente los pilotos anteriores (seen y exit idénticos con la semilla 401, p = 0,5, con y sin memoria).
+- Pilotos: `scripts/piloto_memoria.py`.
+
+**Pilotos del 02/12.** N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s. "—" quiere decir que no salió el 90 %. B_sin es la marcha sin frustración.
+
+| p | fija | memoria | A | B | B_sin |
+|---|---|---|---|---|---|
+| 0 | 418–456 | (= fija) | 399–421 | 259–323 | 208–279 |
+| 0,2 | 308–358 | — — — | 712, 727, — | 195–250 | 189–221 |
+| 0,5 | 215–281 | — — — | 203, 213, — | 192–239 | 192–234 |
+| 0,8 | — — — | — — — | — — — | 189–219 | 185–225 |
+| 1 | — — — | (= fija) | — — — | 186–220 | 186–220 |
+
+t90 en s. En B y B_sin salen los 500 en todas las corridas.
+
+- **A no resuelve la trampa.** El sorteo entra con peso 1 − p, y las direcciones deseadas de los vecinos trabados siguen arrastrando con peso p. Con p = 0,8 sale la misma cantidad que con memoria, aunque las corridas difieren desde los 2 s. Con p = 0,2 es peor que la fija.
+- **B la resuelve, y sin frustración también.** Con la marcha, el que está quieto casi no pesa. Además, un agente que empuja contra una pared se desliza a lo largo de ella, y su dirección propia pasa a ser la del deslizamiento. **Inferencia:** la manada sigue las paredes y llega a la zona de la puerta.
+- **Pero B cambia el fenómeno:**
+  - Con p = 0, sin manada, el t90 ya baja de 418–456 s (fija) a 208–279 s (B_sin): seguir las paredes es una estrategia de búsqueda mejor que reflejarse.
+  - Con p = 1 no hay trampa, y el t90 baja con p y se satura desde p ≈ 0,2. No hay un óptimo intermedio.
+  - Con la fija aparecen el óptimo y la trampa de la manada pura, como en [B26, p. 4].
 
 ## Observables (acordados con la cátedra; ver consigna.md)
 

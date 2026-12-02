@@ -110,7 +110,10 @@ int main() {
 
     // ---------------------------------------------------------------- reflexión
     {
-        Navigation navigation(p, room);
+        Params q = p;
+        q.agents = 4;
+        const Room room_q(q);
+        Navigation navigation(q, room_q);
         std::vector<Agent> agents{agent_at({8.0, 19.5}), agent_at({8.0, 19.5}), agent_at({8.0, 10.0}),
                                   agent_at({0.5, 19.5})};
         for (Agent& a : agents) a.sees_door = false;
@@ -181,6 +184,106 @@ int main() {
         Navigation none(z, room_z);
         none.herd(pair, {0, 1});
         CHECK_NEAR(pair[0].heading.x, std::sqrt(0.5), 1e-12);
+    }
+
+    // ---------------------------------------------------------------- frustración (variante A)
+    {
+        Params q = p;
+        q.agents = 3;
+        q.panic = 0.0;  // sin manada: solo la frustración
+        q.herd_frustration = 0.15;
+        const Room room_q(q);
+        Navigation navigation(q, room_q);
+        // 0 no se mueve; 1 avanza 0,5 m en el intervalo (1 m/s); 2 no se mueve, pero se refleja.
+        std::vector<Agent> agents{agent_at({5.0, 10.0}), agent_at({10.0, 10.0}), agent_at({8.0, 19.5})};
+        for (Agent& a : agents) {
+            a.sees_door = false;
+            a.heading = a.own = {1.0, 0.0};
+        }
+        agents[2].heading = agents[2].own = {0.0, 1.0};  // hacia la pared de arriba
+        const std::vector<std::size_t> all{0, 1, 2};
+        navigation.anchor(agents);
+        agents[1].position.x += 0.5;
+        CHECK(navigation.reflect(agents, all));
+        navigation.herd(agents, all);
+        CHECK(agents[0].heading != (Vec2{1.0, 0.0}));            // sorteó otra
+        CHECK_NEAR(norm(agents[0].heading), 1.0, 1e-12);
+        CHECK(agents[0].own == agents[0].heading);
+        CHECK(agents[1].heading == (Vec2{1.0, 0.0}));            // avanza: no cambia
+        CHECK_NEAR(agents[2].heading.y, -1.0, 1e-12);            // reflejada, no sorteada
+        // En la revisión siguiente el 2 sigue sin moverse y ya no se acaba de reflejar: sortea.
+        agents[1].position.x += 0.5;
+        navigation.herd(agents, all);
+        CHECK(agents[1].heading == (Vec2{1.0, 0.0}));
+        CHECK(std::abs(agents[2].heading.y + 1.0) > 1e-9);
+        CHECK_NEAR(norm(agents[2].heading), 1.0, 1e-12);
+        // Sin memoria, el sorteo reemplaza la dirección propia fija.
+        Params f = q;
+        f.herd_memory = false;
+        const Room room_f(f);
+        Navigation fixed(f, room_f);
+        std::vector<Agent> one{agent_at({5.0, 10.0})};
+        one[0].sees_door = false;
+        one[0].heading = one[0].own = {1.0, 0.0};
+        fixed.anchor(one);
+        fixed.herd(one, {0});
+        CHECK(one[0].own != (Vec2{1.0, 0.0}));
+        CHECK(one[0].own == one[0].heading);
+    }
+
+    // ---------------------------------------------------------------- marcha (variante B)
+    {
+        Params q = p;
+        q.agents = 3;
+        q.panic = 1.0;
+        q.herd_motion = true;
+        const Room room_q(q);
+        Navigation navigation(q, room_q);
+        // Los vecinos de 0 quieren ir al norte, pero 1 se movió 0,6 m al este y 2 apenas
+        // 0,05 m al norte: con p = 1, 0 sigue la suma de los desplazamientos.
+        std::vector<Agent> agents{agent_at({10.0, 10.0}), agent_at({11.0, 10.0}), agent_at({10.0, 11.0})};
+        for (Agent& a : agents) {
+            a.sees_door = false;
+            a.heading = a.own = {0.0, 1.0};
+        }
+        navigation.anchor(agents);
+        agents[1].position.x += 0.6;
+        agents[2].position.y += 0.05;
+        navigation.herd(agents, {0, 1, 2});
+        const Vec2 sum{0.6, 0.05};
+        CHECK_NEAR(agents[0].heading.x, sum.x / norm(sum), 1e-12);
+        CHECK_NEAR(agents[0].heading.y, sum.y / norm(sum), 1e-12);
+
+        // Con memoria, la dirección propia es la de su propio desplazamiento: 0 quería ir al
+        // este pero se movió al norte; su vecino se movió al este. p = 0,5: Norm(norte + este).
+        Params r = q;
+        r.panic = 0.5;
+        const Room room_r(r);
+        Navigation half(r, room_r);
+        std::vector<Agent> pair{agent_at({10.0, 10.0}), agent_at({11.0, 10.0})};
+        for (Agent& a : pair) {
+            a.sees_door = false;
+            a.heading = a.own = {1.0, 0.0};
+        }
+        half.anchor(pair);
+        pair[0].position.y += 0.4;
+        pair[1].position.x += 0.4;
+        half.herd(pair, {0, 1});
+        CHECK_NEAR(pair[0].heading.x, std::sqrt(0.5), 1e-12);
+        CHECK_NEAR(pair[0].heading.y, std::sqrt(0.5), 1e-12);
+
+        // Con p = 0 y sin frustración igual revisa: la dirección propia sigue a la marcha.
+        Params z = q;
+        z.panic = 0.0;
+        const Room room_z(z);
+        Navigation alone(z, room_z);
+        std::vector<Agent> one{agent_at({10.0, 10.0})};
+        one[0].sees_door = false;
+        one[0].heading = one[0].own = {1.0, 0.0};
+        alone.anchor(one);
+        one[0].position += Vec2{0.0, -0.3};
+        alone.herd(one, {0});
+        CHECK_NEAR(one[0].heading.y, -1.0, 1e-12);
     }
 
     // ---------------------------------------------------------------- estado inicial

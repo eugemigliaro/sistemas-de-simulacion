@@ -33,6 +33,7 @@ void Writer::header(const Params& p, const std::vector<Agent>& agents) {
           p.social_b, p.social_cutoff, p.visibility, p.panic);
     print(out_, "# herd_radius %.17g decision_dt %.17g reflect_gap %.17g herd_memory %d herd_noise %.17g\n",
           p.herd_radius, p.decision_dt, p.reflect_gap, p.herd_memory ? 1 : 0, p.herd_noise);
+    print(out_, "# herd_frustration %.17g herd_motion %d\n", p.herd_frustration, p.herd_motion ? 1 : 0);
     print(out_, "# target_fraction %.17g second_target %s second_target_distance %.17g exit_distance %.17g\n",
           p.target_fraction, std::string(to_string(p.second_target)).c_str(), p.second_target_distance, p.exit_distance);
     print(out_, "# dt %.17g t_star %.17g t_out_factor %.17g speed_bound %.17g relax_check_every %d\n", p.dt, p.t_star,

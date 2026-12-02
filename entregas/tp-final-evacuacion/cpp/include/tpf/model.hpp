@@ -69,6 +69,14 @@ struct Params {
     bool herd_memory = true;     // con memoria, la dirección propia es la deseada de la revisión anterior;
                                  // sin memoria, es la sorteada al principio (solo cambia al reflejarse)
     double herd_noise = 0.0;     // eta: cada revisión gira la dirección un ángulo uniforme en [-eta/2, eta/2] [rad]
+    // Frustración (variante A, inferencia del grupo): en cada revisión, el que no ve la puerta y
+    // avanzó en promedio menos que esto desde la revisión anterior sortea una dirección propia
+    // nueva, como al principio. No cuenta el que se reflejó en ese intervalo. 0: apagada [m/s].
+    double herd_frustration = 0.0;
+    // Marcha (variante B, inferencia del grupo): <e_j> es el versor de la suma de los
+    // desplazamientos de los vecinos desde la revisión anterior (pesa más el que se mueve) y,
+    // con memoria, la dirección propia es la del desplazamiento propio en ese intervalo.
+    bool herd_motion = false;
 
     // Esquema.
     Scheme scheme = Scheme::TimeStep;

@@ -29,6 +29,8 @@ constexpr std::string_view usage =
     "  social:    --social-a 2000 --social-b 0.08 --social-cutoff 1 (A = 0: SFM sin fuerza social, como el TP5)\n"
     "  manada:    --visibility inf --panic 0 --herd-radius 5 --decision-dt 0.5 --reflect-gap 0.5\n"
     "             --herd-memory 1 --herd-noise 0 (eta [rad])\n"
+    "             --herd-frustration 0 (v_min [m/s]: el que no avanza sortea otra direccion)\n"
+    "             --herd-motion 0 (1: promedia desplazamientos de los vecinos y recuerda la marcha propia)\n"
     "             (EDMD y el hibrido solo con --social-a 0 y visibilidad total)\n"
     "  TSDMD:     --dt 1e-3\n"
     "  hibrido:   --t-star 0.5 --t-out-factor 2 --speed-bound 3 --relax-check-every 10\n"
@@ -155,6 +157,8 @@ void read_model(Arguments& a, tpf::Params& p) {
     a.real_into("--reflect-gap", p.reflect_gap);
     if (const auto m = a.integer("--herd-memory")) p.herd_memory = *m != 0;
     a.real_into("--herd-noise", p.herd_noise);
+    a.real_into("--herd-frustration", p.herd_frustration);
+    if (const auto m = a.integer("--herd-motion")) p.herd_motion = *m != 0;
     a.real_into("--dt", p.dt);
 }
 

@@ -35,6 +35,7 @@ Summary run_time_step(const Params& p, const Room& room, std::vector<Agent>& age
         agents[i].mode = Mode::TimeStep;
     }
     beeman.initialize(agents, active);
+    navigation.anchor(agents);
     const auto decision_every = static_cast<std::uint64_t>(std::llround(p.decision_dt / p.dt));
     const auto output_every = p.output_dt > 0.0 ? static_cast<std::uint64_t>(std::llround(p.output_dt / p.dt)) : 0;
     std::vector<Vec2> positions(agents.size());
@@ -89,7 +90,10 @@ Summary run_time_step(const Params& p, const Room& room, std::vector<Agent>& age
         // Dirección deseada para el paso siguiente: visibilidad, reflexión y manada.
         bool changed = navigation.update_sight(agents, active, t, writer);
         changed = navigation.reflect(agents, active) || changed;
-        if ((p.panic > 0.0 || p.herd_noise > 0.0) && n % decision_every == 0) {
+        // Con marcha y memoria hay revisión aun con p = 0: la dirección propia sigue a la marcha.
+        const bool revise = p.panic > 0.0 || p.herd_noise > 0.0 || p.herd_frustration > 0.0 ||
+                            (p.herd_motion && p.herd_memory);
+        if (revise && n % decision_every == 0) {
             navigation.herd(agents, active);
             changed = true;
         }

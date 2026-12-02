@@ -90,6 +90,8 @@ void validate(const Params& p) {
     require(p.herd_radius > 0.0 && std::isfinite(p.herd_radius), "herd_radius debe ser positivo");
     require(p.reflect_gap > 0.0 && std::isfinite(p.reflect_gap), "reflect_gap debe ser positivo");
     require(p.herd_noise >= 0.0 && p.herd_noise <= 2.0 * 3.14159265358979323846, "herd_noise debe estar en [0, 2 pi]");
+    require(p.herd_frustration >= 0.0 && std::isfinite(p.herd_frustration),
+            "herd_frustration debe ser no negativo");
     const double decisions = p.decision_dt / p.dt;
     require(decisions >= 1.0 && std::abs(decisions - std::round(decisions)) < 1e-9 * decisions,
             "decision_dt debe ser un múltiplo entero de dt");

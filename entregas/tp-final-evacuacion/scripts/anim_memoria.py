@@ -1,15 +1,15 @@
 """Animación de la trampa de la memoria en la regla de manada (ver docs/decisiones.md).
 
-Dos corridas con la misma semilla, N = 500, A = 2000 N, d_vis = 7 m y p = 0,5: a la izquierda
-con memoria (la dirección propia es la deseada anterior) y a la derecha con la dirección
-propia fija (sorteada al principio y reflejada en las paredes). Los que no ven la puerta
-llevan una flecha con su dirección deseada; abajo, los agentes adentro y los que todavía
-no vieron la puerta en las dos corridas.
+Dos variantes de la regla con la misma semilla, N = 500, A = 2000 N, d_vis = 7 m y p = 0,5,
+lado a lado (por defecto, con memoria a la izquierda y con la dirección propia fija a la
+derecha). Los que no ven la puerta llevan una flecha con su dirección deseada; abajo, los
+agentes adentro y los que todavía no vieron la puerta en las dos corridas.
 
-Escribe experiments/raw/memoria/memoria.mp4, un fotograma por cada instante de POSTERS y
-memoria_esquina.png: la esquina donde queda atrapada la manada con memoria, ampliada.
-Uso: python scripts/anim_memoria.py [--rerun] [--hasta <t>] [--solo-esquina]
-     (--hasta: prueba corta, sin pisar el video)
+Escribe experiments/raw/memoria/<izq>_vs_<der>.mp4, un fotograma por cada instante de
+POSTERS y <izq>_esquina.png: la esquina inferior izquierda de la variante de la izquierda,
+ampliada (donde queda atrapada la manada con memoria).
+Uso: python scripts/anim_memoria.py [--comparar <izq> <der>] [--rerun] [--hasta <t>] [--solo-esquina]
+     variantes: memoria, fija, A, B, B_sin (ver piloto_memoria.py); --hasta: prueba corta
 """
 from __future__ import annotations
 
@@ -44,25 +44,32 @@ CORNER_SIZE = 9.0  # lado de la esquina ampliada, en metros
 ARROW = 1.6  # largo de las flechas, en metros
 
 SEES, BLIND = "#1baf7a", "#eb6834"      # ve la puerta / la busca
-MEMORY, FIXED = "#7b4fc9", "#2a78d6"    # variantes
 INK, MUTED, WALL, GRID = "#0b0b0b", "#52514e", "#3a3936", "#dddcd8"
 FAR = np.array([-1e3, -1e3])
 
-VARIANTS = (
-    ("memoria", 1, "Con memoria", "la dirección propia es la deseada anterior", MEMORY),
-    ("fija", 0, "Dirección propia fija", "sorteada al principio y reflejada en las paredes", FIXED),
-)
+# nombre: (opciones del motor, título, subtítulo, color)
+VARIANTS = {
+    "memoria": (["--herd-memory", "1"], "Con memoria", "la dirección propia es la deseada anterior", "#7b4fc9"),
+    "fija": (["--herd-memory", "0"], "Dirección propia fija", "sorteada al principio y reflejada en las paredes",
+             "#2a78d6"),
+    "A": (["--herd-memory", "1", "--herd-frustration", "0.15"], "A: memoria y frustración",
+          "el que no avanza (< 0,15 m/s) sortea otra dirección", "#b07a00"),
+    "B": (["--herd-memory", "1", "--herd-motion", "1", "--herd-frustration", "0.15"], "B: marcha y frustración",
+          "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
+    "B_sin": (["--herd-memory", "1", "--herd-motion", "1"], "B: marcha",
+              "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
+}
 
 
-def simulate(name: str, memory: int, rerun: bool) -> Path:
+def simulate(name: str, rerun: bool) -> Path:
     path = OUT / f"{name}_p{PANIC:g}_s{SEED}.txt.gz"
     if path.exists() and not rerun:
         return path
     OUT.mkdir(parents=True, exist_ok=True)
     command = [str(ENGINE), "evacuate", "--scheme", "tsdmd", "--agents", "500", "--dt", "0.002",
                "--social-a", "2000", "--visibility", f"{VISIBILITY:g}", "--panic", f"{PANIC:g}",
-               "--herd-memory", str(memory), "--seed", str(SEED), "--t-max", f"{T_MAX:g}",
-               "--output-dt", f"{OUTPUT_DT:g}"]
+               "--seed", str(SEED), "--t-max", f"{T_MAX:g}", "--output-dt", f"{OUTPUT_DT:g}",
+               *VARIANTS[name][0]]
     partial = path.with_suffix(".partial")
     with gzip.open(partial, "wb", compresslevel=6) as out:
         process = subprocess.Popen(command, stdout=subprocess.PIPE)
@@ -95,8 +102,8 @@ def room(axis, side: float, door: float) -> None:
     axis.axis("off")
 
 
-def corner(path: Path, run) -> Path:
-    """Esquina inferior izquierda de la corrida con memoria en CORNER_TIMES: discos en
+def corner(name: str, path: Path, run) -> Path:
+    """Esquina inferior izquierda de la variante `name` en CORNER_TIMES: discos en
     tamaño real y la dirección deseada de los que buscan la puerta."""
     figure, axes = plt.subplots(1, len(CORNER_TIMES), figsize=(5.0 * len(CORNER_TIMES), 5.6), dpi=110)
     pending = dict(zip(CORNER_TIMES, axes))
@@ -130,10 +137,11 @@ def corner(path: Path, run) -> Path:
         del pending[frame.time if frame.time in pending else min(pending, key=lambda t: abs(t - frame.time))]
         if not pending:
             break
-    figure.suptitle(f"Con memoria: esquina inferior izquierda ({comma(CORNER_SIZE)} m de lado; "
-                    f"la puerta está a {comma(0.5 * float(run.params['side']))} m)", fontsize=17, color=MEMORY)
+    _, title, _, color = VARIANTS[name]
+    figure.suptitle(f"{title}: esquina inferior izquierda ({comma(CORNER_SIZE)} m de lado; "
+                    f"la puerta está a {comma(0.5 * float(run.params['side']))} m)", fontsize=17, color=color)
     figure.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.08, wspace=0.05)
-    output = OUT / "memoria_esquina.png"
+    output = OUT / f"{name}_esquina.png"
     figure.savefig(output)
     plt.close(figure)
     return output
@@ -142,9 +150,13 @@ def corner(path: Path, run) -> Path:
 def main() -> None:
     rerun = "--rerun" in sys.argv
     until = float(sys.argv[sys.argv.index("--hasta") + 1]) if "--hasta" in sys.argv else None
-    paths = [simulate(name, memory, rerun) for name, memory, *_ in VARIANTS]
+    chosen = (sys.argv[sys.argv.index("--comparar") + 1: sys.argv.index("--comparar") + 3]
+              if "--comparar" in sys.argv else ["memoria", "fija"])
+    tag = "_vs_".join(chosen)
+    variants = [(name, *VARIANTS[name][1:]) for name in chosen]
+    paths = [simulate(name, rerun) for name in chosen]
     runs = [read_run(path) for path in paths]
-    print(corner(paths[0], runs[0]))
+    print(corner(chosen[0], paths[0], runs[0]))
     if "--solo-esquina" in sys.argv:
         return
     side, door = float(runs[0].params["side"]), float(runs[0].params["door"])
@@ -154,7 +166,7 @@ def main() -> None:
     figure = plt.figure(figsize=(13.0, 11.0), dpi=100)
     grid = figure.add_gridspec(1, 2, left=0.02, right=0.98, top=0.875, bottom=0.335, wspace=0.04)
     panels = []
-    for k, (run, (_, _, title, subtitle, color)) in enumerate(zip(runs, VARIANTS)):
+    for k, (run, (_, title, subtitle, color)) in enumerate(zip(runs, variants)):
         axis = figure.add_subplot(grid[0, k])
         room(axis, side, door)
         axis.text(0.5, 1.065, title, transform=axis.transAxes, ha="center", fontsize=19, color=color,
@@ -189,15 +201,15 @@ def main() -> None:
         series.spines[spine].set_visible(False)
     times = np.arange(0.0, end + OUTPUT_DT, OUTPUT_DT)
     curves = []
-    for run, (*_, color) in zip(runs, VARIANTS):
+    for run, (*_, color) in zip(runs, variants):
         inside = population(run, times)
         searching = unseen(run, times)
         (a,) = series.plot([], [], color=color, linewidth=2.2)
         (b,) = series.plot([], [], color=color, linewidth=1.8, linestyle="--")
         curves.append((inside, searching, a, b))
     cursor = series.axvline(0.0, color=MUTED, linewidth=1.0)
-    series.legend(handles=[Line2D([], [], color=MEMORY, linewidth=2.2, label="con memoria"),
-                           Line2D([], [], color=FIXED, linewidth=2.2, label="dirección fija"),
+    series.legend(handles=[*(Line2D([], [], color=color, linewidth=2.2, label=title)
+                             for _, title, _, color in variants),
                            Line2D([], [], color=MUTED, linewidth=2.2, label="adentro"),
                            Line2D([], [], color=MUTED, linewidth=1.8, linestyle="--", label="sin ver la puerta")],
                   loc="upper right", ncol=2, frameon=False, fontsize=13)
@@ -205,7 +217,7 @@ def main() -> None:
 
     figure.canvas.draw()
     width, height = figure.canvas.get_width_height()
-    video = OUT / ("memoria.mp4" if until is None else "prueba.mp4")
+    video = OUT / (f"{tag}.mp4" if until is None else "prueba.mp4")
     if until is not None:
         times = times[times <= until]
     writer = imageio_ffmpeg.write_frames(str(video), (width, height), fps=FPS, quality=5, macro_block_size=1,
@@ -249,12 +261,12 @@ def main() -> None:
             figure.canvas.draw()
             writer.send(np.ascontiguousarray(np.asarray(figure.canvas.buffer_rgba())[:, :, :3]))
             while pending and t >= pending[0] - 1e-9:
-                figure.savefig(OUT / f"memoria_t{pending.pop(0):g}.png", dpi=110)
+                figure.savefig(OUT / f"{tag}_t{pending.pop(0):g}.png", dpi=110)
     finally:
         writer.close()
         plt.close(figure)
     print(f"{video}: {video.stat().st_size / 1e6:.1f} MB, {len(times)} cuadros")
-    for run, (name, *_) in zip(runs, VARIANTS):
+    for run, name in zip(runs, chosen):
         print(f"{name}: salen {int(run.summary['exited'])}, quedan {int(run.summary['remaining'])}, "
               f"fin {run.summary['end_time']:.1f} s")
 
