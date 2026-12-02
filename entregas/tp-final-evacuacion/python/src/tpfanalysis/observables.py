@@ -149,3 +149,39 @@ def polarization(path, run: Run, every: int = 1) -> tuple[np.ndarray, np.ndarray
         count.append(int(blind.sum()))
         va.append(float(np.linalg.norm(v.sum(axis=0)) / len(v)) if len(v) else float("nan"))
     return np.array(times), np.array(va), np.array(count)
+
+
+def local_polarization(path, run: Run, radius: float | None = None, every: int = 1,
+                       min_neighbours: int = 2) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Polarización local de los que todavía no ven la puerta (estudio 2). Para cada uno,
+    |sum v_j/|v_j|| / n_i sobre los que también buscan a menos de `radius` (d_vis por
+    defecto) de su centro, él incluido; después, el promedio sobre los que tienen al menos
+    `min_neighbours` en esa cuenta (con uno solo daría 1 trivialmente). A diferencia de la
+    global, da alto si la manada gira ordenada alrededor de la sala. Los que están quietos
+    no cuentan. Devuelve los instantes, la polarización (NaN si nadie cuenta) y cuántos cuentan."""
+    from .io import iter_frames
+
+    if radius is None:
+        radius = float(run.params["visibility"])
+    seen_at = first_seen(run)
+    times, phi, count = [], [], []
+    for frame in iter_frames(path, every=every):
+        blind = seen_at[frame.ids] > frame.time
+        v = frame.velocity[blind]
+        speed = np.linalg.norm(v, axis=1)
+        moving = speed > 1e-9
+        position = frame.position[blind][moving]
+        unit = v[moving] / speed[moving, None]
+        times.append(frame.time)
+        if len(unit) == 0:
+            phi.append(float("nan"))
+            count.append(0)
+            continue
+        offset = position[:, None, :] - position[None, :, :]
+        near = np.einsum("ijk,ijk->ij", offset, offset) < radius * radius
+        n = near.sum(axis=1)
+        local = np.linalg.norm(near.astype(float) @ unit, axis=1) / n
+        counted = n >= min_neighbours
+        phi.append(float(local[counted].mean()) if counted.any() else float("nan"))
+        count.append(int(counted.sum()))
+    return np.array(times), np.array(phi), np.array(count)

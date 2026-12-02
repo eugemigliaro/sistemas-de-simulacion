@@ -4,7 +4,8 @@ N = 500, A = 2000 N, d_vis = 7 m, dt = 2 ms, semillas 401-403, corte a los T_MAX
 cuadros cada OUTPUT_DT s (comprimidos) para la polarización. Barre el ruido eta, en la
 escala del TP2: giro uniforme en [-eta pi, eta pi], con eta en [0, 1].
 Escribe en experiments/raw/vicsek/pilotos y resume, por eta: salidas, t90, tiempo de
-búsqueda (cuando vio la puerta el 90 %) y polarización media de los que buscan.
+búsqueda (cuando vio la puerta el 90 %) y polarización media de los que buscan, local (la
+del estudio 2) y global (la del TP2), en los cuadros con al menos MIN_SEARCHING buscando.
 Uso: python scripts/piloto_vicsek.py [--workers 4]
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python" / "src"))
 from tpfanalysis.io import read_run  # noqa: E402
-from tpfanalysis.observables import polarization, search_time, t90  # noqa: E402
+from tpfanalysis.observables import local_polarization, polarization, search_time, t90  # noqa: E402
 
 ENGINE = ROOT / "cpp" / "build" / "release" / "tpf"
 OUT = ROOT / "experiments" / "raw" / "vicsek" / "pilotos"
@@ -64,9 +65,9 @@ def main() -> None:
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(lambda job: run(*job), jobs))
 
-    print(f"{'eta':>5} | {'salen':>9} | {'t90 (s)':>13} | {'búsqueda 90 % (s)':>17} | polarización media (buscando >= {MIN_SEARCHING})")
+    print(f"{'eta':>5} | {'salen':>9} | {'t90 (s)':>13} | {'búsqueda 90 % (s)':>17} | {'pol. local':>14} | pol. global")
     for eta in ETAS:
-        exited, t90s, searches, polars = [], [], [], []
+        exited, t90s, searches, polars, locals_ = [], [], [], [], []
         for seed in SEEDS:
             path = path_of(eta, seed)
             r = read_run(path)
@@ -74,10 +75,12 @@ def main() -> None:
             t90s.append(t90(r))
             searches.append(search_time(r, 0.9))
             times, va, count = polarization(path, r)
+            _, phi, _ = local_polarization(path, r)
             mask = count >= MIN_SEARCHING
             polars.append(float(np.mean(va[mask])) if mask.any() else np.nan)
+            locals_.append(float(np.nanmean(phi[mask])) if mask.any() else np.nan)
         print(f"{eta:5.2f} | {min(exited):>4}–{max(exited):<4} | {text(t90s):>13} | {text(searches):>17} | "
-              f"{text(polars, 2)}")
+              f"{text(locals_, 2):>14} | {text(polars, 2)}")
 
 
 if __name__ == "__main__":

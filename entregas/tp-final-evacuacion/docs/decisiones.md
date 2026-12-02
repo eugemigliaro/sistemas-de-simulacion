@@ -214,23 +214,23 @@ Anotado antes de las corridas; el resultado de los pilotos está más abajo.
 
 ### Pilotos (02/12)
 
-`scripts/piloto_vicsek.py`: N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s, cuadros cada 1 s. Polarización: media de v_a en los cuadros con al menos 20 agentes buscando.
+`scripts/piloto_vicsek.py`: N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s, cuadros cada 1 s. Polarizaciones local y global (del TP2): sus medias en los cuadros con al menos 20 agentes buscando.
 
 η en la escala del TP2. Una primera tanda con la escala de Vicsek (η_V = 0, 1, 2, 4 y 2π, o sea η = 0; 0,16; 0,32; 0,64 y 1) es consistente con esta, y con η = 0 y η = 1 da las mismas corridas. Quedó en `experiments/raw/vicsek/escala-rad`.
 
-| η | Salen (de 500) | t90 (s) | Búsqueda 90 % (s) | Polarización media |
-|---|---|---|---|---|
-| 0 | 500 | 202, 182, 220 | 124, 143, 153 | 0,91, 0,52, 0,94 |
-| 0,25 | 500 | 207, 195, 223 | 186, 132, 209 | 0,90, 0,52, 0,92 |
-| 0,5 | 493–498 | 354, 472, 531 | 335, 465, 525 | 0,64, 0,67, 0,71 |
-| 0,75 | 432–446 | — | — | 0,25, 0,22, 0,22 |
-| 1 | 184–200 | — | — | 0,05 |
+| η | Salen (de 500) | t90 (s) | Búsqueda 90 % (s) | Polarización local | Polarización global |
+|---|---|---|---|---|---|
+| 0 | 500 | 202, 182, 220 | 124, 143, 153 | 0,96, 0,97, 0,97 | 0,91, 0,52, 0,94 |
+| 0,25 | 500 | 207, 195, 223 | 186, 132, 209 | 0,93, 0,93, 0,94 | 0,90, 0,52, 0,92 |
+| 0,5 | 493–498 | 354, 472, 531 | 335, 465, 525 | 0,77, 0,77, 0,78 | 0,64, 0,67, 0,71 |
+| 0,75 | 432–446 | — | — | 0,41, 0,43, 0,42 | 0,25, 0,22, 0,22 |
+| 1 | 184–200 | — | — | 0,15, 0,16, 0,16 | 0,05 |
 
 Como referencia, con la regla de Helbing y la dirección propia fija: t90 de 418–456 s con p = 0 y de 215–281 s con p = 0,5.
 
 - **Transición orden–desorden, como en el TP2.** Hasta η = 0,25 la manada está ordenada y salen todos en unos 200 s. Con η = 0,5 la polarización baja a 0,64–0,71 y el t90 sube a 350–530 s. Con η = 0,75 no llega a salir el 90 % en 1500 s. Con η = 1 cada uno cambia de rumbo al azar cada 0,5 s, la búsqueda es difusiva y en 1500 s sale menos del 40 %. Es el mismo orden que en el TP2: ordenado en 0,25, intermedio cerca de 0,5 y desordenado en 0,75. No aparece un η óptimo intermedio: el t90 empeora con el ruido.
 - **Carril a d_vis de las paredes: confirmado.** La distancia mediana de los que buscan a la pared más cercana es de 6,5–7 m. La manada recorre el anillo y ve la puerta al pasar frente a ella. Con 113 buscando, la semilla 401 tarda una vuelta, unos 100 s, en volver a pasar.
-- **Polarización con circulación: confirmado.** En la semilla 402 los que buscan giran en sentido antihorario alrededor de la sala. El parámetro de giro, ⟨(r̂ × v̂)_z⟩ con r medido desde el centro, da +0,9. Repartidos en varios lados del anillo, v_a cae a 0,08 entre los 60 y 75 s aunque el movimiento está ordenado. **A decidir para el estudio 2:** medir también el giro, o una polarización local (con los vecinos a menos de d_vis).
+- **Polarización con circulación: confirmado.** En la semilla 402 los que buscan giran en sentido antihorario alrededor de la sala. El parámetro de giro, ⟨(r̂ × v̂)_z⟩ con r medido desde el centro, da +0,9. Repartidos en varios lados del anillo, v_a cae a 0,08 entre los 60 y 75 s aunque el movimiento está ordenado. **Decisión del grupo (02/12): polarización local** (ver Observables). Con ella la semilla 402 da 0,97 con η = 0, igual que las otras, y la dispersión entre semillas baja a ±0,01. Con η = 1 la local no llega a 0, sino a 0,15: con n direcciones al azar, |Σ v̂|/n vale del orden de 1/√n, y cada uno ve unos pocos vecinos.
 - **Choque de frente:** no se vio. En los pilotos la rapidez mediana de los que buscan se mantiene en 1,5 m/s.
 - Con η ≥ 0,75 hace falta un t_max mucho mayor para medir t90.
 
@@ -238,6 +238,6 @@ Como referencia, con la regla de Helbing y la dirección propia fija: t90 de 418
 
 - **En todos los estudios:** población N(t) → t90, el instante de la salida número ⌈0,9 N⌉.
 - **Estudio 1:** además, el caudal específico J/d, con J la pendiente entre el 10 % y el 90 % de las salidas.
-- **Estudio 2:** polarización de los que todavía no ven la puerta, v_a(t) = |Σ v_i/|v_i|| / n, con versores porque la rapidez no es constante → su media en el estacionario.
+- **Estudio 2:** polarización local de los que todavía no ven la puerta (decisión del grupo, 02/12) → su media en el estacionario. Para cada agente i que busca, φ_i = |Σ_j v̂_j| / n_i, sumando sobre los que también buscan a menos de d_vis de su centro, él incluido. Se usan versores porque la rapidez no es constante. φ(t) es el promedio de φ_i sobre los que tienen al menos un vecino (n_i ≥ 2); los que están quietos no cuentan. Es el v_a del TP2 calculado en la vecindad que usa la regla. A diferencia del global, da alto cuando la manada gira ordenada alrededor de la sala (`local_polarization` en `python/src/tpfanalysis/observables.py`). **Inferencia del agente, a confirmar:** cuentan como vecinos solo los que buscan, no los que ya ven la puerta, porque el observable es el de la manada.
 - **Estudio 3:** agentes que todavía no vieron la puerta → tiempo de búsqueda, el instante en que la vio el 90 %. Se compara con t90.
 - Las corridas en las que no sale el 90 % se informan aparte: trabadas, o con la manada atrapada al llegar a t_max.

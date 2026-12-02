@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tpfanalysis.io import iter_frames, read_run  # noqa: E402
 from tpfanalysis.observables import (  # noqa: E402
-    evacuation_time, flow, mode_counts, polarization, population, quantile_time, search_time, specific_flow, t90,
-    unseen,
+    evacuation_time, flow, local_polarization, mode_counts, polarization, population, quantile_time, search_time,
+    specific_flow, t90, unseen,
 )
 from tpfanalysis.stats import mean_ci95  # noqa: E402
 
@@ -149,6 +149,50 @@ class StatsTest(unittest.TestCase):
         self.assertEqual((mean, n), (2.0, 4))
         self.assertAlmostEqual(half, 3.182 * np.std([1.0, 2.0, 2.0, 3.0], ddof=1) / 2.0)
         self.assertTrue(np.isnan(mean_ci95([5.0])[1]))
+
+
+
+# Cinco agentes que buscan (d_vis = 3 m): 0 y 1 van hacia +x, 2 y 3 hacia -x a 10 m de ellos
+# (como en lados opuestos de un anillo) y 4 está solo. 5 ya ve la puerta y no cuenta.
+RING = """# tpf evacuacion con SFM completo, manada y visibilidad
+# scheme tsdmd agents 6 side 20 door 0.8 desired_speed 1.5
+# social_a 2000 social_b 0.08 social_cutoff 1 visibility 3 panic 0
+""" + "".join(f"agent {i} 0.200000 70.000000\n" for i in range(6)) + """seen 0.000000 5
+frame 0.000000 6
+0 5.0 10.0 1.5 0.0 0 1.0 0.0
+1 6.0 10.0 1.4 0.1 0 1.0 0.0
+2 15.0 10.0 -1.5 0.0 0 -1.0 0.0
+3 16.0 10.0 -1.5 0.0 0 -1.0 0.0
+4 10.0 18.0 0.0 1.5 0 0.0 1.0
+5 10.0 1.0 0.0 -1.5 0 0.0 0.0
+exit 9.000000000 5
+# end_time 10.000000000 steps 5000 events 0 agent_steps 1 switches 0
+# isolated_unrelaxed_steps 0 clogged 0
+# exited 1 remaining 5 bound_violations 0 max_speed 0.000000 wall_seconds 0.010000
+"""
+
+
+class LocalPolarizationTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "ring.txt"
+        self.path.write_text(RING)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_ring(self):
+        run = read_run(self.path)
+        _, va, _ = polarization(self.path, run)
+        self.assertLess(va[0], 0.25)  # global: los pares opuestos casi se cancelan
+        times, phi, count = local_polarization(self.path, run)
+        self.assertEqual(count[0], 4)  # el 4 no tiene vecinos y el 5 ve la puerta
+        u1 = np.array([1.4, 0.1]) / np.hypot(1.4, 0.1)
+        pair = np.linalg.norm(np.array([1.0, 0.0]) + u1) / 2
+        self.assertAlmostEqual(phi[0], (pair + pair + 1.0 + 1.0) / 4)
+        _, phi_wide, count_wide = local_polarization(self.path, run, radius=30.0)
+        self.assertEqual(count_wide[0], 5)  # con un radio que abarca todo, es casi la global
+        self.assertLess(phi_wide[0], 0.3)
 
 
 if __name__ == "__main__":
