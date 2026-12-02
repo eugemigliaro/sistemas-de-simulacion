@@ -104,6 +104,8 @@ d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
   - En cada revisión, la regla devuelve a todos hacia el promedio del grupo.
 - Con memoria, el consenso del grupo es absorbente para cualquier p > 0, y la manada termina en una pared o una esquina. Es lo que el paper anticipa para la manada pura [B26, p. 3].
 - Sin memoria, cada agente conserva el peso (1 − p) de su dirección propia. Hay un óptimo intermedio y una transición a la trampa para p alto.
+- **Animación:** `scripts/anim_memoria.py` corre las dos variantes con la semilla 401 y p = 0,5, y escribe `experiments/raw/memoria/memoria.mp4`. Muestra lado a lado las direcciones deseadas de los que buscan la puerta, más las curvas de agentes adentro y de agentes sin ver la puerta. Para eso, cada renglón de los cuadros lleva ahora la dirección propia (`ex ey`, 0 0 si el agente ve la puerta). La dinámica no cambia: las dos corridas reproducen los pilotos. `memoria_esquina.png` amplía la esquina a los 30, 60 y 150 s.
+- **Polarización de la manada atrapada** (semilla 401, t = 150 y 400 s): los 165 apuntan hacia la esquina, con la mediana de e a −139° y una polarización de las direcciones deseadas de 0,93. Como están casi quietos, la polarización con la dirección de la velocidad da 0,07–0,14. **A revisar para el estudio 2:** con la velocidad, una manada trabada parece desordenada.
 
 ## Abierto: memoria de la dirección propia
 

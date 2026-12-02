@@ -76,6 +76,7 @@ class AnalysisTest(unittest.TestCase):
         np.testing.assert_array_equal(frames[1].ids, [0, 1])
         np.testing.assert_allclose(frames[1].position[0], [1.0, 0.5])
         self.assertEqual(frames[1].mode[1], 1)
+        np.testing.assert_array_equal(frames[1].heading, np.zeros((2, 2)))  # salida sin dirección propia
 
 
 # Diez agentes: 0 y 1 ven la puerta desde t = 0, los demás la ven más tarde (el 9, nunca).
@@ -85,16 +86,16 @@ SIGHT = """# tpf evacuacion con SFM completo, manada y visibilidad
 """ + "".join(f"agent {i} 0.200000 70.000000\n" for i in range(10)) + """seen 0.000000 0
 seen 0.000000 1
 frame 0.000000 10
-0 5.0 1.0 0.0 -1.5 0
-1 5.5 1.0 0.0 -1.5 0
-2 1.0 5.0 1.5 0.0 0
-3 2.0 5.0 1.5 0.0 0
-4 3.0 5.0 0.0 1.5 0
-5 4.0 5.0 0.0 0.0 0
-6 1.0 8.0 1.5 0.0 0
-7 2.0 8.0 1.5 0.0 0
-8 3.0 8.0 1.5 0.0 0
-9 4.0 8.0 1.5 0.0 0
+0 5.0 1.0 0.0 -1.5 0 0.0 0.0
+1 5.5 1.0 0.0 -1.5 0 0.0 0.0
+2 1.0 5.0 1.5 0.0 0 1.0 0.0
+3 2.0 5.0 1.5 0.0 0 1.0 0.0
+4 3.0 5.0 0.0 1.5 0 0.0 1.0
+5 4.0 5.0 0.0 0.0 0 -1.0 0.0
+6 1.0 8.0 1.5 0.0 0 1.0 0.0
+7 2.0 8.0 1.5 0.0 0 1.0 0.0
+8 3.0 8.0 1.5 0.0 0 1.0 0.0
+9 4.0 8.0 1.5 0.0 0 1.0 0.0
 """ + "".join(f"seen {t:.6f} {i}\n" for t, i in [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8)]) + \
     "".join(f"exit {t:.9f} {i}\n" for t, i in [(2, 0), (3, 1), (4, 2), (5, 3), (6, 4), (7, 5), (8, 6), (9, 7), (10, 8)]) + """# end_time 20.000000000 steps 10000 events 0 agent_steps 1 switches 0
 # isolated_unrelaxed_steps 0 clogged 0
@@ -133,6 +134,11 @@ class SightTest(unittest.TestCase):
         self.assertEqual(count[0], 8)
         # 6 buscan hacia +x, 1 hacia +y y 1 quieto (no cuenta): |(6, 1)| / 7.
         self.assertAlmostEqual(va[0], np.hypot(6.0, 1.0) / 7.0)
+
+    def test_heading(self):
+        frame = next(iter_frames(self.path))
+        np.testing.assert_array_equal(frame.heading[:2], np.zeros((2, 2)))  # 0 y 1 ven la puerta
+        np.testing.assert_array_equal(frame.heading[5], [-1.0, 0.0])         # quieto, pero con dirección propia
 
 
 if __name__ == "__main__":

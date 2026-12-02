@@ -3,7 +3,8 @@
 Formato (ver cpp/include/tpf/output.hpp):
     # clave valor clave valor ...      cabecera con los parámetros
     agent <id> <radio> <masa>
-    frame <t> <adentro>                seguido de <id> <x> <y> <vx> <vy> <modo>
+    frame <t> <adentro>                seguido de <id> <x> <y> <vx> <vy> <modo> <ex> <ey>
+                                       (ex, ey): dirección propia de los que no ven la puerta, 0 0 si la ven
     exit <t> <id>
     seen <t> <id>                      desde t el agente ve la puerta
     mode <t> <id> <modo>               0 = TSDMD, 1 = EDMD
@@ -104,6 +105,7 @@ class Frame:
     position: np.ndarray  # (n, 2)
     velocity: np.ndarray  # (n, 2)
     mode: np.ndarray      # (n,)
+    heading: np.ndarray   # (n, 2); ceros si la ven o si la salida no la trae
 
 
 def iter_frames(path: str | Path, every: int = 1) -> Iterator[Frame]:
@@ -112,8 +114,10 @@ def iter_frames(path: str | Path, every: int = 1) -> Iterator[Frame]:
     time, rows = None, []
 
     def build() -> Frame:
-        data = np.array(rows, dtype=float).reshape(-1, 6)
-        return Frame(time, data[:, 0].astype(int), data[:, 1:3], data[:, 3:5], data[:, 5].astype(int))
+        data = np.array(rows, dtype=float)
+        data = data.reshape(-1, data.shape[1] if data.ndim == 2 else 8)
+        heading = data[:, 6:8] if data.shape[1] >= 8 else np.zeros((len(data), 2))
+        return Frame(time, data[:, 0].astype(int), data[:, 1:3], data[:, 3:5], data[:, 5].astype(int), heading)
 
     with open_text(path) as fh:
         for line in fh:

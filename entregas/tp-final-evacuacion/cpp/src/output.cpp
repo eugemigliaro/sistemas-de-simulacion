@@ -55,8 +55,10 @@ void Writer::frame(double time, const std::vector<Agent>& agents, const std::vec
     for (std::size_t i = 0; i < agents.size(); ++i) {
         const Agent& a = agents[i];
         if (!a.active) continue;
-        print(out_, "%zu %.5f %.5f %.4f %.4f %d\n", i, positions[i].x, positions[i].y, a.velocity.x, a.velocity.y,
-              static_cast<int>(a.mode));
+        // Dirección propia vigente de los que todavía no ven la puerta; 0 0 si la ven.
+        const Vec2 e = a.sees_door ? Vec2{0.0, 0.0} : a.heading;
+        print(out_, "%zu %.5f %.5f %.4f %.4f %d %.4f %.4f\n", i, positions[i].x, positions[i].y, a.velocity.x,
+              a.velocity.y, static_cast<int>(a.mode), e.x, e.y);
     }
 }
 

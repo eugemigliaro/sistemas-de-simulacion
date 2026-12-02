@@ -26,7 +26,8 @@ struct Summary {
 // Salida de texto: solo estado [COR02]. Cabecera con '#', un renglón `agent` por
 // agente (radio y masa), cuadros cada output_dt y, intercalados en orden de
 // tiempo, los instantes de salida [T05, p. 21] y los cambios de modo.
-//   frame <t> <adentro>          seguido de un renglón <id> <x> <y> <vx> <vy> <modo> por agente
+//   frame <t> <adentro>          seguido de un renglón <id> <x> <y> <vx> <vy> <modo> <ex> <ey> por agente;
+//                                (ex, ey) es la dirección propia de los que no ven la puerta (0 0 si la ven)
 //   exit <t> <id>
 //   seen <t> <id>                el agente ve la puerta desde t (t = 0 si arranca viéndola)
 //   mode <t> <id> <modo>         0 = TSDMD, 1 = EDMD
