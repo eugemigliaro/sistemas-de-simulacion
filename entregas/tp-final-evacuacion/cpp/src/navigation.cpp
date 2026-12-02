@@ -137,7 +137,8 @@ bool Navigation::steer(std::vector<Agent>& agents, const std::vector<std::size_t
 Vec2 Navigation::rotate_noise(const Vec2& e) {
     const double eta = params_.herd_noise;
     if (eta <= 0.0) return e;
-    const double angle = eta * (static_cast<double>(rng_() >> 11) * 0x1.0p-53 - 0.5);
+    // Escala del TP2: uniforme en [-eta pi, eta pi].
+    const double angle = eta * std::numbers::pi * (2.0 * (static_cast<double>(rng_() >> 11) * 0x1.0p-53) - 1.0);
     const double c = std::cos(angle);
     const double s = std::sin(angle);
     return {c * e.x - s * e.y, s * e.x + c * e.y};
@@ -281,17 +282,10 @@ void Navigation::herd(std::vector<Agent>& agents, const std::vector<std::size_t>
             updated_[i] = normalized((1.0 - p) * base + p * average, base);
         }
     }
-    const double eta = params_.herd_noise;
     for (std::size_t i : active) {
         Agent& a = agents[i];
         if (a.outside || a.sees_door) continue;
-        Vec2 e = updated_[i];
-        if (eta > 0.0) {
-            const double angle = eta * (static_cast<double>(rng_() >> 11) * 0x1.0p-53 - 0.5);
-            const double c = std::cos(angle);
-            const double s = std::sin(angle);
-            e = {c * e.x - s * e.y, s * e.x + c * e.y};
-        }
+        const Vec2 e = rotate_noise(updated_[i]);
         a.heading = e;
         if (params_.herd_memory) a.own = e;
     }

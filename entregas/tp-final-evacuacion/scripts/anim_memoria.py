@@ -9,7 +9,7 @@ Escribe experiments/raw/memoria/<izq>_vs_<der>.mp4, un fotograma por cada instan
 POSTERS y <izq>_esquina.png: la esquina inferior izquierda de la variante de la izquierda,
 ampliada (donde queda atrapada la manada con memoria).
 Uso: python scripts/anim_memoria.py [--comparar <izq> <der>] [--rerun] [--hasta <t>] [--solo-esquina]
-     variantes: memoria, fija, A, B, B_sin (piloto_memoria.py), vicsek0, vicsek2, vicsek4; --hasta: prueba corta
+     variantes: memoria, fija, A, B, B_sin (piloto_memoria.py), vicsek0, vicsek05, vicsek075; --hasta: prueba corta
 """
 from __future__ import annotations
 
@@ -63,10 +63,11 @@ VARIANTS = {
     # Modelo del grupo (02/12): Vicsek con velocidades y paredes, con ruido eta.
     "vicsek0": (["--herd-model", "vicsek", "--herd-noise", "0"], "Vicsek, η = 0",
                 "suma de velocidades a menos de d_vis; evita las paredes que ve", "#7b4fc9"),
-    "vicsek2": (["--herd-model", "vicsek", "--herd-noise", "2"], "Vicsek, η = 2",
-                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
-    "vicsek4": (["--herd-model", "vicsek", "--herd-noise", "4"], "Vicsek, η = 4",
-                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
+    # η en la escala del TP2: giro uniforme en [-η π, η π].
+    "vicsek05": (["--herd-model", "vicsek", "--herd-noise", "0.5"], "Vicsek, η = 0,5",
+                 "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
+    "vicsek075": (["--herd-model", "vicsek", "--herd-noise", "0.75"], "Vicsek, η = 0,75",
+                  "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
 }
 
 

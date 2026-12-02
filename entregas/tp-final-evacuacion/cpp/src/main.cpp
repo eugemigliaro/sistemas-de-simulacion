@@ -28,7 +28,7 @@ constexpr std::string_view usage =
     "             --noise 0 --noise-time 0.1 (fluctuacion opcional solo en contacto, fraccion de m v_d / tau)\n"
     "  social:    --social-a 2000 --social-b 0.08 --social-cutoff 1 (A = 0: SFM sin fuerza social, como el TP5)\n"
     "  manada:    --visibility inf --panic 0 --herd-radius 5 --decision-dt 0.5 --reflect-gap 0.5\n"
-    "             --herd-memory 1 --herd-noise 0 (eta [rad])\n"
+    "             --herd-memory 1 --herd-noise 0 (eta en [0, 1]: giro uniforme en [-eta pi, eta pi])\n"
     "             --herd-frustration 0 (v_min [m/s]: el que no avanza sortea otra direccion)\n"
     "             --herd-motion 0 (1: promedia desplazamientos de los vecinos y recuerda la marcha propia)\n"
     "             --herd-model helbing|vicsek (vicsek: suma de velocidades a menos de d_vis, ruido\n"

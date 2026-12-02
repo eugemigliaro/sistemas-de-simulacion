@@ -1,7 +1,8 @@
 """Pilotos del modelo del grupo (02/12): Vicsek con velocidades y paredes (--herd-model vicsek).
 
 N = 500, A = 2000 N, d_vis = 7 m, dt = 2 ms, semillas 401-403, corte a los T_MAX s, con
-cuadros cada OUTPUT_DT s (comprimidos) para la polarización. Barre el ruido eta.
+cuadros cada OUTPUT_DT s (comprimidos) para la polarización. Barre el ruido eta, en la
+escala del TP2: giro uniforme en [-eta pi, eta pi], con eta en [0, 1].
 Escribe en experiments/raw/vicsek/pilotos y resume, por eta: salidas, t90, tiempo de
 búsqueda (cuando vio la puerta el 90 %) y polarización media de los que buscan.
 Uso: python scripts/piloto_vicsek.py [--workers 4]
@@ -9,7 +10,6 @@ Uso: python scripts/piloto_vicsek.py [--workers 4]
 from __future__ import annotations
 
 import gzip
-import math
 import shutil
 import subprocess
 import sys
@@ -26,13 +26,13 @@ from tpfanalysis.observables import polarization, search_time, t90  # noqa: E402
 ENGINE = ROOT / "cpp" / "build" / "release" / "tpf"
 OUT = ROOT / "experiments" / "raw" / "vicsek" / "pilotos"
 SEEDS = (401, 402, 403)
-ETAS = (0.0, 1.0, 2.0, 4.0, 2.0 * math.pi)
+ETAS = (0.0, 0.25, 0.5, 0.75, 1.0)
 VISIBILITY, T_MAX, OUTPUT_DT = 7.0, 1500.0, 1.0
 MIN_SEARCHING = 20  # polarización: solo cuadros con al menos tantos agentes buscando
 
 
 def path_of(eta: float, seed: int) -> Path:
-    return OUT / f"eta{eta:.3g}_s{seed}.txt.gz"
+    return OUT / f"eta{eta:g}_s{seed}.txt.gz"
 
 
 def run(eta: float, seed: int) -> Path:

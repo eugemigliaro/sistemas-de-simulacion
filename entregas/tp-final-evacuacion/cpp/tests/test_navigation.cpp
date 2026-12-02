@@ -1,6 +1,7 @@
 // Fuerza social, visibilidad, reflexión de la dirección propia, regla de manada y
 // criterio de atasco del TP final.
 #include <cmath>
+#include <numbers>
 #include <stdexcept>
 #include <sstream>
 #include <string>
@@ -354,10 +355,10 @@ int main() {
         CHECK_NEAR(agents[4].heading.x, -1.0, 1e-12);               // suma nula: la anterior
         CHECK(!navigation.steer(agents, all));                      // sin cambios hasta la próxima revisión
 
-        // Ruido: un agente solo que camina hacia +x gira a lo sumo eta/2 por revisión.
+        // Ruido (escala del TP2): un agente solo que camina hacia +x gira a lo sumo eta pi por revisión.
         Params r = q;
         r.agents = 1;
-        r.herd_noise = 1.0;
+        r.herd_noise = 0.2;
         const Room room_r(r);
         Navigation noisy(r, room_r);
         std::vector<Agent> one{agent_at({10.0, 10.0})};
@@ -371,7 +372,7 @@ int main() {
             noisy.herd(one, {0});
             noisy.steer(one, {0});
             const double angle = std::atan2(one[0].heading.y, one[0].heading.x);
-            bounded = bounded && std::abs(angle) <= 0.5 + 1e-12;
+            bounded = bounded && std::abs(angle) <= 0.2 * std::numbers::pi + 1e-12;
             moved = moved || std::abs(angle) > 1e-6;
         }
         CHECK(bounded);
@@ -381,6 +382,9 @@ int main() {
         Params bad = q;
         bad.panic = 0.5;
         CHECK_THROWS(std::invalid_argument, validate(bad));
+        Params loud = q;
+        loud.herd_noise = 1.5;  // fuera de [0, 1]
+        CHECK_THROWS(std::invalid_argument, validate(loud));
     }
 
     // ---------------------------------------------------------------- vicsek: corrida chica
@@ -391,7 +395,7 @@ int main() {
         q.seed = 3;
         q.visibility = 3.0;
         q.herd_model = HerdModel::Vicsek;
-        q.herd_noise = 0.5;
+        q.herd_noise = 0.1;
         q.dt = 2e-3;
         q.t_max = 2000.0;
         std::ostringstream out;

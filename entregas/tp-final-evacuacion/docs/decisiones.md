@@ -91,7 +91,7 @@ d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
 | Con memoria, p = 0,2 | 48–137 | 46–181 s | — |
 | Con memoria, p = 0,5 | 44–335 | 10–72 s | — |
 | Con memoria, p = 0,8 | 49–176 | 12–33 s | — |
-| Con memoria y ruido η = 1 rad, p = 0,5 | 47–429 | 18–101 s | — |
+| Con memoria y ruido de ±0,5 rad (η = 0,16 en la escala del TP2), p = 0,5 | 47–429 | 18–101 s | — |
 | Sin memoria, p = 0 | 491–496 | 2219–2636 s | 418–456 s |
 | Sin memoria, p = 0,2 | 494–497 | 1192–1380 s | 308–358 s |
 | Sin memoria, p = 0,5 | 500 | 632–804 s | 215–281 s |
@@ -140,7 +140,7 @@ TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Cada ta
 
 El grupo había decidido usar memoria. Con los pilotos, la memoria deja trabada a la manada con cualquier p, y el barrido de p no tendría resultados.
 
-**Diagnóstico.** Con memoria, la regla es un Vicsek sin ruido: el consenso no se deshace, y p solo fija cuánto tarda en formarse. Lo único que dice "por acá no" es la reflexión, y la sienten solo los que tocan la pared. En la revisión siguiente, la regla los devuelve al promedio de sus vecinos. Esos vecinos están trabados, pero su dirección deseada apunta a la esquina y pesa lo mismo que la de uno que camina. El ruido (η = 1 rad) no alcanzó.
+**Diagnóstico.** Con memoria, la regla es un Vicsek sin ruido: el consenso no se deshace, y p solo fija cuánto tarda en formarse. Lo único que dice "por acá no" es la reflexión, y la sienten solo los que tocan la pared. En la revisión siguiente, la regla los devuelve al promedio de sus vecinos. Esos vecinos están trabados, pero su dirección deseada apunta a la esquina y pesa lo mismo que la de uno que camina. El ruido (giros de hasta ±0,5 rad por revisión) no alcanzó.
 
 El grupo pidió probar dos variantes que mantienen la memoria (02/12). Las dos son **inferencia** nuestra, no están en [B26], y el motor las admite como opciones:
 
@@ -191,7 +191,7 @@ Implementados tal como están; el grupo no los objetó (02/12).
 
 - El agente se cuenta a sí mismo en la suma, como en Vicsek [T02, p. 42].
 - Se usa la velocidad instantánea en el instante de la revisión. Alternativa: el desplazamiento desde la revisión anterior, como en la variante B.
-- Ruido uniforme en [−η/2, η/2] [T02, p. 42], sorteado en cada revisión. La revisión sigue siendo sincrónica cada Δt_d = 0,5 s. η va de 0 a 2π.
+- Ruido uniforme en [−ηπ, ηπ] con η ∈ [0, 1], la escala que usamos en el TP2 (decisión del grupo, 02/12), sorteado en cada revisión. Equivale a la de Vicsek, [−η_V/2, η_V/2] con η_V ∈ [0, 2π] [T02, p. 42], con η_V = 2πη. La revisión sigue siendo sincrónica cada Δt_d = 0,5 s.
 - Los que ya ven la puerta cuentan como vecinos: así se transmite la información. Sin oclusión.
 - Las paredes no se recuerdan: cuenta lo que el agente ve en ese instante. La puerta sí se recuerda.
 - Si la suma de velocidades se anula, queda la dirección anterior.
@@ -216,21 +216,23 @@ Anotado antes de las corridas; el resultado de los pilotos está más abajo.
 
 `scripts/piloto_vicsek.py`: N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s, cuadros cada 1 s. Polarización: media de v_a en los cuadros con al menos 20 agentes buscando.
 
+η en la escala del TP2. Una primera tanda con la escala de Vicsek (η_V = 0, 1, 2, 4 y 2π, o sea η = 0; 0,16; 0,32; 0,64 y 1) es consistente con esta, y con η = 0 y η = 1 da las mismas corridas. Quedó en `experiments/raw/vicsek/escala-rad`.
+
 | η | Salen (de 500) | t90 (s) | Búsqueda 90 % (s) | Polarización media |
 |---|---|---|---|---|
 | 0 | 500 | 202, 182, 220 | 124, 143, 153 | 0,91, 0,52, 0,94 |
-| 1 | 500 | 190, 188, 220 | 115, 134, 135 | 0,89, 0,42, 0,93 |
-| 2 | 500 | 207, 204, 242 | 199, 115, 223 | 0,86, 0,79, 0,88 |
-| 4 | 479–492 | 449, 432, 792 | 441, 426, 785 | 0,41, 0,38, 0,43 |
-| 2π | 184–200 | — | — | 0,05 |
+| 0,25 | 500 | 207, 195, 223 | 186, 132, 209 | 0,90, 0,52, 0,92 |
+| 0,5 | 493–498 | 354, 472, 531 | 335, 465, 525 | 0,64, 0,67, 0,71 |
+| 0,75 | 432–446 | — | — | 0,25, 0,22, 0,22 |
+| 1 | 184–200 | — | — | 0,05 |
 
 Como referencia, con la regla de Helbing y la dirección propia fija: t90 de 418–456 s con p = 0 y de 215–281 s con p = 0,5.
 
-- **Transición orden–desorden, como en el TP2.** Hasta η = 2 la manada está ordenada y salen todos en unos 200 s. Con η = 4 el t90 se duplica o triplica. Con η = 2π cada uno cambia de rumbo al azar cada 0,5 s, la búsqueda es difusiva y en 1500 s sale menos del 40 %. No aparece un η óptimo intermedio: el t90 empeora con el ruido.
+- **Transición orden–desorden, como en el TP2.** Hasta η = 0,25 la manada está ordenada y salen todos en unos 200 s. Con η = 0,5 la polarización baja a 0,64–0,71 y el t90 sube a 350–530 s. Con η = 0,75 no llega a salir el 90 % en 1500 s. Con η = 1 cada uno cambia de rumbo al azar cada 0,5 s, la búsqueda es difusiva y en 1500 s sale menos del 40 %. Es el mismo orden que en el TP2: ordenado en 0,25, intermedio cerca de 0,5 y desordenado en 0,75. No aparece un η óptimo intermedio: el t90 empeora con el ruido.
 - **Carril a d_vis de las paredes: confirmado.** La distancia mediana de los que buscan a la pared más cercana es de 6,5–7 m. La manada recorre el anillo y ve la puerta al pasar frente a ella. Con 113 buscando, la semilla 401 tarda una vuelta, unos 100 s, en volver a pasar.
 - **Polarización con circulación: confirmado.** En la semilla 402 los que buscan giran en sentido antihorario alrededor de la sala. El parámetro de giro, ⟨(r̂ × v̂)_z⟩ con r medido desde el centro, da +0,9. Repartidos en varios lados del anillo, v_a cae a 0,08 entre los 60 y 75 s aunque el movimiento está ordenado. **A decidir para el estudio 2:** medir también el giro, o una polarización local (con los vecinos a menos de d_vis).
 - **Choque de frente:** no se vio. En los pilotos la rapidez mediana de los que buscan se mantiene en 1,5 m/s.
-- Con η = 2π hace falta un t_max mucho mayor para medir t90.
+- Con η ≥ 0,75 hace falta un t_max mucho mayor para medir t90.
 
 ## Observables (acordados con la cátedra; ver consigna.md)
 

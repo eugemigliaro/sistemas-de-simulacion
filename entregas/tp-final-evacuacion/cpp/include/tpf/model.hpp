@@ -74,7 +74,8 @@ struct Params {
     double reflect_gap = 0.5;    // refleja la dirección propia si su borde está a menos de esto de una pared [m]
     bool herd_memory = true;     // con memoria, la dirección propia es la deseada de la revisión anterior;
                                  // sin memoria, es la sorteada al principio (solo cambia al reflejarse)
-    double herd_noise = 0.0;     // eta: cada revisión gira la dirección un ángulo uniforme en [-eta/2, eta/2] [rad]
+    double herd_noise = 0.0;     // eta en [0, 1], escala del TP2: cada revisión gira la dirección un ángulo
+                                 // uniforme en [-eta pi, eta pi] (eta = 1: dirección al azar)
     // Frustración (variante A, inferencia del grupo): en cada revisión, el que no ve la puerta y
     // avanzó en promedio menos que esto desde la revisión anterior sortea una dirección propia
     // nueva, como al principio. No cuenta el que se reflejó en ese intervalo. 0: apagada [m/s].
@@ -86,7 +87,7 @@ struct Params {
     // Modelo de los que no ven la puerta. Helbing: lo de arriba. Vicsek (modelo del grupo,
     // 02/12): cada decision_dt, la dirección de la suma de las velocidades de los agentes
     // adentro a menos de `visibility` (él incluido, también los que ven la puerta) girada un
-    // ángulo uniforme en [-herd_noise/2, herd_noise/2]; si la suma se anula, queda la anterior.
+    // ángulo uniforme en [-herd_noise pi, herd_noise pi]; si la suma se anula, queda la anterior.
     // En cada paso, la deseada es la dirección más cercana a esa que no tiene componente
     // hacia ninguna pared a menos de `visibility`; si no hay ninguna, se dejan de contar las
     // paredes más lejanas hasta que la haya. Ignora panic, herd_radius y reflect_gap.
