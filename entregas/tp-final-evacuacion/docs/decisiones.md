@@ -271,3 +271,96 @@ Los mismos pilotos (`scripts/piloto_vicsek.py`, con las mismas opciones), con la
 - **Estudio 2:** polarización local de los que todavía no ven la puerta (decisión del grupo, 02/12) → su media en el estacionario. Para cada agente i que busca, φ_i = |Σ_j v̂_j| / n_i, sumando sobre los que también buscan a menos de d_vis de su centro, él incluido. Se usan versores porque la rapidez no es constante. φ(t) es el promedio de φ_i sobre los que tienen al menos un vecino (n_i ≥ 2); los que están quietos no cuentan. Es el v_a del TP2 calculado en la vecindad que usa la regla y con los mismos versores. A diferencia del global, da alto cuando la manada gira ordenada alrededor de la sala (`local_polarization` en `python/src/tpfanalysis/observables.py`). **Inferencia del agente, a confirmar:** cuentan como vecinos solo los que buscan, no los que ya ven la puerta, porque el observable es el de la manada.
 - **Estudio 3:** agentes que todavía no vieron la puerta → tiempo de búsqueda, el instante en que la vio el 90 %. Se compara con t90.
 - Las corridas en las que no sale el 90 % se informan aparte: trabadas, o con la manada atrapada al llegar a t_max.
+
+## Estudio 1: fuerza social
+
+Diseño decidido por el grupo el 03/12, antes de las corridas.
+
+### Objetivo
+
+- **Calibrar A.** A no se mide en personas reales. Se elige el A con el que el caudal por la puerta se parece al medido.
+- **Poner a prueba el A calibrado.** Con ese A se barre N de 100 a 1000, para ver si el caudal se mantiene constante, como se asume en condiciones normales [T06, p. 22]. Parisi anticipa que no (01/12).
+- El A elegido es el de los estudios 2 y 3.
+- No se busca un A óptimo: el caudal crece con A, así que el "óptimo" sería el A más grande.
+
+### "Se parece al experimental"
+
+- Quiere decir J/d dentro del rango experimental, de 1,25 a 2,0 p/(m·s) [T06, p. 22]. Con d = 0,8 m, son de 1,0 a 1,6 personas por segundo.
+- Las fuentes de ese rango mezclan tres tipos de valores [T06, p. 23]:
+  - normas: 1,33;
+  - observaciones en subtes, estadios y seguridad contra incendios: de 1,25 a 1,92;
+  - experimentos en cuellos de botella: de 1,77 a 1,97.
+- Si cae más de un A en el rango, se elige el más cercano al centro (1,625). Es el que más margen tiene si J/d cambia con N. **Inferencia del agente:** el centro no está en las fuentes; es una regla nuestra.
+- El rango es para condiciones normales. Con v_d = 1,5 m/s, nuestros agentes están en el límite de lo que [B26, p. 2] llama nervioso.
+
+### Barrido de A
+
+- A ∈ {0, 100, 250, 500, 750, 1000, 1500, 2000} N: los cinco de la propuesta, más tres en el medio, donde se espera el rango experimental.
+- N = 500, visibilidad total, TSDMD, dt = 2 ms y sin cuadros.
+- Diez semillas (301 a 310), las mismas en todos los A.
+- J y t90 se promedian sobre las corridas que llegan al 90 % de las salidas. Las demás se informan aparte.
+- `scripts/run_fuerza_social.py` y `scripts/resumen_fuerza_social.py` (`make fuerza-social`), con el resumen en `experiments/results/fuerza-social-a.csv`.
+
+#### Resultados (03/12)
+
+| A (N) | Trabadas | Llegan al 90 % | J (personas/s) | J/d (p/(m·s)) | t90 (s) |
+|---|---|---|---|---|---|
+| 0 | 7/10 | 3 | 0,46 ± 0,02 | 0,57 ± 0,03 | 973 ± 36 |
+| 100 | 3/10 | 7 | 0,57 ± 0,02 | 0,71 ± 0,03 | 786 ± 33 |
+| 250 | 4/10 | 7 | 0,70 ± 0,06 | 0,88 ± 0,07 | 642 ± 45 |
+| 500 | 1/10 | 9 | 0,92 ± 0,05 | 1,15 ± 0,06 | 489 ± 23 |
+| 750 | 0/10 | 10 | 1,09 ± 0,07 | 1,36 ± 0,09 | 413 ± 24 |
+| **1000** | 0/10 | 10 | 1,34 ± 0,06 | **1,67 ± 0,08** | 338 ± 13 |
+| 1500 | 0/10 | 10 | 1,78 ± 0,08 | 2,22 ± 0,10 | 254 ± 10 |
+| 2000 | 1/10 | 10 | 2,29 ± 0,06 | 2,86 ± 0,07 | 199 ± 5 |
+
+J, J/d y t90 son la media ± el desvío entre las corridas que llegan al 90 % de las salidas.
+
+- **A elegido: 1000 N.** Caen en el rango 750 N (1,36) y 1000 N (1,67), y 1000 N es el más cercano al centro.
+- **J/d crece casi linealmente con A**, de 0,57 con A = 0 a 2,86 con A = 2000 N.
+- **Con A chico, la puerta se traba.** Con A = 0 se trabaron 7 de 10 corridas; con A = 100 y 250 N, 3 y 4; con A ≥ 750 N, ninguna hasta 1500 N. Son los arcos con contacto y fricción del TP5. **Inferencia:** la fuerza social separa a los agentes antes del contacto y evita la fricción que sostiene los arcos.
+- **Arco sin contacto con A = 2000 N** (semilla 304). Después de la salida 497, a los 231 s, quedan tres agentes quietos (velocidad cero) frente a la puerta hasta el corte, a los 531 s.
+  - Dos están sobre los marcos de la puerta, en (24,59; 0,36) m y (25,41; 0,36) m. El tercero está entre ellos y más atrás, en (25,01; 0,83) m.
+  - Ninguno toca a otro ni a la pared: los bordes quedan a 0,22 m entre agentes y a 0,15 m de los marcos.
+  - La fuerza social sola equilibra la de deseo. Para el del medio, cada vecino lo empuja con A e^((r_i + r_j − d)/B) ≈ 2000 e^((0,41 − 0,62)/0,08) ≈ 130 N. Las dos componentes verticales suman 197 N, lo mismo que su fuerza de deseo, m v_d/τ = 65,9 kg · 1,5 m/s / 0,5 s = 198 N.
+  - Sin ruido, el equilibrio es permanente. No afecta a t90 ni a J/d, que se miden antes, pero sí al tiempo de la última salida.
+  - **Inferencia:** pasa al final porque no queda nadie atrás que empuje.
+
+### Barrido de N
+
+- A = 1000 N y N de 100 a 1000, de a 100, en la misma sala de 50 m: la densidad inicial va de 0,04 a 0,4 agentes/m². Decisión del grupo, 03/12.
+- Las mismas diez semillas, así que N = 500 repite las corridas de A = 1000 N.
+- Se pasaron de cinco a diez valores de N porque cada corrida tarda segundos y lo que hay que mostrar es la forma de J/d(N).
+- Mismos scripts; el resumen está en `experiments/results/fuerza-social-n.csv`.
+
+#### Resultados (03/12)
+
+| N | Trabadas | J (personas/s) | J/d (p/(m·s)) | t90 (s) |
+|---|---|---|---|---|
+| 100 | 0/10 | 1,87 ± 0,07 | 2,33 ± 0,09 | 55 ± 1 |
+| 200 | 0/10 | 1,72 ± 0,08 | 2,15 ± 0,09 | 108 ± 4 |
+| 300 | 0/10 | 1,56 ± 0,09 | 1,94 ± 0,12 | 173 ± 10 |
+| 400 | 0/10 | 1,44 ± 0,07 | 1,80 ± 0,09 | 250 ± 9 |
+| 500 | 0/10 | 1,34 ± 0,06 | 1,67 ± 0,08 | 338 ± 13 |
+| 600 | 0/10 | 1,29 ± 0,05 | 1,61 ± 0,06 | 426 ± 16 |
+| 700 | 1/10 | 1,24 ± 0,04 | 1,55 ± 0,05 | 517 ± 21 |
+| 800 | 0/10 | 1,18 ± 0,05 | 1,48 ± 0,06 | 610 ± 24 |
+| 900 | 1/10 | 1,18 ± 0,03 | 1,47 ± 0,04 | 696 ± 23 |
+| 1000 | 0/10 | 1,15 ± 0,03 | 1,44 ± 0,04 | 787 ± 18 |
+
+- **El caudal no es constante: baja con N**, de 2,33 p/(m·s) con N = 100 a 1,44 con N = 1000, un 40 % menos. Con N = 100 y 200 queda por encima del rango experimental. Es lo que anticipó Parisi.
+- **No es falta de cola.** `scripts/puerta_fuerza_social.py` corre de nuevo esas corridas con cuadros cada 0,5 s y mira a los agentes adentro a menos de 2 m del centro de la puerta, entre el 10 % y el 90 % de las salidas. Hay al menos 9 en todos los cuadros, incluso con N = 100, así que la puerta está siempre saturada (`experiments/results/fuerza-social-puerta.csv`):
+
+| N | Agentes a menos de 2 m (mediana) | Tocan a otro agente | Hueco mediano al vecino más cercano | Rapidez mediana |
+|---|---|---|---|---|
+| 100 | 23 | 5 % | +5,6 cm | 0,24 m/s |
+| 200 | 31 | 41 % | +0,3 cm | 0,13 m/s |
+| 300 | 33 | 70 % | −0,4 cm | 0,09 m/s |
+| 500 | 34 | 87 % | −1,0 cm | 0,06 m/s |
+| 1000 | 36 | 97 % | −1,9 cm | 0,05 m/s |
+
+- **Mecanismo.**
+  - Con pocos agentes, la fuerza social los mantiene separados frente a la puerta (casi nadie se toca) y pasan rápido.
+  - Con muchos, la multitud que empuja desde atrás vence a la repulsión: se comprimen, se tocan, aparece la fricción y la cola casi se frena.
+  - La fuerza social actúa como un lubricante que se pierde con la presión, y la presión crece con la cantidad de gente que espera.
+  - **Inferencia:** por eso no sirve para reproducir un caudal constante. El A calibrado con N = 500 da un caudal realista solo con N ≥ 300.

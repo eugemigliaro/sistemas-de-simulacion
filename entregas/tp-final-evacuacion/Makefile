@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env dt corte
+.PHONY: release test sanitize python-env dt corte fuerza-social
 
 release:
 	$(MAKE) -C cpp release
@@ -23,3 +23,8 @@ dt: release
 	$(PYTHON) scripts/run_dt.py && $(PYTHON) scripts/resumen_dt.py
 corte: release
 	$(PYTHON) scripts/run_corte.py && $(PYTHON) scripts/resumen_corte.py
+
+# Estudios (ver docs/decisiones.md).
+fuerza-social: release
+	$(PYTHON) scripts/run_fuerza_social.py && $(PYTHON) scripts/resumen_fuerza_social.py
+	$(PYTHON) scripts/puerta_fuerza_social.py
