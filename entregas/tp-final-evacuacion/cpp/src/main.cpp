@@ -194,8 +194,7 @@ void run_evacuation(Arguments& a) {
     const tpf::Summary s = tpf::simulate(p, std::move(agents), writer);
     output.close();
     std::cerr << "tpf: " << tpf::to_string(p.scheme) << " t=" << s.end_time << " s, salieron " << s.exited << ", quedan "
-              << s.remaining << (s.clogged ? " (atasco)" : "") << ", pasos " << s.steps << ", eventos " << s.events
-              << ", wall " << s.wall_seconds << " s\n";
+              << s.remaining << (s.clogged ? " (atasco)" : "") << ", wall " << s.wall_seconds << " s\n";
 }
 
 void run_collision(Arguments& a) {

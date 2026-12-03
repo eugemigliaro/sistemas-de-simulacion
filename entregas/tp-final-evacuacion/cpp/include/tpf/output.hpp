@@ -8,6 +8,9 @@
 
 namespace tpf {
 
+// Resultado de una corrida. El pie de la salida escribe solo end_time, exited, remaining,
+// clogged y wall_seconds; los contadores del esquema (steps a max_speed) no se escriben:
+// sirven para las pruebas del híbrido y el avance por stderr, no son observables.
 struct Summary {
     double end_time = 0.0;           // instante simulado al terminar
     std::uint64_t steps = 0;         // pasos de TSDMD (o del reloj del híbrido)
@@ -31,6 +34,7 @@ struct Summary {
 //   exit <t> <id>
 //   seen <t> <id>                el agente ve la puerta desde t (t = 0 si arranca viéndola)
 //   mode <t> <id> <modo>         0 = TSDMD, 1 = EDMD
+// Pie: # end_time <t> exited <n> remaining <n> clogged <0|1> wall_seconds <s>
 // Avance de una corrida larga, por stderr (no es parte de la salida).
 void report_progress(double time, int inside, std::uint64_t events, std::uint64_t steps, double wall_seconds);
 

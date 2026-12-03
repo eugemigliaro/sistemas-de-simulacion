@@ -81,13 +81,9 @@ void Writer::mode(double time, std::size_t agent, Mode mode) {
 
 void Writer::footer(const Summary& s) {
     if (!out_) return;
-    print(out_, "# end_time %.9f steps %llu events %llu agent_steps %llu switches %llu\n", s.end_time,
-          static_cast<unsigned long long>(s.steps), static_cast<unsigned long long>(s.events),
-          static_cast<unsigned long long>(s.agent_steps), static_cast<unsigned long long>(s.switches));
-    print(out_, "# isolated_unrelaxed_steps %llu clogged %d\n", static_cast<unsigned long long>(s.isolated_unrelaxed_steps),
-          s.clogged ? 1 : 0);
-    print(out_, "# exited %d remaining %d bound_violations %llu max_speed %.6f wall_seconds %.6f\n", s.exited,
-          s.remaining, static_cast<unsigned long long>(s.bound_violations), s.max_speed, s.wall_seconds);
+    // Solo el estado final y por qué terminó; los observables se calculan en el post-proceso.
+    print(out_, "# end_time %.9f exited %d remaining %d clogged %d wall_seconds %.6f\n", s.end_time, s.exited,
+          s.remaining, s.clogged ? 1 : 0, s.wall_seconds);
 }
 
 }  // namespace tpf

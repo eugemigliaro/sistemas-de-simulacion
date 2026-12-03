@@ -35,9 +35,7 @@ frame 2.000000 2
 1 3.0 1.0 0.0 -1.5 1
 exit 3.000000000 0
 exit 5.000000000 1
-# end_time 5.000000000 steps 2500 events 3 agent_steps 6000 switches 1
-# isolated_unrelaxed_steps 10 clogged 0
-# exited 3 remaining 0 bound_violations 0 max_speed 1.500000 wall_seconds 0.010000
+# end_time 5.000000000 exited 3 remaining 0 clogged 0 wall_seconds 0.010000
 """
 
 
@@ -56,8 +54,21 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(run.scheme, "hybrid")
         self.assertEqual(run.frame_count, 2)
         self.assertTrue(run.finished)
-        self.assertEqual(run.summary["clogged"], 0)
+        self.assertEqual(run.summary, {"end_time": 5.0, "exited": 3, "remaining": 0, "clogged": 0,
+                                       "wall_seconds": 0.01})
+        self.assertNotIn("end_time", run.params)
         self.assertAlmostEqual(run.mass[2], 56.06)
+
+    def test_old_footer(self):
+        # Corridas anteriores al 02/12: pie de tres renglones con los contadores del esquema.
+        old = SAMPLE.replace("# end_time 5.000000000 exited 3 remaining 0 clogged 0 wall_seconds 0.010000\n",
+                             "# end_time 5.000000000 steps 2500 events 3 agent_steps 6000 switches 1\n"
+                             "# isolated_unrelaxed_steps 10 clogged 1\n"
+                             "# exited 2 remaining 1 bound_violations 0 max_speed 1.500000 wall_seconds 0.010000\n")
+        self.path.write_text(old)
+        run = read_run(self.path)
+        self.assertEqual((run.summary["clogged"], run.summary["exited"], run.summary["remaining"]), (1, 2, 1))
+        self.assertFalse(run.finished)
 
     def test_population_and_evacuation(self):
         run = read_run(self.path)
@@ -98,9 +109,7 @@ frame 0.000000 10
 8 3.0 8.0 1.5 0.0 0 1.0 0.0
 9 4.0 8.0 1.5 0.0 0 1.0 0.0
 """ + "".join(f"seen {t:.6f} {i}\n" for t, i in [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8)]) + \
-    "".join(f"exit {t:.9f} {i}\n" for t, i in [(2, 0), (3, 1), (4, 2), (5, 3), (6, 4), (7, 5), (8, 6), (9, 7), (10, 8)]) + """# end_time 20.000000000 steps 10000 events 0 agent_steps 1 switches 0
-# isolated_unrelaxed_steps 0 clogged 0
-# exited 9 remaining 1 bound_violations 0 max_speed 1.500000 wall_seconds 0.010000
+    "".join(f"exit {t:.9f} {i}\n" for t, i in [(2, 0), (3, 1), (4, 2), (5, 3), (6, 4), (7, 5), (8, 6), (9, 7), (10, 8)]) + """# end_time 20.000000000 exited 9 remaining 1 clogged 0 wall_seconds 0.010000
 """
 
 
@@ -166,9 +175,7 @@ frame 0.000000 6
 4 10.0 18.0 0.0 1.5 0 0.0 1.0
 5 10.0 1.0 0.0 -1.5 0 0.0 0.0
 exit 9.000000000 5
-# end_time 10.000000000 steps 5000 events 0 agent_steps 1 switches 0
-# isolated_unrelaxed_steps 0 clogged 0
-# exited 1 remaining 5 bound_violations 0 max_speed 0.000000 wall_seconds 0.010000
+# end_time 10.000000000 exited 1 remaining 5 clogged 0 wall_seconds 0.010000
 """
 
 

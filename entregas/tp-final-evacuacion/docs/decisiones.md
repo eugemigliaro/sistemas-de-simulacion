@@ -57,6 +57,7 @@ La consigna está en [consigna.md](consigna.md). Las decisiones en las que el gr
 - Cuando cambia la dirección deseada de algún agente (ve la puerta, se refleja o revisa su dirección), se reevalúa a(t_n) con los contactos del paso.
 - EDMD puro y el híbrido son los del TP5, sin cambios. Solo admiten A = 0 y visibilidad total.
 - dt = 2 ms, el del TP5, validado con la fuerza social (ver Validaciones numéricas).
+- **Salida sin observables (02/12, corrección del TP5).** La cátedra marcó en el TP5 "Ojo con calcular observables en el motor", por los contadores `agent_steps` e `isolated_unrelaxed_steps`, de los que salían porcentajes de la presentación. El pie del motor ahora es un solo renglón con `end_time`, `exited`, `remaining`, `clogged` y `wall_seconds`: el estado final, por qué terminó (el criterio de atasco corta la corrida, así que vive en el motor) y el tiempo de reloj, que no se puede medir desde afuera. Ya no se escriben `steps`, `events`, `agent_steps`, `switches`, `isolated_unrelaxed_steps`, `bound_violations` ni `max_speed`. Siguen en `Summary` solo para las pruebas del híbrido y el avance por stderr; EDMD y el híbrido no cambian. `read_run` toma como pie los renglones `#` posteriores a la cabecera, así que también lee las corridas anteriores.
 
 ## Verificación del motor (01/12)
 

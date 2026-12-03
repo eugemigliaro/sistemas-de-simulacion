@@ -67,15 +67,18 @@ def read_run(path: str | Path, frames: bool = False) -> Run:
     (para leerlos, `iter_frames`)."""
     run = Run()
     radius, mass, exits, modes, seen = [], [], [], [], []
+    body = False  # los renglones '#' antes del primer `agent` son la cabecera; después, el pie
     with open_text(path) as fh:
         for line in fh:
             if line.startswith("#"):
                 tokens = line[1:].split()
-                if tokens and tokens[0] in ("end_time", "isolated_unrelaxed_steps", "exited"):
+                if body:
                     run.summary.update({k: float(v) for k, v in _pairs(tokens).items()})
                 elif len(tokens) >= 2 and len(tokens) % 2 == 0 and tokens[0] != "tpf":
                     run.params.update(_pairs(tokens))
-            elif line.startswith("agent "):
+                continue
+            body = True
+            if line.startswith("agent "):
                 _, _, r, m = line.split()
                 radius.append(float(r))
                 mass.append(float(m))

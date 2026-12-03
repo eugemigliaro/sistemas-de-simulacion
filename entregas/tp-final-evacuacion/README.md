@@ -37,6 +37,6 @@ La primera usa la regla de manada de Helbing (`--panic`); la segunda, el modelo 
 - los instantes en que cada agente ve la puerta, `seen <t> <id>` (t = 0 si arranca viéndola);
 - en el híbrido, los cambios de modo `mode <t> <id> <modo>`.
 
-El pie resume la corrida e incluye `clogged 1` si terminó trabada (300 s sin salidas con alguien adentro que ya vio la puerta).
+El pie es un renglón `# end_time <t> exited <n> remaining <n> clogged <0|1> wall_seconds <s>`: el instante final, cuántos salieron y cuántos quedan, `clogged 1` si terminó trabada (300 s sin salidas con alguien adentro que ya vio la puerta) y el tiempo de reloj del bucle de simulación. El motor no escribe contadores del esquema: todos los observables se calculan en el post-proceso (corrección del TP5).
 
 Con `--social-a 0` y visibilidad total (la opción por defecto), el motor reproduce exactamente el del TP5 (ver docs/decisiones.md).
