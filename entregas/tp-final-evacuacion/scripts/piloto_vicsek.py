@@ -1,4 +1,4 @@
-"""Pilotos del modelo del grupo (02/12): Vicsek con velocidades y paredes (--herd-model vicsek).
+"""Pilotos del modelo del grupo: Vicsek con versores de las velocidades y paredes (--herd-model vicsek).
 
 N = 500, A = 2000 N, d_vis = 7 m, dt = 2 ms, semillas 401-403, corte a los T_MAX s, con
 cuadros cada OUTPUT_DT s (comprimidos) para la polarización. Barre el ruido eta, en la

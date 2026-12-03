@@ -31,7 +31,7 @@ def complete(path: Path) -> bool:
         return False
     with open(path, "rb") as fh:
         fh.seek(max(0, path.stat().st_size - 600))
-        return b"# exited" in fh.read()
+        return b"# end_time" in fh.read()
 
 
 def evacuate(path: Path, **options) -> list[str]:

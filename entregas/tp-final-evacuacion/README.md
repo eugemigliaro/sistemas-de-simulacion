@@ -28,7 +28,7 @@ cpp/build/release/tpf evacuate --social-a 2000 --visibility 7 --panic 0.5 --seed
 cpp/build/release/tpf evacuate --social-a 2000 --visibility 7 --herd-model vicsek --herd-noise 0.25 --seed 1 --dt 2e-3 --output corrida.txt
 ```
 
-La primera usa la regla de manada de Helbing (`--panic`); la segunda, el modelo del grupo: Vicsek con las velocidades de los agentes a menos de d_vis, ruido η en la escala del TP2 (`--herd-noise`, en [0, 1]: giro uniforme en [−ηπ, ηπ]) y paredes visibles evitadas (ver `docs/decisiones.md`).
+La primera usa la regla de manada de Helbing (`--panic`); la segunda, el modelo del grupo: Vicsek con los versores de las velocidades de los agentes a menos de d_vis, ruido η en la escala del TP2 (`--herd-noise`, en [0, 1]: giro uniforme en [−ηπ, ηπ]) y paredes visibles evitadas (ver `docs/decisiones.md`).
 
 `tpf --help` lista todas las opciones. La salida tiene una cabecera `#` con los parámetros y un renglón `agent <id> <radio> <masa>` por agente. Después vienen, en orden de tiempo:
 

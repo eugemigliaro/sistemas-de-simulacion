@@ -31,7 +31,7 @@ constexpr std::string_view usage =
     "             --herd-memory 1 --herd-noise 0 (eta en [0, 1]: giro uniforme en [-eta pi, eta pi])\n"
     "             --herd-frustration 0 (v_min [m/s]: el que no avanza sortea otra direccion)\n"
     "             --herd-motion 0 (1: promedia desplazamientos de los vecinos y recuerda la marcha propia)\n"
-    "             --herd-model helbing|vicsek (vicsek: suma de velocidades a menos de d_vis, ruido\n"
+    "             --herd-model helbing|vicsek (vicsek: versores de las velocidades a menos de d_vis, ruido\n"
     "             --herd-noise y paredes visibles evitadas; sin --panic)\n"
     "             (EDMD y el hibrido solo con --social-a 0 y visibilidad total)\n"
     "  TSDMD:     --dt 1e-3\n"

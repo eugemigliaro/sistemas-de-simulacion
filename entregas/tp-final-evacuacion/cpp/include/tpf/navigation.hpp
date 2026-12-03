@@ -57,8 +57,9 @@ public:
     // Variante B (herd_motion): <e_j> usa los desplazamientos de los vecinos en lugar de sus
     // direcciones deseadas y, con memoria, e_propia es el versor del desplazamiento propio
     // (la e anterior si se reflejó o si no se movió en absoluto).
-    // Con vicsek, la revisión es la del modelo del grupo: dirección de la suma de las
-    // velocidades a menos de d_vis más el ruido; la aplica steer() en el mismo paso.
+    // Con vicsek, la revisión es la del modelo del grupo: dirección de la suma de los
+    // versores de las velocidades a menos de d_vis más el ruido; la aplica steer() en el
+    // mismo paso.
     void herd(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
 
 private:

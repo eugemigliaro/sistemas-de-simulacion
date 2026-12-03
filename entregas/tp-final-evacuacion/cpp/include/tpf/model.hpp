@@ -85,9 +85,10 @@ struct Params {
     // con memoria, la dirección propia es la del desplazamiento propio en ese intervalo.
     bool herd_motion = false;
     // Modelo de los que no ven la puerta. Helbing: lo de arriba. Vicsek (modelo del grupo,
-    // 02/12): cada decision_dt, la dirección de la suma de las velocidades de los agentes
-    // adentro a menos de `visibility` (él incluido, también los que ven la puerta) girada un
-    // ángulo uniforme en [-herd_noise pi, herd_noise pi]; si la suma se anula, queda la anterior.
+    // 02/12): cada decision_dt, la dirección de la suma de los versores de las velocidades
+    // de los agentes adentro a menos de `visibility` (él incluido, también los que ven la
+    // puerta; todos pesan uno) girada un ángulo uniforme en [-herd_noise pi, herd_noise pi];
+    // si la suma se anula, queda la anterior.
     // En cada paso, la deseada es la dirección más cercana a esa que no tiene componente
     // hacia ninguna pared a menos de `visibility`; si no hay ninguna, se dejan de contar las
     // paredes más lejanas hasta que la haya. Ignora panic, herd_radius y reflect_gap.

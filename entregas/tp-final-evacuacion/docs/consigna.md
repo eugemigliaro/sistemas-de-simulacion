@@ -68,11 +68,26 @@ Respuesta a la consulta del grupo sobre el punto extra y los observables:
 >
 > Saludos
 
+## Tercera respuesta de Parisi (registrada el 03/12/2026)
+
+Respuesta al mail del grupo con el modelo de manada nuevo (Vicsek con velocidades y paredes):
+
+> Ok con los cambios.
+> Pueden hacer los cambios del modelo que crean necesarios para que el estudio tenga sentido.
+> Lo importante que los estudios se presenten de forma ordenada, variando de a 1 parametro a la vez, etc.
+>
+> Cuando habla de que promediar las velocidades pesan menos los que estan quietos, deberian promediar los versores de esas velocidades (todos pesan uno).
+> Pero si lo solucionaron de otra manera, ok.
+>
+> Creo que no me constestaron aun si pueden a las 14 hs?
+>
+> Saludos
+
 ## Qué quedó acordado
 
 Según la respuesta del grupo, preparada el 01/12. El texto exacto que se mandó no está en el repositorio.
 
-- **Fecha:** 11/12/2026 a las 14 h, a confirmar. Entrega: presentación, informe [GINF] y código.
+- **Fecha:** 11/12/2026 a las 14 h. Al 03/12 Parisi seguía esperando que el grupo confirmara el horario. Entrega: presentación, informe [GINF] y código.
 - **Tres estudios**, cada uno con una sola variable independiente:
   1. **Fuerza social**, con visibilidad total: barrido de A con N = 500; con el A cuyo caudal específico se parece al experimental, barrido de N de 100 a 1000.
   2. **Manada**: barrido de p de 0 a 1, con d_vis = 7 m.
@@ -85,4 +100,5 @@ Según la respuesta del grupo, preparada el 01/12. El texto exacto que se mandó
   - Corridas trabadas: 300 s sin salidas mientras queda adentro alguien que ya vio la puerta. Se informan aparte.
   - t90 y t100: Parisi acepta usar uno u otro según el caso (02/12), siempre que quede aclarado cuál se usa.
 - **Punto extra** (confirmado el 02/12): es del TP5, no de este trabajo. Se repite el estudio de tiempos de ejecución del TP5 (punto c), con TSDMD, EDMD e híbrido, con todos los radios iguales al centro del rango del TP5: (0,18 + 0,25)/2 = 0,215 m. Solo se compara el tiempo de reloj de las simulaciones, en una figura junto con la del TP5 (6 curvas).
-- **Modelo de manada:** el grupo propone reemplazar la regla de Helbing por un Vicsek con velocidades y paredes (ver decisiones.md). Pendiente de la respuesta de Parisi.
+- **Modelo de manada:** Parisi aprobó el 03/12 reemplazar la regla de Helbing por un Vicsek con velocidades y paredes (ver decisiones.md), con libertad para cambiar el modelo si el estudio lo necesita. Pide que los estudios varíen un parámetro a la vez. Sugiere promediar los versores de las velocidades (todos pesan uno) en lugar de sumar las velocidades, pero acepta otra solución. El grupo adoptó los versores el 03/12, después de un piloto sin trampa (ver decisiones.md).
+- **Barridos de los estudios 2 y 3:** con el modelo nuevo, el estudio 2 barre η en lugar de p, y el estudio 3 usa η = 0 y un η elegido en el estudio 2 (ver decisiones.md).

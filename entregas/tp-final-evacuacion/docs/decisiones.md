@@ -169,15 +169,18 @@ t90 en s. En B y B_sin salen los 500 en todas las corridas.
   - Con p = 1 no hay trampa, y el t90 baja con p y se satura desde p ≈ 0,2. No hay un óptimo intermedio.
   - Con la fija aparecen el óptimo y la trampa de la manada pura, como en [B26, p. 4].
 
-## Modelo nuevo propuesto: Vicsek con velocidades y paredes (02/12)
+## Modelo de manada: Vicsek con versores de las velocidades y paredes (02/12)
 
-Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Reemplaza a "Dirección propia y reflexión" y a "Manada", y deja sin efecto la discusión de la memoria. **Pendiente:** la respuesta de Parisi al mail con el cambio. Implementado en el motor como `--herd-model vicsek` (02/12), sin borrar la regla de Helbing ni sus variantes.
+Propuesta del grupo del 02/12 para los agentes que todavía no ven la puerta. Reemplaza a "Dirección propia y reflexión" y a "Manada", y deja sin efecto la discusión de la memoria. Parisi lo aprobó el 03/12 (ver [consigna.md](consigna.md)). Implementado en el motor como `--herd-model vicsek` (02/12), sin borrar la regla de Helbing ni sus variantes.
 
 ### Regla
 
-- **Manada:** la dirección deseada es la de la suma de las velocidades de los agentes que ve, más un ruido. Es el Vicsek del TP2 [T02, p. 42] con velocidades, que es lo que un agente puede observar, en lugar de direcciones deseadas.
+- **Manada:** la dirección deseada es la de la suma de los versores de las velocidades de los agentes que ve, más un ruido. Es el Vicsek del TP2 [T02, p. 42] con las velocidades, que es lo que un agente puede observar, en lugar de las direcciones deseadas.
 - **Vecinos:** los agentes adentro de la sala a menos de d_vis entre centros. d_vis pasa a ser la única distancia de percepción: puerta, paredes y vecinos. Desaparece R = 5 m.
-- **Suma de velocidades** (decisión del grupo): es una suma vectorial, así que pesa más el que camina y el que está trabado casi no pesa. Es la idea de la variante B.
+- **Versores de las velocidades** (decisión del grupo, 03/12): todos pesan uno, como en el Vicsek del TP2. Lo sugirió Parisi el 03/12.
+  - El 02/12 el grupo había elegido sumar las velocidades, para que el que está trabado casi no pesara: la idea de la variante B.
+  - Con versores no aparece la trampa de la esquina (ver "Pilotos con versores"), así que se adoptaron.
+  - **Inferencia:** lo que evita la trampa es la regla de las paredes. Nadie apunta hacia una pared que ve, así que nadie empuja contra una esquina.
 - **Pánico:** lo representa el ruido η. Desaparece p (decisión del grupo).
 - **Paredes** (decisión del grupo, 02/12). La dirección deseada es la más cercana a la de Vicsek que no tenga componente hacia ninguna pared (o marco de la puerta) que el agente ve, es decir, a menos de d_vis de su centro. Con una sola pared es deslizar: se anula la componente normal y sigue en paralelo. Si la manada va hacia adentro de la sala, se despega. El grupo eligió deslizar en lugar de la proyección recomendada (ver [recomendaciones-modificadas.md](recomendaciones-modificadas.md)).
   - La dirección deseada cambia de golpe al ver la pared. La velocidad la sigue con τ, así que el agente avanza todavía v_n τ ≤ v_d τ = 0,75 m hacia la pared y queda caminando en paralelo entre d_vis − 0,75 m y d_vis de ella.
@@ -195,7 +198,7 @@ Implementados tal como están; el grupo no los objetó (02/12).
 - Ruido uniforme en [−ηπ, ηπ] con η ∈ [0, 1], la escala que usamos en el TP2 (decisión del grupo, 02/12), sorteado en cada revisión. Equivale a la de Vicsek, [−η_V/2, η_V/2] con η_V ∈ [0, 2π] [T02, p. 42], con η_V = 2πη. La revisión sigue siendo sincrónica cada Δt_d = 0,5 s.
 - Los que ya ven la puerta cuentan como vecinos: así se transmite la información. Sin oclusión.
 - Las paredes no se recuerdan: cuenta lo que el agente ve en ese instante. La puerta sí se recuerda.
-- Si la suma de velocidades se anula, queda la dirección anterior.
+- Si la suma de versores se anula, queda la dirección anterior.
 - Estado inicial: dirección al azar con v_d, como hasta ahora.
 - "No informados" son los que todavía no vieron la puerta. El estudio de agentes informados sigue afuera.
 
@@ -213,7 +216,9 @@ Anotado antes de las corridas; el resultado de los pilotos está más abajo.
 - **Estudio 3 con η = 0:** deslizando por las paredes y doblando las esquinas, un agente pasa frente a la puerta en menos de una vuelta para cualquier d_vis. El tiempo de búsqueda podría depender poco de d_vis.
 - **Choque de frente con η = 0:** dos grupos que se cruzan sobre una pared se frenan. Si la suma de velocidades se anula, cada uno mantiene su dirección y podrían quedar trabados.
 
-### Pilotos (02/12)
+### Pilotos con la suma de velocidades (02/12)
+
+Corridas con la regla del 02/12, que sumaba las velocidades. Desde el 03/12 se usan versores. Lo que dicen del carril, de la circulación y de la polarización local sigue valiendo con versores.
 
 `scripts/piloto_vicsek.py`: N = 500, A = 2000 N, d_vis = 7 m, semillas 401–403, corte a los 1500 s, cuadros cada 1 s. Polarizaciones local y global (del TP2): sus medias en los cuadros con al menos 20 agentes buscando.
 
@@ -235,10 +240,34 @@ Como referencia, con la regla de Helbing y la dirección propia fija: t90 de 418
 - **Choque de frente:** no se vio. En los pilotos la rapidez mediana de los que buscan se mantiene en 1,5 m/s.
 - Con η ≥ 0,75 hace falta un t_max mucho mayor para medir t90.
 
+### Pilotos con versores (03/12)
+
+Los mismos pilotos (`scripts/piloto_vicsek.py`, con las mismas opciones), con las dos reglas y en la misma computadora. Las de suma se corrieron de nuevo porque en otra computadora las trayectorias difieren: con η = 0, el t90 da 192, 186 y 219 s, contra 202, 182 y 220 s en la tabla del 02/12. Los resultados de punto flotante dependen del compilador y del procesador, y la dinámica amplifica esas diferencias. En una misma computadora el motor es determinista: dos corridas iguales dan los mismos `exit` y `seen`. Las corridas están en `experiments/raw/vicsek/pilotos` (versores) y `experiments/raw/vicsek/suma`.
+
+| η | Salen (suma / versores) | t90 (s), suma | t90 (s), versores | Búsqueda 90 % (s), suma | Búsqueda 90 % (s), versores |
+|---|---|---|---|---|---|
+| 0 | 500 / 500 | 192, 186, 219 | 196, 184, 252 | 124, 150, 153 | 116, 106, 175 |
+| 0,25 | 500 / 499–500 | 203, 214, 225 | 199, 183, 211 | 191, 202, 210 | 106, 102, 133 |
+| 0,5 | 495–499 / 496–499 | 354, 242, 575 | 209, 197, 270 | 338, 210, 532 | 169, 159, 249 |
+| 0,75 | 435–466 / 426–460 | 1394, 1290, — | —, 1327, — | 1384, 1283, — | —, 1321, — |
+| 1 | 174–180 / 175–183 | — | — | — | — |
+
+- **No hay trampa ni atascos en la puerta.**
+  - Ninguna corrida quedó trabada.
+  - Al llegar a los 1500 s, ninguno de los que buscan está casi quieto (rapidez < 0,15 m/s = 0,1 v_d, el umbral de la variante A). La única excepción es un agente en una corrida de suma con η = 1.
+  - Los que no salen con η ≥ 0,75 siguen caminando: la búsqueda es lenta, pero no hay trampa.
+- **Atasco transitorio** con versores, η = 0 y semilla 403: a los 24 s, 81 de los que buscan están casi quietos. Se destraban y salen todos, con un t90 de 252 s, contra 219 s con la suma. Con la suma, el máximo fue de 33 agentes (semilla 403, a los 69 s). **Inferencia, sin mirar los cuadros:** puede ser el choque de frente anotado en "A mirar con los primeros pilotos".
+- **La polarización local no cambia:** 0,96–0,97, 0,92–0,94, 0,75–0,77, 0,41–0,43 y 0,15, de η = 0 a η = 1, con las dos reglas.
+- **Con versores, la búsqueda es más rápida cuando hay ruido.**
+  - Con η = 0,25, el 90 % ve la puerta a los 102–133 s, contra 191–210 s con la suma.
+  - Con η = 0,5, el t90 es de 197–270 s, contra 242–575 s.
+  - El t90 empieza a crecer con η más tarde, aunque la polarización es la misma. Sigue sin haber un η óptimo.
+  - **Hipótesis a verificar:** con versores, los de la cola de la puerta, lentos y apuntando hacia ella, pesan como uno que camina, y atraen a los que buscan cerca de ellos.
+
 ## Observables (acordados con la cátedra; ver consigna.md)
 
 - **En todos los estudios:** población N(t) → t90, el instante de la salida número ⌈0,9 N⌉.
 - **Estudio 1:** además, el caudal específico J/d, con J la pendiente entre el 10 % y el 90 % de las salidas.
-- **Estudio 2:** polarización local de los que todavía no ven la puerta (decisión del grupo, 02/12) → su media en el estacionario. Para cada agente i que busca, φ_i = |Σ_j v̂_j| / n_i, sumando sobre los que también buscan a menos de d_vis de su centro, él incluido. Se usan versores porque la rapidez no es constante. φ(t) es el promedio de φ_i sobre los que tienen al menos un vecino (n_i ≥ 2); los que están quietos no cuentan. Es el v_a del TP2 calculado en la vecindad que usa la regla. A diferencia del global, da alto cuando la manada gira ordenada alrededor de la sala (`local_polarization` en `python/src/tpfanalysis/observables.py`). **Inferencia del agente, a confirmar:** cuentan como vecinos solo los que buscan, no los que ya ven la puerta, porque el observable es el de la manada.
+- **Estudio 2:** polarización local de los que todavía no ven la puerta (decisión del grupo, 02/12) → su media en el estacionario. Para cada agente i que busca, φ_i = |Σ_j v̂_j| / n_i, sumando sobre los que también buscan a menos de d_vis de su centro, él incluido. Se usan versores porque la rapidez no es constante. φ(t) es el promedio de φ_i sobre los que tienen al menos un vecino (n_i ≥ 2); los que están quietos no cuentan. Es el v_a del TP2 calculado en la vecindad que usa la regla y con los mismos versores. A diferencia del global, da alto cuando la manada gira ordenada alrededor de la sala (`local_polarization` en `python/src/tpfanalysis/observables.py`). **Inferencia del agente, a confirmar:** cuentan como vecinos solo los que buscan, no los que ya ven la puerta, porque el observable es el de la manada.
 - **Estudio 3:** agentes que todavía no vieron la puerta → tiempo de búsqueda, el instante en que la vio el 90 %. Se compara con t90.
 - Las corridas en las que no sale el 90 % se informan aparte: trabadas, o con la manada atrapada al llegar a t_max.

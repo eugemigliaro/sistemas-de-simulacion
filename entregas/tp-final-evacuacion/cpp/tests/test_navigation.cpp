@@ -328,7 +328,8 @@ int main() {
         const Room room_q(q);
         Navigation navigation(q, room_q);
         // 0, 1 y 2 están a menos de 3 m entre sí; 3 está lejos y solo; 4 está quieto y solo.
-        // 1 ve la puerta: no se revisa, pero cuenta como vecino.
+        // 1 ve la puerta: no se revisa, pero cuenta como vecino. 2 camina lento, pero su
+        // versor pesa uno, como el de los demás.
         std::vector<Agent> agents{agent_at({10.0, 10.0}), agent_at({11.0, 10.0}), agent_at({10.0, 12.0}),
                                   agent_at({16.0, 10.0}), agent_at({5.0, 15.0})};
         for (Agent& a : agents) {
@@ -346,7 +347,7 @@ int main() {
         navigation.start(agents, all);
         navigation.herd(agents, all);
         CHECK(navigation.steer(agents, all));
-        const Vec2 sum{1.0, 1.6};  // él incluido
+        const Vec2 sum{1.0, 2.0};  // suma de versores, él incluido
         CHECK_NEAR(agents[0].heading.x, sum.x / norm(sum), 1e-12);
         CHECK_NEAR(agents[0].heading.y, sum.y / norm(sum), 1e-12);
         CHECK_NEAR(agents[2].heading.x, sum.x / norm(sum), 1e-12);  // 3 queda fuera de su alcance

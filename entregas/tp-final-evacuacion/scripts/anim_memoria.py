@@ -60,14 +60,14 @@ VARIANTS = {
           "B: marcha y frustración", "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
     "B_sin": ([*HELBING, "--herd-memory", "1", "--herd-motion", "1"], "B: marcha",
               "sigue los desplazamientos de los vecinos y el suyo", "#3d3d3d"),
-    # Modelo del grupo (02/12): Vicsek con velocidades y paredes, con ruido eta.
+    # Modelo del grupo: Vicsek con versores de las velocidades y paredes, con ruido eta.
     "vicsek0": (["--herd-model", "vicsek", "--herd-noise", "0"], "Vicsek, η = 0",
-                "suma de velocidades a menos de d_vis; evita las paredes que ve", "#7b4fc9"),
+                "versores de las velocidades a menos de d_vis; evita las paredes que ve", "#7b4fc9"),
     # η en la escala del TP2: giro uniforme en [-η π, η π].
     "vicsek05": (["--herd-model", "vicsek", "--herd-noise", "0.5"], "Vicsek, η = 0,5",
-                 "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
+                 "versores de las velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
     "vicsek075": (["--herd-model", "vicsek", "--herd-noise", "0.75"], "Vicsek, η = 0,75",
-                  "suma de velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
+                  "versores de las velocidades a menos de d_vis; evita las paredes que ve", "#b07a00"),
 }
 
 

@@ -172,7 +172,8 @@ void Navigation::herd_vicsek(std::vector<Agent>& agents, const std::vector<std::
                 for (int j = head_[static_cast<std::size_t>(y * cells_ + x)]; j >= 0;
                      j = next_[static_cast<std::size_t>(j)]) {
                     const auto k = static_cast<std::size_t>(j);
-                    if (norm_squared(agents[k].position - a.position) < radius_squared) sum += agents[k].velocity;
+                    if (norm_squared(agents[k].position - a.position) < radius_squared)
+                        sum += normalized(agents[k].velocity, Vec2{});
                 }
             }
         }
