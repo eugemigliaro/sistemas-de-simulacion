@@ -364,3 +364,85 @@ J, J/d y t90 son la media ± el desvío entre las corridas que llegan al 90 % de
   - Con muchos, la multitud que empuja desde atrás vence a la repulsión: se comprimen, se tocan, aparece la fricción y la cola casi se frena.
   - La fuerza social actúa como un lubricante que se pierde con la presión, y la presión crece con la cantidad de gente que espera.
   - **Inferencia:** por eso no sirve para reproducir un caudal constante. El A calibrado con N = 500 da un caudal realista solo con N ≥ 300.
+
+## Estudio 2: manada
+
+Diseño decidido por el grupo el 03/12, antes de las corridas.
+
+### Objetivo
+
+- Ver cómo el ruido η (pánico o desorientación) desarma a la manada de los que todavía no ven la puerta: la transición orden–desorden del TP2.
+- Ver cómo eso cambia la búsqueda de la puerta y la evacuación.
+- Con este modelo, la pregunta "¿hay un p óptimo?" de la propuesta pasa a ser "¿cuánto ruido aguanta la manada antes de que la búsqueda se desarme?". En los pilotos no apareció un η óptimo.
+
+### Hipótesis (antes de las corridas)
+
+- **Polarización:** alta hasta η ≈ 0,25, cae cerca de 0,5 y queda en ~0,15 con η = 1. Con pocos vecinos el promedio de direcciones al azar no se anula.
+- **Búsqueda:**
+  - Con poco ruido, la manada recorre el anillo a d_vis de las paredes y ve la puerta al pasar.
+  - Con mucho ruido, la búsqueda es una caminata al azar: del orden de miles de segundos.
+- **La puerta tapa el efecto de la manada con poco ruido.**
+  - Con A = 1000 N y visibilidad total, el t90 es de 338 s.
+  - En los pilotos, el 90 % ve la puerta en 100–175 s con η = 0.
+  - **Hipótesis:** el t90 queda casi plano mientras la búsqueda sea más rápida que la puerta. Por eso se mide también el tiempo de búsqueda.
+
+### Corridas
+
+- η de 0 a 1 de a 0,05 (21 valores), con N = 500, A = 1000 N (estudio 1), d_vis = 7 m, TSDMD y dt = 2 ms.
+- Semillas 301 a 310, las del estudio 1. Cada corrida tiene las mismas posiciones iniciales que su par con visibilidad total.
+- t_max = 10 000 s, para que todos los η lleguen al 90 % de las salidas. Extrapolando los pilotos, con η = 1 haría falta unos 8000 s. Que sea un tiempo absurdo para gente real es parte del resultado.
+- Cuadros cada 1 s, comprimidos, para la polarización.
+- `scripts/run_manada.py`.
+
+### Observables
+
+- **Población** → t90. Se usa t90 y no t100 porque, aun con η = 0,25, puede quedar un agente que no encuentra la puerta en 1500 s.
+- **Agentes que todavía no vieron la puerta** → tiempo de búsqueda: el instante en que la vio el 90 %. Se agregó para que la puerta no tape el efecto de la manada.
+- **Polarización local de los que buscan** → su media en el estacionario: desde los 20 s hasta que vio la puerta la mitad de los agentes (decisión del grupo, 03/12, mirando las curvas φ(t); ver Resultados).
+
+### Resultados (03/12)
+
+`scripts/resumen_manada.py` (`make manada`), con el resumen en `experiments/results/manada.csv`. No se trabó ninguna corrida. Con η = 1, una de diez no llegó al 90 % de las salidas en 10 000 s. Los valores son media ± desvío entre semillas; las diferencias son pareadas contra la misma semilla con visibilidad total (estudio 1, A = 1000 N, N = 500), con el intervalo del 95 %.
+
+| η | Búsqueda 90 % (s) | t90 (s) | t90 − t90 con visibilidad total (s) | J/d (p/(m·s)) |
+|---|---|---|---|---|
+| 0 | 127 ± 23 | 328 ± 24 | −10 ± 22 | 1,73 ± 0,10 |
+| 0,1 | 130 ± 30 | 321 ± 22 | −17 ± 19 | 1,76 ± 0,08 |
+| 0,2 | 140 ± 36 | 334 ± 30 | −5 ± 19 | 1,75 ± 0,13 |
+| 0,25 | 139 ± 31 | 312 ± 25 | −27 ± 19 | 1,85 ± 0,11 |
+| 0,3 | 161 ± 42 | 315 ± 28 | −24 ± 21 | 1,84 ± 0,13 |
+| 0,35 | 173 ± 41 | 309 ± 29 | −30 ± 15 | 1,87 ± 0,19 |
+| 0,4 | 203 ± 49 | 307 ± 28 | −31 ± 19 | 1,89 ± 0,16 |
+| 0,5 | 300 ± 141 | 368 ± 99 | +29 ± 72 | 1,63 ± 0,36 |
+| 0,6 | 523 ± 184 | 534 ± 180 | +196 ± 129 | |
+| 0,7 | 1184 ± 299 | 1190 ± 299 | +852 ± 212 | |
+| 0,8 | 3058 ± 442 | 3064 ± 442 | +2726 ± 318 | |
+| 0,9 | 6317 ± 464 | 6323 ± 464 | +5985 ± 332 | |
+| 1 | 9209 ± 451 | 9215 ± 451 | +8875 ± 348 | |
+
+En `manada.csv` están los 21 valores de η. Con visibilidad total, J/d es 1,67 ± 0,08.
+
+- **Se confirma que la puerta tapa a la manada.**
+  - Hasta η ≈ 0,4, el 90 % ve la puerta en 130–200 s, antes de que la cola se vacíe, y el t90 queda en 310–340 s.
+  - Desde η ≈ 0,5, la búsqueda se vuelve más lenta que la puerta y el t90 la sigue, unos segundos después.
+  - Desde ahí crece muy rápido: de 534 s con η = 0,6 a 9215 s con η = 1.
+- **Un poco de ruido evacúa más rápido que saber dónde está la puerta.**
+  - Con η de 0,25 a 0,4, el t90 es entre 24 y 31 s menor que con visibilidad total, y J/d entre 0,17 y 0,22 p/(m·s) mayor (+12 %). Las cuatro diferencias son significativas.
+  - **Es el mecanismo del estudio 1.** `scripts/puerta_manada.py` aplica las medidas de `puerta_fuerza_social.py` a estas corridas y a las de visibilidad total con las mismas semillas (`experiments/results/manada-puerta.csv`).
+    - Frente a la puerta hay la misma cantidad de agentes (32–34 a menos de 2 m), y la puerta sigue saturada hasta η = 0,4: hay menos de 4 en a lo sumo el 2 % de los cuadros.
+    - Pero se tocan menos: el 87 % con visibilidad total, contra el 78 % con η = 0,3, el 73 % con η = 0,35 y el 70 % con η = 0,4.
+    - Las diferencias pareadas son de −9 ± 8, −14 ± 12 y −17 ± 11 puntos. Con η ≤ 0,25 no son significativas.
+    - La rapidez mediana frente a la puerta sube de 0,06 a 0,09 m/s.
+    - **Inferencia:** si los que buscan llegan escalonados, hay menos gente empujando desde atrás, la cola está menos comprimida, hay menos fricción y fluye más. Es el mismo efecto que hace que J/d baje con N en el estudio 1.
+    - Con η = 0,5 hay menos de 4 agentes frente a la puerta en el 18 % de los cuadros: la puerta deja de estar siempre saturada, y la búsqueda empieza a limitar.
+- **Polarización** media en el estacionario:
+
+| η | 0 | 0,1 | 0,2 | 0,3 | 0,4 | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 | 1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| φ | 0,94 | 0,96 | 0,94 | 0,91 | 0,84 | 0,75 | 0,65 | 0,48 | 0,31 | 0,19 | 0,16 |
+
+  La transición orden–desorden es la del TP2: φ empieza a bajar cerca de η = 0,3 y cae más rápido entre 0,5 y 0,8. Con η = 1 queda en 0,16 y no en 0: cada uno ve pocos vecinos, y el promedio de pocas direcciones al azar no se anula.
+- **Ventana del estacionario** (decisión del grupo, 03/12): desde los 20 s hasta que vio la puerta la mitad de los agentes.
+  - En φ(t), el transitorio dura unos 20 s (40 revisiones).
+  - Cuando quedan pocos buscando, φ sube: con menos vecinos, las direcciones al azar se cancelan menos. Con η = 1 llega a 0,45 a los 10 000 s.
+  - Con otras ventanas (desde los 10 s, o hasta que la vio el 25 %), la media cambia menos de 0,015.

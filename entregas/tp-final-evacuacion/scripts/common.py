@@ -1,12 +1,16 @@
 """Utilidades compartidas por los scripts: el motor, las carpetas, un ejecutor en paralelo
 que saltea las salidas ya completas (las corridas se pueden interrumpir y relanzar) y la
-tabla pareada de las validaciones numéricas."""
+tabla pareada de las validaciones numéricas. Las salidas con sufijo .gz se escriben
+comprimidas (las que llevan cuadros)."""
 from __future__ import annotations
 
 import csv
+import gzip
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -26,20 +30,24 @@ DT = 2e-3
 
 
 def complete(path: Path) -> bool:
-    """La salida terminó si tiene el pie con el resumen."""
+    """La salida terminó si tiene el pie con el resumen. Una .gz existe solo si terminó: se
+    escribe con otro nombre y se renombra al final."""
     if not path.exists():
         return False
+    if path.suffix == ".gz":
+        return True
     with open(path, "rb") as fh:
         fh.seek(max(0, path.stat().st_size - 600))
         return b"# end_time" in fh.read()
 
 
 def evacuate(path: Path, **options) -> list[str]:
-    """Línea de comandos de `tpf evacuate` con las opciones dadas (guiones bajos -> guiones)."""
+    """Línea de comandos de `tpf evacuate` con las opciones dadas (guiones bajos -> guiones).
+    Con una salida .gz el motor escribe en la salida estándar y run_all la comprime."""
     command = [str(ENGINE), "evacuate"]
     for key, value in options.items():
         command += [f"--{key.replace('_', '-')}", f"{value:g}" if isinstance(value, float) else str(value)]
-    return command + ["--output", str(path)]
+    return command if path.suffix == ".gz" else command + ["--output", str(path)]
 
 
 def run_all(jobs: list[tuple[Path, list[str]]], workers: int = WORKERS) -> None:
@@ -51,8 +59,21 @@ def run_all(jobs: list[tuple[Path, list[str]]], workers: int = WORKERS) -> None:
     def one(job):
         path, command = job
         path.parent.mkdir(parents=True, exist_ok=True)
-        result = subprocess.run(command, capture_output=True, text=True)
-        return f"{path.relative_to(RAW)}: {result.stderr.strip().splitlines()[-1] if result.stderr else result.returncode}"
+        if path.suffix == ".gz":
+            partial = path.with_suffix(".partial")
+            with gzip.open(partial, "wb", compresslevel=6) as out, tempfile.TemporaryFile() as err:
+                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=err)
+                shutil.copyfileobj(process.stdout, out)
+                code = process.wait()
+                err.seek(0)
+                message = err.read().decode()
+            if code:
+                raise RuntimeError(f"falló {' '.join(command)}: {message}")
+            partial.rename(path)
+        else:
+            result = subprocess.run(command, capture_output=True, text=True)
+            message = result.stderr
+        return f"{path.relative_to(RAW)}: {message.strip().splitlines()[-1] if message else ''}"
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for line in pool.map(one, pending):
