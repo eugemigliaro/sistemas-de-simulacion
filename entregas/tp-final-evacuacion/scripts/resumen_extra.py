@@ -9,7 +9,11 @@ EDMD y el híbrido con cada T*), con la media y el desvío entre realizaciones:
 - tiempo de evacuación (salida del último) de las que terminan, para ver que los esquemas
   resuelven la misma física.
 
-Escribe experiments/results/extra-tiempos.csv.
+Escribe experiments/results/extra-tiempos.csv. Escribe además extra-tiempos-pareado.csv: para
+cada caso, el tiempo de reloj de EDMD y del híbrido sobre el de TSDMD con la misma semilla
+(mismas condiciones iniciales), en las semillas en que terminan las dos corridas, como el
+pareado del punto c del TP5.
+
 Uso: python scripts/resumen_extra.py
 """
 from __future__ import annotations
@@ -19,6 +23,24 @@ from run_extra import RADII, SEEDS, configs, path_of
 from tpfanalysis.io import read_run
 from tpfanalysis.observables import evacuation_time
 from tpfanalysis.stats import mean_std
+
+
+def paired(case: str) -> list[dict]:
+    """Tiempo de reloj sobre el de TSDMD con la misma semilla, donde terminan las dos."""
+    reference = {s: read_run(path_of(case, "tsdmd", s)) for s in SEEDS}
+    rows = []
+    for config in configs():
+        if config == "tsdmd":
+            continue
+        runs = {s: read_run(path_of(case, config, s)) for s in SEEDS}
+        both = [s for s in SEEDS if runs[s].finished and reference[s].finished]
+        ratio = mean_std(float(runs[s].summary["wall_seconds"]) / float(reference[s].summary["wall_seconds"])
+                         for s in both)
+        rows.append({"case": case, "scheme": config.split("_")[0],
+                     "t_star": float(config.rsplit("tstar", 1)[1]) if "tstar" in config else "",
+                     "wall_ratio_mean": ratio[0], "wall_ratio_std": ratio[1], "both_finished": ratio[2]})
+        print(f"{case:9s} {config:18s} reloj / TSDMD = {ratio[0]:.2f} ± {ratio[1]:.2f} ({ratio[2]} terminan las dos)")
+    return rows
 
 
 def main() -> None:
@@ -45,6 +67,7 @@ def main() -> None:
     if not rows:
         raise SystemExit("no hay corridas del punto extra: correr antes scripts/run_extra.py")
     write_rows(RESULTS / "extra-tiempos.csv", rows)
+    write_rows(RESULTS / "extra-tiempos-pareado.csv", [row for case in RADII for row in paired(case)])
 
 
 if __name__ == "__main__":

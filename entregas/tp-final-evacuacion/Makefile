@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad
+.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad extra
 
 release:
 	$(MAKE) -C cpp release
@@ -34,3 +34,8 @@ manada: release
 visibilidad: release
 	$(PYTHON) scripts/run_visibilidad.py && $(PYTHON) scripts/resumen_visibilidad.py
 	$(PYTHON) scripts/orbitas_visibilidad.py
+
+# Punto extra (del TP5): tiempos de reloj con radios iguales. Con la computadora sin otras tareas.
+extra: release
+	$(PYTHON) scripts/run_extra.py && $(PYTHON) scripts/resumen_extra.py
+	$(PYTHON) scripts/figura_extra.py

@@ -547,7 +547,7 @@ Caudal específico J/d (p/(m·s)) y espera media desde que un agente ve la puert
   - **Inferencia:** es el arco del TP5, que la fuerza social hace raro pero no imposible. No se ve relación con d_vis.
   - Su t90 no entra en la tabla, y su espera media (165 ± 43 s en esa fila) solo cuenta las 119 salidas.
   - **Cómo se informa** (decisión del grupo, 04/12): en la presentación no se menciona, porque las figuras usan los promedios, que ya la excluyen. En el informe va en una nota al pie de la tabla o figura del estudio 3.
-- **Qué limita.** Se compara la búsqueda del 90 % con el tiempo que necesita la puerta, el t90 con visibilidad total (336 s). **Propuesta del agente, a confirmar por el grupo:** el cruce es el d_vis en que la búsqueda del 90 % iguala ese tiempo.
+- **Qué limita.** Se compara la búsqueda del 90 % con el tiempo que necesita la puerta, el t90 con visibilidad total (336 s). **Cruce** (propuesta del agente, confirmada por el grupo el 04/12): el d_vis en que la búsqueda del 90 % iguala ese tiempo.
   - **η = 0:** el cruce cae cerca de 3 m (búsqueda de 333 ± 56 s). Con 1 y 2 m, el t90 llega a lo sumo 10 s después de la búsqueda: limita la búsqueda. Desde 7 m, la búsqueda termina unos 190 s o más antes, y el t90 es el de la puerta.
   - **η = 0,4:** el cruce cae entre 5 m (594 s) y 7 m (189 s). Hasta 5 m, el t90 llega a lo sumo 10 s después de la búsqueda.
   - **Con ruido hace falta ver más lejos para que la puerta pase a limitar.** Las dos curvas de búsqueda caen con d_vis, pero la de η = 0,4 queda arriba hasta 7 m. Desde 10 m el t90 no difiere del de visibilidad total con ningún η: las diferencias van de −12 a +5 s, y ninguna es significativa.
@@ -579,3 +579,47 @@ Caudal específico J/d (p/(m·s)) y espera media desde que un agente ve la puert
   - Con d_vis = 56 m: t90 de 336 ± 17 s y J/d de 1,70 ± 0,11, contra 338 ± 13 s y 1,67 ± 0,08 en el estudio 1.
   - Con d_vis = 7 m y η = 0: búsqueda de 135 ± 33 s y t90 de 323 ± 24 s, contra 127 ± 23 y 328 ± 24 s.
   - Con d_vis = 7 m y η = 0,4: 189 ± 54 y 309 ± 26 s, contra 203 ± 49 y 307 ± 28 s.
+
+## Punto extra (del TP5): radios iguales (04/12)
+
+Pedido de Parisi (01/12, aclarado el 02/12; ver [consigna.md](consigna.md)): repetir el punto c del TP5 con el híbrido tal cual quedó y todos los radios iguales al centro del rango del TP5, comparando solo el tiempo de reloj con el del TP5, en una figura con 6 curvas.
+
+### Diseño
+
+- Sistema del punto c del TP5:
+  - N = 60, sala de 50 m, puerta de 0,8 m;
+  - A = 0 y visibilidad total, segundo target "alejarse", dt = 2 ms;
+  - semillas 501 a 520;
+  - TSDMD, EDMD puro y el híbrido con recuperación por el SFM (la variante principal del TP5), con T* ∈ {0,002; 0,005; 0,01; 0,02; 0,05; 0,1; 0,2; 0,5; 1} s.
+- Dos casos de radios:
+  - **dispersos:** uniformes en [0,18; 0,25] m, como en el TP5;
+  - **iguales:** todos de 0,215 m y, por la masa proporcional al área, todos de 80 kg.
+- **Los dos casos se corren en la misma tanda**, intercalados, en esta computadora (Intel Core i7-1165G7) y de a 4 corridas, como el punto c del TP5. Así las 6 curvas comparten las condiciones de la máquina. Con los datos archivados del TP5 no sería así: desde entonces cambiaron el núcleo del sistema y el motor.
+- **Motor:** el del TP final con A = 0. Da las mismas salidas y los mismos cambios de modo que el del TP5 en los tres esquemas y en los dos casos de radios (semilla 503, 04/12).
+- Medida principal, la del TP5: el tiempo de reloj de las corridas que terminan. Barras: desvío entre realizaciones. EDMD aparece como referencia en la figura, como pidió la corrección del TP5.
+- `scripts/run_extra.py`, `scripts/resumen_extra.py` y `scripts/figura_extra.py` (`make extra`); resúmenes en `experiments/results/extra-tiempos.csv` y `extra-tiempos-pareado.csv`; figura en `figuras/extra-tiempos.pdf`.
+
+### Resultados (04/12)
+
+440 corridas, en el commit d440934, con la máquina sin otras tareas (carga media ~1,5 antes de empezar).
+
+| Esquema | Trabadas, dispersos | Reloj (ms), dispersos | Trabadas, iguales | Reloj (ms), iguales |
+|---|---|---|---|---|
+| TSDMD | 4/20 | 109 ± 21 | 6/20 | 123 ± 36 |
+| EDMD | 3/20 | 190 ± 74 | 8/20 | 177 ± 63 |
+| Híbrido, T* de 0,002 a 0,5 s | 0–4/20 | 79–85 | 4–7/20 | 74–95 |
+| Híbrido, T* = 1 s | 4/20 | 105 ± 26 | 6/20 | 99 ± 26 |
+
+Con la misma semilla, el reloj sobre el de TSDMD, en las semillas en que terminan las dos corridas:
+
+| Esquema | Dispersos | Iguales |
+|---|---|---|
+| EDMD | 1,70 ± 0,65 (15 semillas) | 1,41 ± 0,53 (9) |
+| Híbrido, T* de 0,002 a 0,5 s | 0,73–0,80 | 0,62–0,83 |
+| Híbrido, T* = 1 s | 0,99 ± 0,25 | 0,91 ± 0,31 |
+
+- **Los radios iguales no cambian el tiempo de reloj:** todas las diferencias entre los dos casos quedan dentro de las barras.
+- **El orden se mantiene en los dos casos:** el híbrido es el más barato (de 17 a 38 % menos que TSDMD con la misma semilla, salvo con T* = 1 s), y EDMD puro el más caro (1,4 a 1,7 veces TSDMD).
+- **La tanda nueva con los radios del TP5 reproduce la física del TP5.** Coincide en cada configuración la cantidad de corridas trabadas, y también el t_evac (85 y 80 s para TSDMD y EDMD, contra 84,7 y 80,3 s en el TP5). El reloj sale entre 10 y 14 % más alto que el archivado (TSDMD 109 contra 98 ms; EDMD 190 contra 176 ms; híbrido con T* = 0,005 s, 79 contra 69 ms). No es el motor: con las mismas corridas (TSDMD, híbrido con T* = 0,005 s y EDMD, semillas 502 y 506, mínimo de 5 repeticiones), el del TP final tarda entre 4 % menos y 8 % más que el del TP5, sin un signo fijo. **Inferencia:** es el estado de la máquina (el sistema se actualizó desde el TP5 y había otras aplicaciones abiertas). Por eso la comparación se hace con la tanda nueva.
+- **Con radios iguales se traban más corridas:** 67 de 220 contra 21 de 220, y más en 10 de las 11 configuraciones (empate con T* = 0,002 s). Las configuraciones comparten semillas, así que no son independientes; con EDMD solo, 8 contra 3 de 20 no es significativo (prueba exacta de Fisher, p = 0,16). Parisi pidió solo los tiempos, así que se informa como contexto: deja menos corridas que terminan para promediar el reloj. **Hipótesis, sin verificar:** con discos iguales, los arcos frente a la puerta son más regulares y aguantan más.
+
