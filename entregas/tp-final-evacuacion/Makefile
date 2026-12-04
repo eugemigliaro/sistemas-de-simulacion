@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env dt corte fuerza-social manada
+.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad
 
 release:
 	$(MAKE) -C cpp release
@@ -31,3 +31,6 @@ fuerza-social: release
 manada: release
 	$(PYTHON) scripts/run_manada.py && $(PYTHON) scripts/resumen_manada.py
 	$(PYTHON) scripts/puerta_manada.py
+visibilidad: release
+	$(PYTHON) scripts/run_visibilidad.py && $(PYTHON) scripts/resumen_visibilidad.py
+	$(PYTHON) scripts/orbitas_visibilidad.py
