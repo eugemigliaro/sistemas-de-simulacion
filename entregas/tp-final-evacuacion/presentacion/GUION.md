@@ -3,7 +3,7 @@
 Lo que dice cada integrante en cada diapositiva. Las diapositivas no llevan el texto
 hablado: lo que está escrito acá es lo que se cuenta, no lo que se muestra [GPRES 1.6].
 
-Reparto y tiempos: **pendiente**. Total: 10 a 15 min [GPRES 1.3].
+Reparto y tiempos: **pendiente**. Total: 20 min de defensa.
 
 ---
 

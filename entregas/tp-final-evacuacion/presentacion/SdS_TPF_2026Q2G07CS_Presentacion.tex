@@ -1,10 +1,3 @@
-% Presentación oral del TP final. Formato Beamer heredado del TP4 y el TP5.
-% Reglas que se siguen acá, además de GPRES:
-%   - Introducción = modelo abstracto, sin sala ni parámetros (corrección del TP3 y del TP5).
-%   - Implementación = solo el motor (corrección del TP5).
-%   - Cada estudio: animación -> evolución temporal -> input vs escalar (corrección del TP3).
-%   - Sin prosa, sin resultados no pedidos en el cuerpo, sin ajustes no pedidos.
-% Ver presentacion/ESTRUCTURA.md para la lista de control completa.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{Warsaw}
 \useoutertheme{miniframes}
@@ -34,7 +27,6 @@
 \InputIfFileExists{valores.tex}{}{}
 \InputIfFileExists{enlaces.tex}{}{}
 
-% siunitx no está en la caché de tectonic: solo se usa el porcentaje.
 \newcommand{\percent}{\%}
 \newcommand{\SI}[2]{#1\,#2}
 \newcommand{\vect}[1]{\mathbf{#1}}
@@ -59,7 +51,6 @@
     \end{minipage}
   \endgroup\par\vspace{5pt}}
 \newenvironment{puntos}{\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{1pt}\setlength\leftmargini{12pt}}{\end{itemize}}
-% Figura a la izquierda y condiciones del resultado al costado [GPRES 1.7].
 \newcommand{\grafico}[3][6.4cm]{%
   \IfFileExists{figuras/#2}{\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}}%
   {\fcolorbox{accent}{white}{\parbox[c][5.4cm][c]{.92\linewidth}{\centering\color{accent}Figura pendiente:\\\texttt{#2}\\#3}}}}
@@ -68,25 +59,23 @@
     \begin{column}{#1\textwidth}\centering\grafico{#2}{}\end{column}
     \begin{column}{\dimexpr.98\textwidth-#1\textwidth\relax}\footnotesize #3\end{column}
   \end{columns}}
-% Dos figuras al lado y las condiciones abajo.
 \newcommand{\figuradoble}[3]{%
   \begin{columns}[c,onlytextwidth]
     \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#1}{}\end{column}
     \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#2}{}\end{column}
   \end{columns}\smallskip\par{\footnotesize #3}}
-% Cita abreviada al pie, para no cargar el texto del costado [GPRES 1.11].
+\newcommand{\fijos}[1]{{\scriptsize\color{gray!60!black}Fijos: #1}}
 \newcommand{\fuente}[1]{\vfill{\tiny\color{gray!60!black}#1}\vspace{-3pt}}
-% Fotograma y enlace en el PDF; en el PPTX se reemplaza por el video [GPRES 2.4.8, p. 3].
-\newcommand{\animacion}[3]{%
+\newcommand{\video}[1]{\grafico[5.2cm]{anim-#1.png}{}\par{\scriptsize\color{accent}\enlace{#1}}}
+\newcommand{\rotulado}[2]{%
+  \begin{minipage}[c]{.2\linewidth}\raggedleft\Large #1\end{minipage}\hfill
+  \begin{minipage}[c]{.78\linewidth}\centering\video{#2}\end{minipage}}
+\NewDocumentCommand{\animacion}{o o m m m}{%
   \vspace{1.5mm}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{.49\textwidth}\centering
-      \grafico[5.2cm]{anim-#1.png}{}\par{\scriptsize\color{accent}\enlace{#1}}
-    \end{column}
-    \begin{column}{.49\textwidth}\centering
-      \grafico[5.2cm]{anim-#2.png}{}\par{\scriptsize\color{accent}\enlace{#2}}
-    \end{column}
-  \end{columns}\par\smallskip{\footnotesize #3}}
+    \begin{column}{.49\textwidth}\centering\IfValueTF{#1}{\rotulado{#1}{#3}}{\video{#3}}\end{column}
+    \begin{column}{.49\textwidth}\centering\IfValueTF{#2}{\rotulado{#2}{#4}}{\video{#4}}\end{column}
+  \end{columns}\par\smallskip{\footnotesize #5}}
 
 \tikzset{
   flecha/.style={-{Stealth[length=5pt]},thick,itbablue},
@@ -104,7 +93,7 @@
 
 \begin{frame}\titlepage\end{frame}
 
-%=====================================================================
+% Seccion nueva : Intro
 \section{Introducción}
 \begin{frame}\sectionpage\end{frame}
 
@@ -396,9 +385,9 @@ Con más gente atrás, la presión vence a la repulsión: se tocan, aparece la f
 $A=1000$ N, cuadros cada 0,5 s.}
 \end{frame}
 
-\begin{frame}{Estudio 2: qué cambia el ruido de la manada}
-\animacion{eta0}{eta1}{%
-\textbf{$\eta=0$:} la manada se ordena y recorre la sala en bloque. \textbf{$\eta=1$:} cada uno gira al azar y la salida se encuentra de a uno. $\dvis=7$ m, $N=500$, $A=1000$ N, 15× tiempo real.}
+\begin{frame}{Estudio 2: efecto del ruido en la evacuación}
+\animacion[$\eta=0$][$\eta=1$]{eta0}{eta1}{%
+\fijos{$N=500$, $A=1000$ N, $\dvis=7$ m. Video a 15× tiempo real.}}
 \end{frame}
 
 \begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}

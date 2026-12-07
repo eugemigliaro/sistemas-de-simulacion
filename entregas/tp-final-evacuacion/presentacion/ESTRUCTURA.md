@@ -5,7 +5,7 @@ Plan de diapositivas acordado antes de escribir el `.tex`. Se arma sobre tres do
 ([consigna.md](../docs/consigna.md)) y las correcciones de TP2, TP3 y TP5, que según GPRES 3.3
 se penalizan si se repiten.
 
-Tiempo: 10 a 15 min [GPRES 1.3]. Objetivo: 27 diapositivas de contenido (TP5 tuvo 42 y la
+Tiempo: 20 min de defensa (dato del grupo, 07/12; GPRES 1.3 da 10 a 15 min para los TP). Objetivo: 27 diapositivas de contenido (TP5 tuvo 42 y la
 devolución fue "presentación sobrecargada").
 
 ## Errores corregidos de TP2, TP3 y TP5
@@ -124,5 +124,5 @@ Numeración de contenido; las diapositivas de sección no se cuentan ni se numer
 4. Figuras y `valores.tex`.
 5. Videos de las seis animaciones, subirlos y completar `enlaces.json` [GPRES 2.4.8, p. 3].
 6. Guion con reparto balanceado entre los tres integrantes [GPRES 3.1, 3.2].
-7. Ensayar y cronometrar: 10 a 15 min.
+7. Ensayar y cronometrar: 20 min.
 8. Pasar la lista de control de errores corregidos sobre el PDF.
