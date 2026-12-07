@@ -76,15 +76,15 @@
   \end{columns}\smallskip\par{\footnotesize #3}}
 % Fotograma y enlace en el PDF; en el PPTX se reemplaza por el video [GPRES 2.4.8, p. 3].
 \newcommand{\animacion}[3]{%
+  \vspace{1.5mm}
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{.38\textwidth}\centering
-      \grafico[4.6cm]{anim-#1.png}{}\par\smallskip{\scriptsize\color{accent}\enlace{#1}}
+    \begin{column}{.49\textwidth}\centering
+      \grafico[5.2cm]{anim-#1.png}{}\par{\scriptsize\color{accent}\enlace{#1}}
     \end{column}
-    \begin{column}{.38\textwidth}\centering
-      \grafico[4.6cm]{anim-#2.png}{}\par\smallskip{\scriptsize\color{accent}\enlace{#2}}
+    \begin{column}{.49\textwidth}\centering
+      \grafico[5.2cm]{anim-#2.png}{}\par{\scriptsize\color{accent}\enlace{#2}}
     \end{column}
-    \begin{column}{.22\textwidth}\scriptsize #3\end{column}
-  \end{columns}}
+  \end{columns}\par\smallskip{\footnotesize #3}}
 
 \tikzset{
   flecha/.style={-{Stealth[length=5pt]},thick,itbablue},
@@ -355,9 +355,7 @@ Para cada agente $i$ que busca, sobre los que también buscan a menos de $\dvis$
 
 \begin{frame}{Estudio 1: qué cambia la fuerza social}
 \animacion{a0}{a2000}{%
-\textbf{Izquierda:} $A=0$.\\ Arco con contacto que traba la salida.\\[4pt]
-\textbf{Derecha:} $A=2000$ N.\\ La repulsión separa a los agentes antes de tocarse y la cola fluye.\\[6pt]
-$N=500$, ve todo,\\ $\dt=2$ ms.}
+\textbf{$A=0$:} se arma un arco con contacto y la salida se traba. \textbf{$A=2000$ N:} la repulsión separa a los agentes antes de tocarse y la cola fluye. $N=500$, visibilidad total, color según la rapidez, 15× tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 1: población en el tiempo}
@@ -400,9 +398,7 @@ $A=1000$ N, cuadros cada 0,5 s.}
 
 \begin{frame}{Estudio 2: qué cambia el ruido de la manada}
 \animacion{eta0}{eta1}{%
-\textbf{Izquierda:} $\eta=0$.\\ La manada se ordena y recorre la sala en bloque.\\[4pt]
-\textbf{Derecha:} $\eta=1$.\\ Cada uno gira al azar; la salida se encuentra de a uno.\\[6pt]
-$\dvis=7$ m, $N=500$,\\ $A=1000$ N.}
+\textbf{$\eta=0$:} la manada se ordena y recorre la sala en bloque. \textbf{$\eta=1$:} cada uno gira al azar y la salida se encuentra de a uno. $\dvis=7$ m, $N=500$, $A=1000$ N, 15× tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}
@@ -440,9 +436,7 @@ $\dvis=7$ m, $N=500$, $A=1000$ N.}
 
 \begin{frame}{Estudio 3: qué cambia la distancia de visibilidad}
 \animacion{dvis1}{dvis56}{%
-\textbf{Izquierda:} $\dvis=1$ m.\\ Casi nadie ve la salida; la encuentran de casualidad al pasar.\\[4pt]
-\textbf{Derecha:} $\dvis=56$ m.\\ Todos la ven desde el principio: no hay búsqueda.\\[6pt]
-$\eta=0$, $N=500$,\\ $A=1000$ N.}
+\textbf{$\dvis=1$ m:} casi nadie ve la salida; la encuentran al pasar. \textbf{$\dvis=56$ m:} todos la ven desde el principio y no hay búsqueda. $\eta=0$, $N=500$, $A=1000$ N, 15× tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 3: población y búsqueda en el tiempo}

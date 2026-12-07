@@ -13,7 +13,8 @@ from matplotlib.colors import Normalize, to_rgb  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from .io import iter_frames, read_run  # noqa: E402
+from .io import iter_frames, read_run
+from .observables import first_seen  # noqa: E402
 
 EVENT = "#2a78d6"    # EDMD
 STEP = "#eb6834"     # TSDMD
@@ -46,7 +47,7 @@ def animate(
     output: Path,
     every: int = 1,
     fps: int = 30,
-    color: str = "mode",          # "mode": EDMD/TSDMD; "speed": rapidez
+    color: str = "mode",          # "mode": EDMD/TSDMD; "speed": rapidez; "seen": ve la salida o busca
     zoom: tuple[float, float, float, float] | None = (-2.5, 2.5, -1.1, 3.0),  # respecto del centro de la puerta
     until: float | None = None,
     poster: Path | None = None,
@@ -82,19 +83,27 @@ def animate(
         for _, disks in collections:
             disks.set_cmap("viridis")
             disks.set_norm(norm)
-        bar = figure.colorbar(collections[-1][1], cax=figure.add_axes((0.915, 0.18, 0.015, 0.62)))
-        bar.set_label("Rapidez (m/s)", fontsize=17)
-        bar.ax.tick_params(labelsize=14)
+        bar = figure.colorbar(collections[-1][1],
+                              cax=figure.add_axes((0.88 if zoom else 0.84, 0.18, 0.018, 0.62)))
+        bar.set_label("Rapidez (m/s)", fontsize=24)
+        bar.ax.tick_params(labelsize=20)
         bar.ax.yaxis.set_major_formatter(lambda value, _: f"{value:g}".replace(".", ","))
+    elif color == "seen":
+        for label, c in (("Ya vio la salida", STEP), ("Todavía busca", EVENT)):
+            full.scatter([], [], s=90, color=c, label=label)
+        full.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=20,
+                    handletextpad=0.3, columnspacing=1.4)
     elif color == "mode" and run.scheme == "hybrid":
         for label, c in (("EDMD", EVENT), ("TSDMD", STEP)):
             full.scatter([], [], s=90, color=c, label=label)
-        full.legend(loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False, fontsize=16,
+        full.legend(loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=False, fontsize=23,
                     handletextpad=0.3)
-    clock = figure.text(0.5, 0.03, "", ha="center", fontsize=18, color=INK)
+    clock = figure.text(0.5, 0.03, "", ha="center", fontsize=26, color=INK)
     if caption:
-        figure.text(0.5, 0.965, caption, ha="center", fontsize=17, color=INK)
-    figure.subplots_adjust(left=0.01, right=0.89 if color == "speed" else 0.99, top=0.92, bottom=0.08, wspace=0.06)
+        figure.text(0.5, 0.965, caption, ha="center", fontsize=25, color=INK)
+    right = (0.86 if zoom else 0.80) if color == "speed" else 0.99
+    top = 0.93 if color == "seen" else 0.97
+    figure.subplots_adjust(left=0.04, right=right, top=top, bottom=0.08, wspace=0.06)
     figure.canvas.draw()
     width, height = figure.canvas.get_width_height()
     writer = imageio_ffmpeg.write_frames(str(output), (width, height), fps=fps, quality=6, macro_block_size=1,
@@ -102,6 +111,7 @@ def animate(
     writer.send(None)
     n = run.agents
     default = to_rgb(EVENT if run.scheme == "edmd" else STEP)
+    seen_at = first_seen(run) if color == "seen" else None
     saved = False
     try:
         for frame in iter_frames(source, every=every):
@@ -115,6 +125,9 @@ def animate(
                     speed = np.zeros(n)
                     speed[frame.ids] = np.linalg.norm(frame.velocity, axis=1)
                     disks.set_array(speed)
+                elif color == "seen":
+                    busca = seen_at > frame.time
+                    disks.set_facecolors(np.where(busca[:, None], [to_rgb(EVENT)], [to_rgb(STEP)]))
                 else:
                     colors = np.tile(default, (n, 1))
                     if run.scheme == "hybrid":

@@ -70,8 +70,9 @@ def render(pdf: Path, folder: Path) -> list[Path]:
     return sorted(folder.glob("p-*.png"))
 
 
-def locate_videos() -> dict[int, tuple[str, tuple[float, float, float, float]]]:
-    """Página (desde 0) -> (animación, caja en fracciones de la página)."""
+def locate_videos() -> dict[int, list[tuple[str, tuple[float, float, float, float]]]]:
+    """Página (desde 0) -> animaciones de esa página, con su caja en fracciones de la página.
+    Cada diapositiva de resultados lleva dos, los dos valores extremos del input."""
     copy = BUILD / "mascara"
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(FOLDER, copy, ignore=shutil.ignore_patterns(".build", "videos", "*.pptx", "*.pdf"))
@@ -90,10 +91,11 @@ def locate_videos() -> dict[int, tuple[str, tuple[float, float, float, float]]]:
             hit = np.all(np.abs(pixels - np.array(color)) < 12, axis=2)
             if hit.sum() > 5000:
                 rows, columns = np.nonzero(hit)
-                boxes[index] = (name, (columns.min() / WIDTH, rows.min() / HEIGHT,
-                                       (columns.max() + 1) / WIDTH, (rows.max() + 1) / HEIGHT))
+                boxes.setdefault(index, []).append(
+                    (name, (columns.min() / WIDTH, rows.min() / HEIGHT,
+                            (columns.max() + 1) / WIDTH, (rows.max() + 1) / HEIGHT)))
     expected = {name for name in MARKERS if (FOLDER / "figuras" / f"anim-{name}.png").exists()}
-    missing = expected - {name for name, _ in boxes.values()}
+    missing = expected - {name for found in boxes.values() for name, _ in found}
     if missing:
         raise SystemExit(f"no se encontró el fotograma de {sorted(missing)}")
     for name in sorted(set(MARKERS) - expected):
@@ -108,8 +110,7 @@ def build_pptx(pages: list[Path], boxes: dict) -> Path:
     for index, page in enumerate(pages):
         slide = presentation.slides.add_slide(presentation.slide_layouts[6])
         slide.shapes.add_picture(str(page), 0, 0, width=width, height=height)
-        if index in boxes:
-            name, (x0, y0, x1, y1) = boxes[index]
+        for name, (x0, y0, x1, y1) in boxes.get(index, []):
             slide.shapes.add_movie(str(VIDEOS / f"{name}.mp4"), Emu(int(x0 * width)), Emu(int(y0 * height)),
                                    Emu(int((x1 - x0) * width)), Emu(int((y1 - y0) * height)),
                                    poster_frame_image=str(FOLDER / "figuras" / f"anim-{name}.png"),

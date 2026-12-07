@@ -45,3 +45,6 @@ presentation:
 	$(PYTHON) scripts/build_presentation.py
 figures:
 	$(PYTHON) scripts/build_figures.py
+videos:
+	$(PYTHON) scripts/run_animaciones.py
+	$(PYTHON) scripts/build_videos.py
