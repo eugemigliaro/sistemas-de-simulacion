@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad extra
+.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad extra figures presentation videos delivery
 
 release:
 	$(MAKE) -C cpp release
@@ -39,3 +39,7 @@ visibilidad: release
 extra: release
 	$(PYTHON) scripts/run_extra.py && $(PYTHON) scripts/resumen_extra.py
 	$(PYTHON) scripts/figura_extra.py
+
+# Presentación y entrega.
+presentation:
+	$(PYTHON) scripts/build_presentation.py

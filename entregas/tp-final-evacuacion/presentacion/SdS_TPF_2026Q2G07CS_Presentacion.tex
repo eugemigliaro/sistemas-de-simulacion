@@ -1,0 +1,637 @@
+% Presentación oral del TP final. Formato Beamer heredado del TP4 y el TP5.
+% Reglas que se siguen acá, además de GPRES:
+%   - Introducción = modelo abstracto, sin sala ni parámetros (corrección del TP3 y del TP5).
+%   - Implementación = solo el motor (corrección del TP5).
+%   - Cada estudio: animación -> evolución temporal -> input vs escalar (corrección del TP3).
+%   - Sin prosa, sin resultados no pedidos en el cuerpo, sin ajustes no pedidos.
+% Ver presentacion/ESTRUCTURA.md para la lista de control completa.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Warsaw}
+\useoutertheme{miniframes}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize items}[circle]
+\let\originalpercent\%
+\usepackage[spanish,es-noquoting]{babel}
+\AtBeginDocument{\let\%\originalpercent}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+\definecolor{itbablue}{RGB}{0,91,145}
+\definecolor{accent}{RGB}{211,92,32}
+\definecolor{softblue}{RGB}{232,243,249}
+\definecolor{busca}{HTML}{2A78D6}
+\definecolor{sale}{HTML}{EB6834}
+\setbeamercolor{structure}{fg=itbablue}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamercolor{block title}{fg=white,bg=itbablue}
+\setbeamercolor{block body}{bg=softblue}
+\setbeamerfont{frametitle}{size=\large}
+\setbeamerfont{title}{size=\LARGE}
+\setbeamertemplate{section page}{\vfill\centering{\usebeamercolor[fg]{structure}\usebeamerfont{title}\insertsectionhead\par}\vfill}
+\graphicspath{{figuras/}}
+
+\InputIfFileExists{valores.tex}{}{}
+\InputIfFileExists{enlaces.tex}{}{}
+
+% siunitx no está en la caché de tectonic: solo se usa el porcentaje.
+\newcommand{\percent}{\%}
+\newcommand{\SI}[2]{#1\,#2}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\dt}{\Delta t}
+\newcommand{\dtd}{\Delta t_{d}}
+\newcommand{\dvis}{d_{\mathrm{vis}}}
+\providecommand{\pendiente}{\textcolor{accent}{pendiente}}
+\newcommand{\valor}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\pendiente\fi}
+\newcommand{\enlace}[1]{\ifcsname enlace#1\endcsname\csname enlace#1\endcsname\else Enlace de YouTube pendiente\fi}
+\newcommand{\fichasize}{\small}
+\newcommand{\ficha}[3][itbablue]{%
+  \par
+  \begingroup
+    \begin{minipage}{\linewidth}
+    {\fichasize\bfseries\color{#1}#2\par}\vspace{2pt}
+    {\fichasize\raggedright
+      \setlength{\abovedisplayskip}{3pt}
+      \setlength{\belowdisplayskip}{3pt}
+      \setlength{\abovedisplayshortskip}{2pt}
+      \setlength{\belowdisplayshortskip}{2pt}
+      #3\par}
+    \end{minipage}
+  \endgroup\par\vspace{5pt}}
+\newenvironment{puntos}{\begin{itemize}\setlength\itemsep{0pt}\setlength\topsep{1pt}\setlength\leftmargini{12pt}}{\end{itemize}}
+% Figura a la izquierda y condiciones del resultado al costado [GPRES 1.7].
+\newcommand{\grafico}[3][6.4cm]{%
+  \IfFileExists{figuras/#2}{\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}}%
+  {\fcolorbox{accent}{white}{\parbox[c][5.4cm][c]{.92\linewidth}{\centering\color{accent}Figura pendiente:\\\texttt{#2}\\#3}}}}
+\newcommand{\figura}[3][.64]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{#1\textwidth}\centering\grafico{#2}{}\end{column}
+    \begin{column}{\dimexpr.98\textwidth-#1\textwidth\relax}\footnotesize #3\end{column}
+  \end{columns}}
+% Dos figuras al lado y las condiciones abajo.
+\newcommand{\figuradoble}[3]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#1}{}\end{column}
+    \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#2}{}\end{column}
+  \end{columns}\smallskip\par{\footnotesize #3}}
+% Fotograma y enlace en el PDF; en el PPTX se reemplaza por el video [GPRES 2.4.8, p. 3].
+\newcommand{\animacion}[3]{%
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.38\textwidth}\centering
+      \grafico[4.6cm]{anim-#1.png}{}\par\smallskip{\scriptsize\color{accent}\enlace{#1}}
+    \end{column}
+    \begin{column}{.38\textwidth}\centering
+      \grafico[4.6cm]{anim-#2.png}{}\par\smallskip{\scriptsize\color{accent}\enlace{#2}}
+    \end{column}
+    \begin{column}{.22\textwidth}\scriptsize #3\end{column}
+  \end{columns}}
+
+\tikzset{
+  flecha/.style={-{Stealth[length=5pt]},thick,itbablue},
+  vec/.style={-{Stealth[length=6pt]},very thick},
+  caja/.style={draw=itbablue,thick,rounded corners=3pt,fill=softblue,align=center,font=\small,inner sep=5pt},
+}
+
+\title[TP final: fuerza social, manada y visibilidad]{Evacuación con fuerza social, manada y visibilidad}
+\subtitle{Social Force Model con agentes que no saben dónde está la salida}
+\author[Grupo 07]{Grupo 07 - Comisión S\\Eugenio Migliaro, Francisco Costa y Franco Branda}
+\institute{72.25 Simulación de Sistemas - ITBA}
+\date{11 de diciembre de 2026}
+
+\begin{document}
+
+\begin{frame}\titlepage\end{frame}
+
+%=====================================================================
+\section{Introducción}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{El sistema real: evacuar un recinto por una salida angosta}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.46\textwidth}\centering
+\begin{tikzpicture}[scale=.085,>=Stealth]
+  \draw[very thick] (0,0) -- (21,0); \draw[very thick] (29,0) -- (50,0);
+  \draw[very thick] (0,0) -- (0,38) -- (50,38) -- (50,0);
+  \foreach \x/\y in {8/30,14/24,33/32,41/22,10/12,44/34,6/20,46/12,38/8,17/35} {\fill[busca] (\x,\y) circle (1.1);}
+  \foreach \x/\y in {22/4,25/5,28/4,23.5/8,26.5/8,25/11.5,20.5/10,29.5/10} {\fill[sale] (\x,\y) circle (1.1);}
+  \node[busca,font=\scriptsize\bfseries] at (10,4) {busca};
+  \node[sale,font=\scriptsize\bfseries] at (40,4) {hace cola};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.52\textwidth}
+\ficha{Lo que se observa}{\begin{puntos}
+\item La salida se tapona: se forman arcos de gente que se traban
+\item Los de atrás empujan a los de adelante: aparece presión de contacto
+\item No todos saben dónde está la salida: unos la buscan y siguen a otros
+\end{puntos}}
+\ficha{Lo que se quiere entender}{\begin{puntos}
+\item Qué fija el ritmo al que sale la gente por la salida
+\item Cuándo limita la salida y cuándo limita encontrarla
+\item Si imitar a los vecinos ayuda o perjudica
+\end{puntos}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Modelo matemático: Social Force Model}
+\ficha{Ecuación de movimiento de cada agente [Helbing, Farkas y Vicsek, Nature 2000]}{%
+\begin{equation}
+m_i \frac{d\vect{v}_i}{dt} = \underbrace{m_i\,\frac{v_d\,\vect{e}_i - \vect{v}_i}{\tau}}_{\text{deseo}}
+ + \sum_{j \neq i} \vect{f}_{ij} + \sum_{W} \vect{f}_{iW}
+\end{equation}}
+\ficha{Interacción con otro agente (igual con las paredes)}{%
+\begin{equation}
+\vect{f}_{ij} = \Big[\underbrace{A\,e^{(r_{ij}-d_{ij})/B}}_{\text{social, a distancia}}
+ + \underbrace{k\,g(r_{ij}-d_{ij})}_{\text{contacto}}\Big]\vect{n}_{ij}
+ + \underbrace{\kappa\,g(r_{ij}-d_{ij})\,\Delta v_{ji}^{t}\,\vect{t}_{ij}}_{\text{fricción}}
+\end{equation}
+\begin{puntos}
+\item $r_{ij}=r_i+r_j$ suma de radios, $d_{ij}$ distancia entre centros, $\vect{n}_{ij}$ versor que los separa
+\item $g(x)=x$ si se superponen y $0$ si no: contacto y fricción solo al tocarse
+\item La social actúa a cualquier distancia; $A$ es su escala y $B$ su alcance
+\end{puntos}}
+\ficha[accent]{$\vect{e}_i$, la dirección deseada, es lo que distingue a un agente de una partícula}{%
+Depende de si ve la salida. Es el objeto de este trabajo.}
+\end{frame}
+
+\begin{frame}{Modelo matemático: ver la salida, o seguir a los vecinos}
+\renewcommand{\fichasize}{\footnotesize}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.5\textwidth}
+\ficha{Visibilidad}{\begin{puntos}
+\item Ve la salida si está a menos de $\dvis$ de ella, y desde entonces la recuerda
+\item Mientras la ve, $\vect{e}_i$ apunta a la salida. Sin oclusión
+\end{puntos}}
+\ficha{Manada: Vicsek sobre lo que el agente observa}{%
+El que no la ve imita la marcha de sus vecinos, con ruido:
+\begin{equation}
+\vect{e}_i \leftarrow \mathcal{R}_{\eta}\left[\frac{\sum_{j \in V_i} \hat{\vect{v}}_j}{\big|\sum_{j \in V_i} \hat{\vect{v}}_j\big|}\right]
+\end{equation}
+\begin{puntos}
+\item $V_i$: los que ve, a menos de $\dvis$, él incluido
+\item Versores: todos pesan uno, aunque estén quietos
+\item $\mathcal{R}_\eta$: gira un ángulo uniforme en $[-\eta\pi,\eta\pi]$; $\eta$ es el pánico. Se revisa cada $\dtd$
+\end{puntos}}
+\end{column}
+\begin{column}{.48\textwidth}
+\ficha{Paredes}{%
+De la Ec. (3), la dirección más cercana sin componente hacia ninguna pared que el agente ve:
+\begin{equation}
+\vect{e}_i \leftarrow \arg\max_{|\vect{u}|=1,\;\vect{u}\cdot\vect{n}_W \geq 0\;\forall W \in V_i} \vect{u}\cdot\vect{e}_i
+\end{equation}
+\begin{puntos}
+\item Con una pared, es deslizar en paralelo
+\item En una esquina, la única permitida se aleja
+\item Las paredes no se recuerdan
+\end{puntos}}
+\centering
+\begin{tikzpicture}[scale=.9,>=Stealth]
+  \draw[very thick] (-1.6,0) -- (3.1,0);
+  \node[font=\scriptsize,anchor=north west] at (-1.6,-.12) {pared};
+  \fill[busca] (0,.95) circle (.24);
+  \draw[vec,accent] (0,.95) -- (.78,.37) node[below right,font=\scriptsize,black,inner sep=1pt] {Vicsek};
+  \draw[vec,itbablue] (0,.95) -- (1.5,.95) node[right,font=\scriptsize,black] {permitida};
+  \draw[dashed,gray] (0,.95) -- (0,0);
+  \node[font=\scriptsize,anchor=east] at (-.08,.5) {$<\dvis$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+%=====================================================================
+\section{Implementación}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{Integración: Beeman, y por qué no dirigido por eventos}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.52\textwidth}
+\ficha{Beeman predictor-corrector, paso fijo $\dt$}{%
+\begin{align}
+\vect{r}(t+\dt) &= \vect{r}(t) + \vect{v}(t)\dt + \tfrac{2}{3}\vect{a}(t)\dt^2 - \tfrac{1}{6}\vect{a}(t-\dt)\dt^2\\
+\vect{v}(t+\dt) &= \vect{v}(t) + \tfrac{1}{3}\vect{a}(t+\dt)\dt + \tfrac{5}{6}\vect{a}(t)\dt - \tfrac{1}{6}\vect{a}(t-\dt)\dt \nonumber
+\end{align}
+\begin{puntos}
+\item $\vect{a}$ depende de $\vect{v}$ por la fricción y el deseo: se predice $\vect{v}$, se evalúa $\vect{a}$ y se corrige
+\item $\vect{a}(0)=\vect{a}(-\dt)$ se evalúa con el estado inicial: con fuerza social no es cero
+\item Si $\vect{e}_i$ cambia (ve la salida, revisa la manada, aparece una pared), se reevalúa $\vect{a}(t_n)$
+\end{puntos}}
+\end{column}
+\begin{column}{.46\textwidth}
+\ficha[accent]{Por qué no EDMD ni el híbrido del TP5}{\begin{puntos}
+\item La fuerza social actúa a toda distancia: no hay vuelo libre que aprovechar
+\item Con la manada, $\vect{e}_i$ cambia todo el tiempo: tampoco hay trayectorias fijas entre eventos
+\item En el TP5, con $N=500$, el vuelo libre era el \SI{3}{\percent} del tiempo-agente
+\end{puntos}}
+\ficha{Costo por paso}{\begin{puntos}
+\item Celdas de lado $\geq$ el corte de la fuerza social: vecinos en $O(N)$
+\item La manada reusa las mismas celdas cuando $\dvis$ entra en una celda
+\end{puntos}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Arquitectura del motor (C++20)}
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm,>=Stealth]
+  \node[caja] (setup) {\texttt{setup}\\posiciones, radios\\y masas iniciales};
+  \node[caja,right=of setup] (sfm) {\texttt{sfm}\\fuerzas: social,\\contacto y fricción\\con celdas};
+  \node[caja,right=of sfm] (nav) {\texttt{navigation}\\ve la salida,\\manada y paredes};
+  \node[caja,right=of nav] (tsdmd) {\texttt{tsdmd}\\Beeman\\predictor-corrector};
+  \node[caja,right=of tsdmd] (out) {\texttt{output}\\cuadros, \texttt{exit}\\y \texttt{seen}};
+  \draw[flecha] (setup) -- (sfm); \draw[flecha] (sfm) -- (nav);
+  \draw[flecha] (nav) -- (tsdmd); \draw[flecha] (tsdmd) -- (out);
+  \draw[flecha] (tsdmd.south) -- ++(0,-6mm) -| node[pos=.25,below,font=\scriptsize] {cada $\dt$} (sfm.south);
+  \node[caja,below=14mm of nav,fill=white,draw=accent] (post) {post-proceso en Python, programa aparte:\\lee los archivos del motor y calcula \emph{todos} los observables};
+  \draw[flecha,accent,dashed] (out.south) |- (post.east);
+\end{tikzpicture}
+\ficha{Decisiones}{\begin{puntos}
+\item El motor solo escribe el estado del sistema. Ningún observable se calcula adentro
+\item \texttt{model} conserva EDMD y el híbrido del TP5, que se usan en el punto extra
+\item La revisión de la manada es sincrónica: el ritmo no depende de $\dt$
+\end{puntos}}
+\end{frame}
+
+%=====================================================================
+\section{Simulaciones}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{El sistema particular que se simula}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.44\textwidth}\centering
+\begin{tikzpicture}[scale=.072,>=Stealth]
+  \draw[very thick] (0,0) -- (24.6,0); \draw[very thick] (25.4,0) -- (50,0);
+  \draw[very thick] (0,0) -- (0,50) -- (50,50) -- (50,0);
+  \foreach \x/\y in {8/40,15/33,30/42,41/30,22/24,36/15,10/14,44/45,27/36,5/27,47/8,18/6} {\fill[busca] (\x,\y) circle (1.0);}
+  \foreach \x/\y in {23.2/1.4,25/1.6,26.8/1.4,24.1/3.2,25.9/3.2,22.4/3.4,27.6/3.4,25/4.9} {\fill[sale] (\x,\y) circle (1.0);}
+  \draw[<->,thin] (0,54) -- (50,54) node[midway,above,font=\scriptsize] {$L=50$ m};
+  \draw[<->,thin] (-4,0) -- (-4,50) node[midway,left,font=\scriptsize] {$L$};
+  \draw[->,accent] (36,-4) node[right,font=\scriptsize] {salida, $d=0{,}8$ m} -- (25.8,-0.6);
+  \draw[dashed,busca] (15,33) circle (10);
+  \draw[busca] (15,33) -- (22.07,40.07) node[midway,above,sloped,font=\scriptsize,black] {$\dvis$};
+  \draw[->,thin] (41,30) -- (43.2,30) node[right,font=\scriptsize] {$r_i$};
+  \draw[dashed,gray] (19,-9) -- (31,-9) node[right,font=\scriptsize,black] {se retira a 1 m};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.54\textwidth}
+\ficha{Parámetros del modelo (fijos)}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+$v_d$ & 1,5 m/s & $B$ & 0,08 m\\
+$\tau$ & 0,5 s & $k$ & $1{,}2\cdot10^{5}$ N/m\\
+$r_i$ & [0,18; 0,25] m & $\kappa$ & $2{,}4\cdot10^{5}$ kg/(m$\cdot$s)\\
+$m_i$ & $80\,\text{kg}\,(r_i/0{,}215\,\text{m})^2$ & $\dtd$ & 0,5 s\\
+\bottomrule
+\end{tabular}}
+\ficha[accent]{Parámetros de simulación (no son del sistema)}{%
+$\dt = 2$ ms (validado, apéndice) \quad corte de la social: 1 m\\
+$t_{\max}$ según el estudio \quad trabada: 300 s sin salidas con alguien que ve la salida}
+\ficha{Condición inicial}{%
+Posiciones al azar sin superponerse y dirección propia al azar con $v_d$. 10 realizaciones por punto, las mismas en todos los puntos de un barrido.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Observables: evolución temporal $\to$ escalar}
+\renewcommand{\fichasize}{\footnotesize}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\ficha{Población de la sala (los tres estudios)}{%
+$n(t)$ = agentes que todavía no salieron.
+\begin{equation}
+t_{90}:\quad n(t_{90}) = N - \lceil 0{,}9\,N\rceil
+\end{equation}
+\textbf{Escalar:} $t_{90}$, instante de la salida número $\lceil 0{,}9N\rceil$.}
+\ficha{Caudal específico (estudio 1)}{%
+$J$ = pendiente de $n(t)$ entre el \SI{10}{\percent} y el \SI{90}{\percent} de las salidas.\\
+\textbf{Escalar:} $J/d$, en p/(m$\cdot$s).}
+\ficha{Fracción que todavía busca (estudios 2 y 3)}{%
+$s(t)$ = fracción que no vio la salida.\\
+\textbf{Escalar:} \emph{búsqueda}, el instante en que $s=0{,}1$.}
+\end{column}
+\begin{column}{.49\textwidth}
+\ficha{Polarización local de los que buscan (estudio 2)}{%
+Para cada agente $i$ que busca, sobre los que también buscan a menos de $\dvis$ de él, él incluido:
+\begin{equation}
+\varphi_i = \frac{\big|\sum_{j} \hat{\vect{v}}_j\big|}{n_i},
+\qquad
+\varphi(t) = \big\langle \varphi_i \big\rangle_{n_i \geq 2}
+\end{equation}
+\textbf{Escalar:} $\bar{\varphi}$, media en el estacionario (de los 20 s hasta que vio la salida la mitad).}
+\ficha[accent]{Cómo se promedia}{\begin{puntos}
+\item Cada escalar sale de la evolución temporal de \emph{una} realización
+\item Media y desvío sobre las \textbf{10 realizaciones} del punto
+\item Comparaciones pareadas, intervalo del \SI{95}{\percent}
+\item Las que no llegan al \SI{90}{\percent} de las salidas no entran
+\end{puntos}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Los tres estudios: un parámetro por vez}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{Variable independiente} & \textbf{Fijo} & \textbf{Observables}\\
+\midrule
+\textbf{1. Fuerza social} & $A$: 0 a 2000 N (8 valores) & $\dvis = L\sqrt{2}$ (ve todo) & $n(t) \to t_{90}$\\
+ & y después $N$: 100 a 1000 & $N=500$ / $A$ calibrado & $J/d$\\[2pt]
+\textbf{2. Manada} & $\eta$: 0 a 1 (21 valores) & $\dvis = 7$ m, $N=500$ & $n(t) \to t_{90}$\\
+ & & $A$ calibrado & $s(t) \to$ búsqueda\\
+ & & & $\varphi(t) \to \bar{\varphi}$\\[2pt]
+\textbf{3. Visibilidad} & $\dvis$: 1 a 56 m (11 valores) & $\eta = 0$ y $\eta$ del estudio 2 & $n(t) \to t_{90}$\\
+ & & $N=500$, $A$ calibrado & $s(t) \to$ búsqueda\\
+\bottomrule
+\end{tabular}
+\ficha{Corridas}{\begin{puntos}
+\item 10 realizaciones por punto: 180 corridas en el estudio 1, 210 en el 2 y 220 en el 3
+\item $t_{\max}$: 4000 s en el estudio 1, 10 000 s en el 2 y 20 000 s en el 3
+\item El punto extra (del TP5) tiene su propio diseño: 440 corridas, solo tiempo de reloj
+\end{puntos}}
+\end{frame}
+
+%=====================================================================
+\section{Resultados}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{Estudio 1: qué cambia la fuerza social}
+\animacion{a0}{a2000}{%
+\textbf{Izquierda:} $A=0$.\\ Arco con contacto que traba la salida.\\[4pt]
+\textbf{Derecha:} $A=2000$ N.\\ La repulsión separa a los agentes antes de tocarse y la cola fluye.\\[6pt]
+$N=500$, ve todo,\\ $\dt=2$ ms.}
+\end{frame}
+
+\begin{frame}{Estudio 1: población en el tiempo}
+\figura{poblacion-a.pdf}{%
+\textbf{Dos valores extremos de $A$}, 10 realizaciones cada uno.\\[6pt]
+De cada curva salen los dos escalares:\\[3pt]
+$\bullet$ $t_{90}$, donde cruza el \SI{10}{\percent} de $N$\\[3pt]
+$\bullet$ $J$, la pendiente del tramo recto, entre el \SI{10}{\percent} y el \SI{90}{\percent} de las salidas\\[6pt]
+Con $A=0$ la curva se achata antes del \SI{90}{\percent}: la salida se trabó.\\[6pt]
+$N=500$, ve todo.}
+\end{frame}
+
+\begin{frame}{Estudio 1: calibración de $A$}
+\figura[.6]{caudal-a.pdf}{%
+Banda: rango experimental de $J/d$ en condiciones normales, 1,25 a 2,0 p/(m$\cdot$s).\\[6pt]
+$J/d$ crece casi linealmente con $A$: no hay un $A$ óptimo.\\[6pt]
+Caen en la banda $A=750$ N (\valor{jdASieteCincuenta}) y $A=1000$ N (\valor{jdAMil}).\\[6pt]
+\textcolor{accent}{\textbf{Se elige $A=1000$ N}}, el más cercano al centro de la banda.\\[6pt]
+Con $A \leq 250$ N se trabaron de 3 a 7 de cada 10 corridas; con $A \geq 750$ N, ninguna hasta 1500 N.\\[6pt]
+$N=500$, ve todo, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Estudio 1: el caudal calibrado no se mantiene al cambiar $N$}
+\figura[.6]{caudal-n.pdf}{%
+Con el $A$ calibrado, $J/d$ \textbf{baja} al agregar gente: de \valor{jdNCien} con $N=100$ a \valor{jdNMil} con $N=1000$.\\[6pt]
+Es un \SI{40}{\percent} menos. En condiciones normales se espera que sea constante.\\[6pt]
+Con $N \leq 200$ queda por encima de la banda experimental.\\[6pt]
+\textcolor{accent}{El $A$ calibrado con $N=500$ sirve solo para $N \geq 300$.}\\[6pt]
+$A=1000$ N, ve todo, misma sala, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Estudio 1: por qué baja, si la salida siempre tiene cola}
+\figura[.6]{contacto-n.pdf}{%
+Agentes a menos de 2 m del centro de la salida, entre el \SI{10}{\percent} y el \SI{90}{\percent} de las salidas: siempre hay al menos 9.\\[4pt]
+\textbf{La salida nunca se queda sin cola}, ni con $N=100$.\\[6pt]
+Lo que cambia es el contacto: la fracción de agentes de la cola que toca a otro pasa de \SI{5}{\percent} con $N=100$ a \SI{97}{\percent} con $N=1000$.\\[6pt]
+Con más gente atrás, la presión vence a la repulsión: se tocan, aparece la fricción y la cola se frena (rapidez mediana de 0,24 a 0,05 m/s).\\[6pt]
+$A=1000$ N, cuadros cada 0,5 s.}
+\end{frame}
+
+\begin{frame}{Estudio 2: qué cambia el ruido de la manada}
+\animacion{eta0}{eta1}{%
+\textbf{Izquierda:} $\eta=0$.\\ La manada se ordena y recorre la sala en bloque.\\[4pt]
+\textbf{Derecha:} $\eta=1$.\\ Cada uno gira al azar; la salida se encuentra de a uno.\\[6pt]
+$\dvis=7$ m, $N=500$,\\ $A=1000$ N.}
+\end{frame}
+
+\begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}
+\figuradoble{busqueda-eta.pdf}{polarizacion-eta.pdf}{%
+\textbf{Izquierda:} fracción que todavía no vio la salida, $s(t)$. El escalar es la \textbf{búsqueda}, donde $s=0{,}1$.
+\textbf{Derecha:} polarización local de los que buscan, $\varphi(t)$. El escalar es $\bar{\varphi}$, su media en el estacionario (zona sombreada: de los 20 s hasta que vio la salida la mitad).
+Dos valores extremos de $\eta$; $\dvis=7$ m, $N=500$, $A=1000$ N, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Estudio 2: hasta $\eta \approx 0{,}4$ manda la salida, después la búsqueda}
+\figura[.6]{t90-eta.pdf}{%
+Dos curvas, misma figura: cuándo termina de buscar la gente y cuándo termina de salir.\\[6pt]
+\textbf{Hasta $\eta \approx 0{,}4$:} la búsqueda termina en 130 a 200 s, mucho antes que la salida. $t_{90}$ se queda en 310 a 340 s: lo fija la salida.\\[6pt]
+\textbf{Desde $\eta \approx 0{,}5$:} la búsqueda pasa a ser más lenta y $t_{90}$ la sigue a pocos segundos.\\[6pt]
+De ahí crece rápido: \valor{tNoventaEtaSeisDecimas} con $\eta=0{,}6$ y \valor{tNoventaEtaUno} con $\eta=1$.\\[6pt]
+Escala logarítmica en $t$: los valores cubren dos órdenes de magnitud.\\[4pt]
+$\dvis=7$ m, $N=500$, $A=1000$ N.}
+\end{frame}
+
+\begin{frame}{Estudio 2: la transición orden--desorden}
+\figura[.6]{polarizacion-barrido.pdf}{%
+$\bar{\varphi}$ baja cerca de $\eta=0{,}3$ y cae más rápido entre 0,5 y 0,8: es la transición del modelo de Vicsek.\\[6pt]
+Con $\eta=1$ queda en \valor{phiEtaUno} y no en 0: cada agente ve pocos vecinos, y el promedio de pocas direcciones al azar no se anula.\\[6pt]
+$\dvis=7$ m, $N=500$, $A=1000$ N, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Estudio 2: un poco de ruido evacúa más rápido que ver la salida}
+\figura[.6]{diferencia-eta.pdf}{%
+Diferencia de $t_{90}$ contra la misma condición inicial con visibilidad total, con intervalo del \SI{95}{\percent}. Por debajo de 0, evacúa más rápido.\\[6pt]
+Con $\eta$ de 0,25 a 0,4 la diferencia es de \valor{difEtaRango} y las cuatro son significativas. $J/d$ sube un \SI{12}{\percent}.\\[6pt]
+\textbf{Mismo mecanismo del estudio 1:} frente a la salida hay la misma cantidad de gente, pero se tocan menos (\SI{87}{\percent} con visibilidad total, \SI{70}{\percent} con $\eta=0{,}4$).\\[6pt]
+Si los que buscan llegan escalonados, empujan menos desde atrás.\\[6pt]
+$\dvis=7$ m, $N=500$, $A=1000$ N.}
+\end{frame}
+
+\begin{frame}{Estudio 3: qué cambia la distancia de visibilidad}
+\animacion{dvis1}{dvis56}{%
+\textbf{Izquierda:} $\dvis=1$ m.\\ Casi nadie ve la salida; la encuentran de casualidad al pasar.\\[4pt]
+\textbf{Derecha:} $\dvis=56$ m.\\ Todos la ven desde el principio: no hay búsqueda.\\[6pt]
+$\eta=0$, $N=500$,\\ $A=1000$ N.}
+\end{frame}
+
+\begin{frame}{Estudio 3: población y búsqueda en el tiempo}
+\figuradoble{poblacion-dvis.pdf}{busqueda-dvis.pdf}{%
+\textbf{Izquierda:} población $n(t)$. \textbf{Derecha:} fracción que todavía no vio la salida, $s(t)$.
+Con $\dvis=56$ m, $s=0$ desde el principio y $n(t)$ es la del estudio 1. Con $\dvis=1$ m las dos curvas van casi juntas: cada uno sale poco después de encontrar la salida.
+Escala logarítmica en $t$. $\eta=0$, $N=500$, $A=1000$ N, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Estudio 3: dónde deja de limitar la búsqueda}
+\figura[.6]{cruce-dvis.pdf}{%
+Línea horizontal: el $t_{90}$ con visibilidad total (\valor{tNoventaTotal}), lo que necesita la salida.\\[6pt]
+\textbf{Cruce} (la búsqueda iguala ese tiempo):\\[3pt]
+$\bullet$ $\eta=0$: cerca de 3 m\\[3pt]
+$\bullet$ $\eta=0{,}4$: entre 5 y 7 m\\[6pt]
+\textcolor{accent}{Con ruido hace falta ver más lejos para que la salida pase a limitar.}\\[6pt]
+Desde 10 m, $t_{90}$ no se distingue del de visibilidad total.\\[6pt]
+\textbf{Mínimo cerca del cruce:} con $\eta=0$ y $\dvis=5$ m, \valor{difDvisCinco} menos que con visibilidad total.\\[4pt]
+$N=500$, $A=1000$ N.}
+\end{frame}
+
+\begin{frame}{Estudio 3: quién espera a quién}
+\figura[.6]{caudal-espera-dvis.pdf}{%
+$J/d$ y la espera media desde que un agente ve la salida hasta que sale.\\[6pt]
+\textbf{Mientras limita la búsqueda}, $J/d$ mide a qué ritmo llega la gente, no la capacidad de la salida: \valor{jdDvisUno} con $\dvis=1$ m.\\[6pt]
+\textbf{La espera} sube de 3 s con $\dvis=1$ m (casi nadie hace cola) a \valor{esperaTotal} con visibilidad total.\\[6pt]
+$J/d$ máximo cerca del cruce: 2,05 p/(m$\cdot$s) con $\dvis=5$ m y $\eta=0$, contra 1,70 con visibilidad total.\\[6pt]
+$N=500$, $A=1000$ N, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Punto extra (del TP5): tiempo de reloj con radios iguales}
+\figura[.6]{extra-tiempos.pdf}{%
+Tiempo de reloj de los tres esquemas del TP5, con sus radios dispersos y con todos iguales a 0,215 m, el centro de ese rango.\\[6pt]
+\textbf{Los radios iguales no cambian el tiempo de reloj:} las diferencias quedan dentro de las barras.\\[6pt]
+\textbf{El orden se mantiene:} el híbrido es el más barato y EDMD puro el más caro.\\[6pt]
+Contra TSDMD con la misma condición inicial: el híbrido de \SI{17}{\percent} a \SI{38}{\percent} menos, EDMD de 1,4 a 1,7 veces más.\\[6pt]
+20 realizaciones, una sola computadora sin otras tareas. Es el sistema del TP5.}
+\end{frame}
+
+%=====================================================================
+\section{Conclusiones}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{Conclusiones}
+\renewcommand{\fichasize}{\footnotesize}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\ficha{1. Fuerza social}{\begin{puntos}
+\item $J/d$ crece casi linealmente con $A$: cae en el rango experimental con $A=1000$ N, y con $A \leq 250$ N la salida se traba
+\item Con ese $A$ fijo, $J/d$ baja un \SI{40}{\percent} entre $N=100$ y 1000, en lugar de mantenerse
+\item No es falta de cola: lo que cambia es el contacto, del \SI{5}{\percent} al \SI{97}{\percent}
+\end{puntos}}
+\ficha{2. Manada}{\begin{puntos}
+\item Hasta $\eta \approx 0{,}4$ manda la salida; desde 0,5, la búsqueda, y $t_{90}$ llega a \valor{tNoventaEtaUno}
+\item Con $\eta$ de 0,25 a 0,4, $t_{90}$ es menor que con visibilidad total y $J/d$ un \SI{12}{\percent} mayor
+\item $\bar{\varphi}$ muestra la transición orden--desorden entre $\eta=0{,}5$ y 0,8
+\end{puntos}}
+\end{column}
+\begin{column}{.49\textwidth}
+\ficha{3. Visibilidad}{\begin{puntos}
+\item La búsqueda deja de limitar cerca de 3 m con $\eta=0$ y entre 5 y 7 m con $\eta=0{,}4$
+\item Desde $\dvis=10$ m, $t_{90}$ no se distingue del de visibilidad total con ningún $\eta$
+\item $t_{90}$ mínimo y $J/d$ máximo caen cerca del cruce, no con visibilidad total
+\end{puntos}}
+\ficha{Punto extra}{%
+Los radios iguales no cambian el tiempo de reloj de ningún esquema, y el orden entre los tres se mantiene: el híbrido es el más barato.}
+\ficha[accent]{En los tres estudios}{%
+La evacuación es más rápida cuando la gente llega escalonada a la salida: menos presión atrás y menos contacto en la cola.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Declaración de uso de IA}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\ficha{Qué se usó, y para qué}{\begin{puntos}
+\item Claude Code como asistente, sobre un repositorio con las decisiones registradas
+\item Motor en C++20 y post-proceso en Python, con sus pruebas
+\item Scripts de corridas y de figuras
+\item Redacción de esta presentación y del informe
+\end{puntos}}
+\end{column}
+\begin{column}{.49\textwidth}
+\ficha{Cómo se controló}{\begin{puntos}
+\item Cada decisión del modelo quedó escrita con su fuente, y lo que es inferencia nuestra está marcado como tal
+\item El motor reproduce exactamente el del TP5 con $A=0$ y visibilidad total
+\item Las corridas se repitieron en otra computadora y los resúmenes coinciden byte a byte
+\item Todo lo que se muestra acá lo entendemos y lo podemos explicar
+\end{puntos}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\vfill\centering{\usebeamercolor[fg]{structure}\usebeamerfont{title}Muchas gracias\par}\vfill
+\end{frame}
+
+%=====================================================================
+\section{Apéndice}
+\begin{frame}\sectionpage\end{frame}
+
+\begin{frame}{Apéndice: validación del paso temporal y del corte}
+\figuradoble{dt-validacion.pdf}{corte-validacion.pdf}{%
+\textbf{Izquierda:} $J/d$ y $t_{90}$ con $\dt$ de 0,5 a 2 ms. \textbf{Derecha:} con el corte de la fuerza social en 1 y 2 m.
+En los dos casos las diferencias pareadas contra el valor más fino quedan dentro del intervalo del \SI{95}{\percent}: se usan $\dt=2$ ms y corte de 1 m.
+$N=500$, $A=2000$ N, ve todo, 10 realizaciones.}
+\end{frame}
+
+\begin{frame}{Apéndice: arco sin contacto con $A=2000$ N}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.42\textwidth}\centering
+\begin{tikzpicture}[scale=1.5,>=Stealth]
+  \draw[very thick] (-1.2,0) -- (-0.4,0); \draw[very thick] (0.4,0) -- (1.2,0);
+  \fill[sale] (-0.41,0.36) circle (.21); \fill[sale] (0.41,0.36) circle (.21);
+  \fill[sale] (0.01,0.83) circle (.21);
+  \draw[vec,itbablue] (0.01,0.83) -- (0.01,0.33) node[right,font=\scriptsize,black,pos=.5] {198 N};
+  \draw[vec,accent] (0.01,0.83) -- (-0.32,1.07);
+  \draw[vec,accent] (0.01,0.83) -- (0.34,1.07) node[right,font=\scriptsize,black] {130 N};
+\end{tikzpicture}
+\end{column}
+\begin{column}{.56\textwidth}
+\ficha{Equilibrio sin contacto}{\begin{puntos}
+\item Después de la salida 497, a los 231 s, quedan tres agentes quietos frente a la salida hasta el corte
+\item \textbf{Ninguno toca a otro ni a la pared}: 0,22 m entre bordes y 0,15 m a los marcos
+\item La fuerza social sola equilibra la de deseo: $2\times130\,\text{N}$ vertical contra $m v_d/\tau = 198$ N
+\item Sin ruido, el equilibrio es permanente
+\item No afecta a $t_{90}$ ni a $J/d$, que se miden antes, pero sí al instante de la última salida
+\item Pasa al final, cuando no queda nadie atrás que empuje
+\end{puntos}}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Apéndice: diagnóstico de la salida}
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Estudio 1 ($A=1000$ N)} & \multicolumn{3}{c}{Estudio 2 ($\dvis=7$ m)}\\
+\cmidrule(r){2-3}\cmidrule(l){4-6}
+ & $N=100$ & $N=1000$ & ve todo & $\eta=0{,}3$ & $\eta=0{,}4$\\
+\midrule
+Agentes a menos de 2 m (mediana) & 23 & 36 & 34 & 34 & 33\\
+Tocan a otro agente & \SI{5}{\percent} & \SI{97}{\percent} & \SI{87}{\percent} & \SI{78}{\percent} & \SI{70}{\percent}\\
+Hueco mediano al vecino más cercano & $+5{,}6$ cm & $-1{,}9$ cm & $-1{,}0$ cm & & \\
+Rapidez mediana & 0,24 m/s & 0,05 m/s & 0,06 m/s & & 0,09 m/s\\
+\bottomrule
+\end{tabular}
+\ficha{Cómo se mide}{\begin{puntos}
+\item Se repiten esas corridas con cuadros cada 0,5 s y se miran los agentes adentro a menos de 2 m del centro de la salida, entre el \SI{10}{\percent} y el \SI{90}{\percent} de las salidas
+\item Las diferencias pareadas de contacto contra visibilidad total son de $-14 \pm 12$ y $-17 \pm 11$ puntos
+\end{puntos}}
+\end{frame}
+
+\begin{frame}{Apéndice: órbitas con $\dvis=1$ m}
+\figura[.52]{orbitas.pdf}{%
+Con $\eta=0$ y $\dvis=1$ m, la búsqueda tarda \valor{busquedaDvisUnoEtaCero}: el doble que con $\eta=0{,}4$.\\[6pt]
+Los que no la encuentran recorren órbitas casi cuadradas, inclinadas unos $7^\circ$, y pasan frente a la salida a 2 o 3 m de la pared.\\[6pt]
+\textbf{Mecanismo:} la inercia mete al agente hasta $v_d\tau = 0{,}75$ m adentro de $\dvis$. Con $\dvis=1$ m queda a 0,25 m de la pared, que lo empuja hacia afuera e inclina su velocidad. Sin ruido, la inclinación se conserva.\\[6pt]
+Con $\dvis \geq 2$ m frena antes y desliza en paralelo, todavía viendo la salida.\\[6pt]
+Es un efecto del modelo determinista, no de la manada: ve 0,6 vecinos en promedio.}
+\end{frame}
+
+\begin{frame}{Apéndice: corridas que no llegan al \SI{90}{\percent} de las salidas}
+\ficha{Estudio 1}{\begin{puntos}
+\item Barrido de $A$: 7 de 10 con $A=0$; 3 y 4 con $A=100$ y 250 N; 1 con 500 N; 1 con 2000 N (el arco sin contacto)
+\item Barrido de $N$: 1 de 10 con $N=700$ y 1 con $N=900$
+\end{puntos}}
+\ficha{Estudio 2}{\begin{puntos}
+\item Ninguna trabada. Con $\eta=1$, una de diez no llegó al \SI{90}{\percent} en 10 000 s
+\end{puntos}}
+\ficha{Estudio 3}{\begin{puntos}
+\item Una trabada: $\dvis=14$ m, $\eta=0$. Arco con contacto, última salida a los 91 s con 119 afuera. Con visibilidad total la misma condición inicial no se traba; no se ve relación con $\dvis$
+\item Con $\dvis=1$ m y $\eta=0$, ninguna termina: a los 20 000 s quedan de 6 a 14 agentes que nunca vieron la salida
+\end{puntos}}
+\ficha[accent]{Cómo entran en las figuras}{%
+No entran: los promedios son sobre las corridas que llegan al \SI{90}{\percent} de las salidas.}
+\end{frame}
+
+\begin{frame}{Apéndice: la regla de manada con memoria, descartada}
+\ficha{Primera versión}{\begin{puntos}
+\item Regla de Helbing: $\vect{e} \leftarrow \text{Norm}[(1-p)\,\vect{e}_{\text{propia}} + p\,\langle\vect{e}_j\rangle]$, con $\vect{e}_{\text{propia}}$ sorteada una vez y recordada
+\end{puntos}}
+\ficha{Por qué se descartó}{\begin{puntos}
+\item Con memoria es un Vicsek sin ruido: el consenso no se deshace y la manada queda trabada en una esquina con cualquier $p$. El barrido de $p$ no habría tenido resultados
+\item La dirección de un agente trabado pesa igual que la de uno que camina
+\item Se probaron dos variantes (resortear la dirección al quedar quieto, y pesar por el desplazamiento real). La primera no resuelve la trampa; la segunda sí, pero cambia el fenómeno: desaparece el óptimo intermedio
+\end{puntos}}
+\ficha[accent]{Qué se usó}{%
+Vicsek sobre los versores de las velocidades, con ruido $\eta$ y la regla de paredes, aprobado por la cátedra el 03/12. Nadie apunta hacia una pared que ve, así que nadie empuja contra una esquina.}
+\end{frame}
+
+\end{document}
