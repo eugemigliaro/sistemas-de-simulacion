@@ -111,9 +111,15 @@ Numeración de contenido; las diapositivas de sección no se cuentan ni se numer
 - Pilotos descartados de la regla de manada con memoria.
 
 ## Pendiente antes de entregar
-1. Terminar las corridas y regenerar los CSV (verificar que coincidan con los archivados).
-2. Figuras y `valores.tex`.
-3. Videos de las seis animaciones, subirlos y completar `enlaces.json` [GPRES 2.4.8, p. 3].
-4. Guion con reparto balanceado entre los tres integrantes [GPRES 3.1, 3.2].
-5. Ensayar y cronometrar: 10 a 15 min.
-6. Pasar la lista de control de errores corregidos sobre el PDF.
+1. **Diapositiva 16: extender el barrido de A para que se vea el óptimo.** Hoy llega a
+   2000 N y la curva de J/d termina subiendo, así que el máximo queda afuera de la figura.
+   Corridas exploratorias con 3000 y 5000 N lo ubican cerca de 3000 N (ver `GUION.md` y
+   `docs/decisiones.md`); falta barrerlo con la grilla del estudio y las 10 semillas, y
+   rehacer `caudal-a.pdf`. Decidir si va en el cuerpo o en el apéndice: el óptimo cae un
+   70 % por encima de la banda experimental, así que no cambia la calibración.
+2. Terminar las corridas y regenerar los CSV (verificar que coincidan con los archivados).
+3. Figuras y `valores.tex`.
+4. Videos de las seis animaciones, subirlos y completar `enlaces.json` [GPRES 2.4.8, p. 3].
+5. Guion con reparto balanceado entre los tres integrantes [GPRES 3.1, 3.2].
+6. Ensayar y cronometrar: 10 a 15 min.
+7. Pasar la lista de control de errores corregidos sobre el PDF.
