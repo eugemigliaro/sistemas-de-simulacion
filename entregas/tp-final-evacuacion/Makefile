@@ -43,3 +43,5 @@ extra: release
 # Presentación y entrega.
 presentation:
 	$(PYTHON) scripts/build_presentation.py
+figures:
+	$(PYTHON) scripts/build_figures.py
