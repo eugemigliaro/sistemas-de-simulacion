@@ -326,6 +326,22 @@ J, J/d y t90 son la media ± el desvío entre las corridas que llegan al 90 % de
   - Sin ruido, el equilibrio es permanente. No afecta a t90 ni a J/d, que se miden antes, pero sí al tiempo de la última salida.
   - **Inferencia:** pasa al final porque no queda nadie atrás que empuje.
 
+#### El caudal no crece con A indefinidamente (06/12)
+
+Corridas exploratorias fuera del barrido del estudio, con las mismas 10 semillas, N = 500 y visibilidad total (`experiments/raw/exploracion-a`, sin versionar), hechas para contestar si existe un A óptimo:
+
+| A (N) | Trabadas | J/d (p/(m·s)) | t90 (s) |
+|---|---|---|---|
+| 2000 | 1/10 | 2,86 ± 0,07 | 199 ± 5 |
+| 3000 | 0/10 | 3,43 ± 0,08 | 168 ± 4 |
+| 5000 | 8/10 | 3,11 ± 0,08 | 184 ± 4 |
+
+- **Hay un óptimo, y cae fuera del rango barrido.** Con A = 3000 N el caudal es máximo, el t90 mínimo y no se traba ninguna corrida; con 5000 N las tres cosas empeoran. Las diferencias son de varias veces el desvío.
+- **No cambia la calibración:** el óptimo da J/d = 3,43, un 70 % por encima del techo de la banda experimental. No se busca el A que más caudal da, sino el que reproduce el caudal medido.
+- **Con A = 5000 N, 8 de 10 corridas terminan con exactamente 2 agentes adentro**, después de que salieron los otros 498. Es el arco sin contacto documentado con A = 2000 N, ahora en el 80 % de las corridas.
+- **Mecanismo. Inferencia, no verificado con cuadros:** la separación a la que la fuerza social sola equilibra a la de deseo es g* = B ln(A τ/(m v_d)), que crece como ln A: 0,13 m con A = 1000 N, 0,19 m con 2000 N, 0,22 m con 3000 N y 0,26 m con 5000 N. Cuando se vuelve comparable al ancho de la puerta, dos agentes que llegan juntos ya no pasan y se sostienen mutuamente contra los marcos; sin contacto no hay fricción que disipe y, sin ruido, el equilibrio es permanente.
+- **Cómo se informa:** tres puntos no alcanzan para ubicar el óptimo, así que no se afirma dónde está. La diapositiva 16 dice solo que en el rango barrido el caudal crece. Queda como respuesta preparada (ver `presentacion/GUION.md`).
+
 ### Barrido de N
 
 - A = 1000 N y N de 100 a 1000, de a 100, en la misma sala de 50 m: la densidad inicial va de 0,04 a 0,4 agentes/m². Decisión del grupo, 03/12.
