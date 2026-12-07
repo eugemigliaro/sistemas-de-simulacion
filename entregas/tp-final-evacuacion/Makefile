@@ -28,6 +28,7 @@ corte: release
 fuerza-social: release
 	$(PYTHON) scripts/run_fuerza_social.py && $(PYTHON) scripts/resumen_fuerza_social.py
 	$(PYTHON) scripts/puerta_fuerza_social.py
+	$(PYTHON) scripts/run_fuerza_social_extendido.py && $(PYTHON) scripts/resumen_fuerza_social_extendido.py
 manada: release
 	$(PYTHON) scripts/run_manada.py && $(PYTHON) scripts/resumen_manada.py
 	$(PYTHON) scripts/puerta_manada.py
@@ -45,6 +46,13 @@ presentation:
 	$(PYTHON) scripts/build_presentation.py
 figures:
 	$(PYTHON) scripts/build_figures.py
+# Animaciones: las de los estudios (corridas del motor) y la explicativa del modelo (Manim,
+# presentacion/manim/navegacion.py), con su fotograma para el PDF.
+MANIM ?= $(firstword $(wildcard $(HOME)/.local/bin/manim) manim)
 videos:
 	$(PYTHON) scripts/run_animaciones.py
 	$(PYTHON) scripts/build_videos.py
+	$(MANIM) -r 1440,1080 --fps 30 --media_dir presentacion/.build/manim presentacion/manim/navegacion.py Navegacion
+	mkdir -p presentacion/videos
+	cp presentacion/.build/manim/videos/navegacion/1080p30/Navegacion.mp4 presentacion/videos/navegacion.mp4
+	ffmpeg -y -v error -ss 8.2 -i presentacion/videos/navegacion.mp4 -frames:v 1 presentacion/figuras/anim-navegacion.png

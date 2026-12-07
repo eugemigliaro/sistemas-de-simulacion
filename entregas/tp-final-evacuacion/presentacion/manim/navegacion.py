@@ -1,0 +1,189 @@
+"""Animación explicativa de la diapositiva del modelo: cómo elige su dirección deseada un agente
+que todavía no vio la salida. Es un esquema, no una corrida del motor, y sigue el orden del
+motor (cpp/src/navigation.cpp):
+
+1. Manada: promedio de los versores de las velocidades de los que ve a menos de d_vis, él
+   incluido (herd_vicsek), más un giro al azar uniforme en [-eta*pi, eta*pi] (rotate_noise).
+2. Paredes: si ve una pared, la dirección más cercana sin componente hacia ella; en una
+   esquina, la que se aleja de las dos (avoid_walls).
+3. Salida: cuando la puerta queda a menos de d_vis, va hacia ella y no la olvida (update_sight).
+
+Fondo blanco y colores de las diapositivas y de las animaciones de los estudios: azul, todavía
+busca; naranja, ya vio la salida. Sin textos explicativos adentro [GPRES 1.7]: las tres reglas
+están escritas al costado, en la diapositiva, y el número de la esquina dice cuál se muestra.
+
+Uso (desde entregas/tp-final-evacuacion): make videos, o
+  manim -r 1440,1080 --fps 30 presentacion/manim/navegacion.py Navegacion
+"""
+from __future__ import annotations
+
+import numpy as np
+from manim import (DOWN, LEFT, ORIGIN, RIGHT, UP, Arrow, Circle, Create, DashedVMobject, Dot, FadeIn,
+                   FadeOut, Line, MathTex, Polygon, Rectangle, Scene, Sector, Text, Transform, VGroup,
+                   ValueTracker, always_redraw, config, linear, rate_functions)
+
+config.background_color = "#ffffff"
+config.frame_height = 8.0
+config.frame_width = 8.0 * 4 / 3
+
+SEARCHING = "#2a78d6"   # todavía busca
+SAW = "#eb6834"         # ya vio la salida
+DIRECTION = "#005b91"   # dirección deseada (azul de la presentación)
+NOISE = "#d35c20"       # ruido (naranja de acento de la presentación)
+INK, MUTED, FORBIDDEN = "#0b0b0b", "#9a9893", "#f3c9b5"
+
+RADIUS = 0.21           # agente
+VISIBILITY = 1.9        # d_vis del esquema
+WALL_X, FLOOR_Y = -4.9, -3.0
+DOOR = (2.4, 3.3)       # hueco de la puerta en el piso
+V_LEN, E_LEN = 0.9, 1.4  # flechas de velocidad y de dirección deseada
+
+
+def unit(angle: float) -> np.ndarray:
+    return np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle)), 0.0])
+
+
+def angle_of(v: np.ndarray) -> float:
+    return float(np.degrees(np.arctan2(v[1], v[0])))
+
+
+def arrow(start: np.ndarray, direction: np.ndarray, length: float, color: str, width: float = 7) -> Arrow:
+    return Arrow(start, start + length * direction, buff=0, color=color, stroke_width=width,
+                 max_tip_length_to_length_ratio=0.3, max_stroke_width_to_length_ratio=12)
+
+
+class Navegacion(Scene):
+    def step(self, number: int) -> None:
+        badge = VGroup(Circle(radius=0.32, color=DIRECTION, fill_color=DIRECTION, fill_opacity=1),
+                       Text(str(number), font_size=30, color="#ffffff", weight="BOLD"))
+        badge.move_to(np.array([-4.3, 3.55, 0]))
+        if self.badge is None:
+            self.play(FadeIn(badge), run_time=0.4)
+        else:
+            self.play(Transform(self.badge, badge), run_time=0.4)
+            return
+        self.badge = badge
+
+    def construct(self) -> None:
+        self.badge = None
+        walls = VGroup(Line([WALL_X, FLOOR_Y, 0], [WALL_X, 3.9, 0]),
+                       Line([WALL_X, FLOOR_Y, 0], [DOOR[0], FLOOR_Y, 0]),
+                       Line([DOOR[1], FLOOR_Y, 0], [5.4, FLOOR_Y, 0])).set_stroke(INK, 6)
+        exit_label = Text("salida", font_size=30, color=MUTED).move_to(np.array([DOOR[1] + 0.85, FLOOR_Y - 0.35, 0]))
+        self.add(walls, exit_label)
+
+        # 1. Manada -----------------------------------------------------------------------
+        self.step(1)
+        center = np.array([-0.3, 1.2, 0])
+        neighbors = [((1.15, 0.65), 205), ((-1.0, 0.7), 230), ((0.65, -1.15), 190), ((-0.85, -0.95), 245),
+                     ((0.1, 1.4), 215)]
+        far = [((3.1, 0.4), 70), ((2.2, 2.2), 110), ((-3.0, 2.2), 20), ((-2.6, -1.9), 330), ((2.7, -1.7), 140)]
+        own = 235
+        me = Dot(center, radius=RADIUS, color=SEARCHING)
+        me_v = arrow(center, unit(own), V_LEN, MUTED, 6)
+        near_dots, near_v, far_dots, far_v = VGroup(), VGroup(), VGroup(), VGroup()
+        for (dx, dy), a in neighbors:
+            p = center + np.array([dx, dy, 0])
+            near_dots.add(Dot(p, radius=RADIUS, color=SEARCHING))
+            near_v.add(arrow(p, unit(a), V_LEN, MUTED, 6))
+        for (dx, dy), a in far:
+            p = center + np.array([dx, dy, 0])
+            far_dots.add(Dot(p, radius=RADIUS, color=SEARCHING))
+            far_v.add(arrow(p, unit(a), V_LEN, MUTED, 6))
+        self.play(FadeIn(near_dots, near_v, far_dots, far_v, me, me_v), run_time=0.8)
+
+        ring = DashedVMobject(Circle(radius=VISIBILITY, color=DIRECTION, stroke_width=3), num_dashes=48)
+        ring.move_to(center)
+        reach = Line(center, center + VISIBILITY * unit(-35), color=DIRECTION, stroke_width=3)
+        reach_label = MathTex(r"d_{\mathrm{vis}}", color=DIRECTION, font_size=40).next_to(
+            reach.get_center(), UP + RIGHT, buff=0.05)
+        self.play(Create(ring), Create(reach), FadeIn(reach_label), run_time=1.0)
+        self.play(far_dots.animate.set_opacity(0.18), far_v.animate.set_opacity(0.18), run_time=0.7)
+        self.wait(0.5)
+
+        # Los versores de los que ve, él incluido, se llevan al centro y se promedian.
+        angles = [a for _, a in neighbors] + [own]
+        copies = VGroup(*[v.copy() for v in list(near_v) + [me_v]])
+        self.add(copies)
+        self.play(Transform(copies, VGroup(*[arrow(center, unit(a), 1.1, SEARCHING, 5) for a in angles])),
+                  run_time=1.2)
+        mean = sum(unit(a) for a in angles)
+        mean_angle = angle_of(mean)
+        average = arrow(center, unit(mean_angle), E_LEN, DIRECTION, 10)
+        self.play(Transform(copies, average), run_time=1.0)
+        self.wait(1.0)
+
+        # Ruido: giro uniforme en [-eta pi, eta pi] (eta = 0,25 en el esquema).
+        half = 0.25 * 180
+        wedge = Sector(radius=1.5, start_angle=np.radians(mean_angle - half), angle=np.radians(2 * half),
+                       color=NOISE, fill_opacity=0.22, stroke_width=0).move_arc_center_to(center)
+        eta = MathTex(r"\eta", color=NOISE, font_size=44).move_to(center + 1.8 * unit(mean_angle + half + 12))
+        self.play(FadeIn(wedge), FadeIn(eta), run_time=0.6)
+        turn = ValueTracker(0.0)
+        needle = always_redraw(lambda: arrow(center, unit(mean_angle + turn.get_value()), E_LEN, NOISE, 9))
+        self.add(needle)
+        for target in (-0.8 * half, 0.6 * half, -0.35 * half):
+            self.play(turn.animate.set_value(target), run_time=0.35, rate_func=rate_functions.smooth)
+        heading = mean_angle - 0.35 * half
+        self.wait(1.0)
+        self.remove(needle)
+        e = arrow(center, unit(heading), E_LEN, DIRECTION, 10)
+        self.add(e)
+        self.play(FadeOut(copies, wedge, eta, near_dots, near_v, far_dots, far_v, me_v, reach, reach_label),
+                  run_time=0.8)
+
+        # 2. Paredes ----------------------------------------------------------------------
+        self.step(2)
+        position = ValueTracker(0.0)
+        # Tramo 1: sigue su dirección hasta que la pared izquierda entra en d_vis.
+        start = center.copy()
+        stop_x = WALL_X + VISIBILITY - 0.02
+        travel = (start[0] - stop_x) / -unit(heading)[0]
+        first = start + travel * unit(heading)
+        body = VGroup(me, ring, e)
+        self.play(body.animate.shift(first - start), run_time=1.6, rate_func=linear)
+
+        def forbidden(center_point: np.ndarray, normal: np.ndarray) -> Sector:
+            """Medio disco de las direcciones con componente hacia la pared (normal: de la pared al agente)."""
+            return Sector(radius=VISIBILITY, start_angle=np.radians(angle_of(-normal) - 90), angle=np.pi,
+                          color=FORBIDDEN, fill_opacity=0.55, stroke_width=0).move_arc_center_to(center_point)
+
+        left_seen = Line([WALL_X, first[1] - 1.2, 0], [WALL_X, first[1] + 1.2, 0]).set_stroke(NOISE, 10)
+        shade = forbidden(first, RIGHT)
+        self.bring_to_back(shade)
+        self.play(FadeIn(shade), Create(left_seen), run_time=0.6)
+        slide = arrow(first, unit(-90), E_LEN, DIRECTION, 10)
+        self.play(Transform(e, slide), run_time=0.8)
+        self.wait(1.0)
+        self.play(FadeOut(shade), FadeOut(left_seen), run_time=0.3)
+
+        # Tramo 2: desliza hacia abajo hasta que el piso también entra en d_vis (esquina).
+        second = np.array([first[0], FLOOR_Y + VISIBILITY - 0.02, 0])
+        self.play(body.animate.shift(second - first), run_time=1.4, rate_func=linear)
+        corner = VGroup(forbidden(second, RIGHT), forbidden(second, UP))
+        seen_walls = VGroup(Line([WALL_X, FLOOR_Y, 0], [WALL_X, second[1] + 1.2, 0]),
+                            Line([WALL_X, FLOOR_Y, 0], [second[0] + 1.3, FLOOR_Y, 0])).set_stroke(NOISE, 10)
+        self.bring_to_back(corner)
+        self.play(FadeIn(corner), Create(seen_walls), run_time=0.6)
+        self.play(Transform(e, arrow(second, RIGHT, E_LEN, DIRECTION, 10)), run_time=0.8)
+        self.wait(1.0)
+        self.play(FadeOut(corner), FadeOut(seen_walls), run_time=0.3)
+
+        # Tramo 3: sigue el piso hasta que la puerta entra en d_vis.
+        door_center = np.array([(DOOR[0] + DOOR[1]) / 2, FLOOR_Y, 0])
+        third_x = DOOR[0] - np.sqrt(VISIBILITY ** 2 - (second[1] - FLOOR_Y) ** 2) + 0.02
+        third = np.array([third_x, second[1], 0])
+        self.play(body.animate.shift(third - second), run_time=2.4, rate_func=linear)
+
+        # 3. Salida -----------------------------------------------------------------------
+        self.step(3)
+        door_mark = Line([DOOR[0], FLOOR_Y, 0], [DOOR[1], FLOOR_Y, 0]).set_stroke(SAW, 10)
+        towards = door_center - third
+        towards /= np.linalg.norm(towards)
+        self.play(Create(door_mark), me.animate.set_color(SAW), FadeOut(ring),
+                  Transform(e, arrow(third, towards, E_LEN, SAW, 10)), run_time=0.8)
+        self.wait(0.5)
+        out = door_center + np.array([0, -0.7, 0])
+        self.play(VGroup(me, e).animate.shift(door_center - third), run_time=1.4, rate_func=linear)
+        self.play(me.animate.move_to(out), FadeOut(e), run_time=0.6, rate_func=linear)
+        self.wait(1.0)

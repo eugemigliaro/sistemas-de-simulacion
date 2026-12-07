@@ -27,7 +27,7 @@ STEM = "SdS_TPF_2026Q2G07CS_Presentacion"
 OFFICIAL = ROOT / "entrega-final" / "SdS_TPF_2026Q2G07CS_Presentación.pdf"
 WIDTH, HEIGHT = 1920, 1080
 # Un color por animación, para encontrar su caja en la página.
-MARKERS = {"a0": (255, 0, 255), "a2000": (0, 255, 255), "eta0": (0, 255, 0),
+MARKERS = {"navegacion": (0, 128, 255), "a0": (255, 0, 255), "a2000": (0, 255, 255), "eta0": (0, 255, 0),
            "eta1": (255, 255, 0), "dvis1": (255, 128, 0), "dvis56": (128, 0, 255)}
 LINK = re.compile(r"https://(www\.)?(youtube\.com|youtu\.be|vimeo\.com)/[^\s{}%\\]+")
 
@@ -72,7 +72,8 @@ def render(pdf: Path, folder: Path) -> list[Path]:
 
 def locate_videos() -> dict[int, list[tuple[str, tuple[float, float, float, float]]]]:
     """Página (desde 0) -> animaciones de esa página, con su caja en fracciones de la página.
-    Cada diapositiva de resultados lleva dos, los dos valores extremos del input."""
+    Cada diapositiva de resultados lleva dos, los dos valores extremos del input; la del modelo,
+    una (navegacion)."""
     copy = BUILD / "mascara"
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(FOLDER, copy, ignore=shutil.ignore_patterns(".build", "videos", "*.pptx", "*.pdf"))

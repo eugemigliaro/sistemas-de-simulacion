@@ -110,7 +110,7 @@ d_vis = 7 m, A = 2000 N, semillas 401 a 403, corte a los 1500 o 3000 s:
 
 ## Validaciones numéricas (02/12)
 
-TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Cada tabla usa las mismas 10 semillas en todas sus filas, y las diferencias son pareadas (misma semilla), con el intervalo del 95 % de la t de Student. Los valores son media ± desvío estándar entre realizaciones. Ninguna corrida quedó trabada.
+TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Se repitieron el 07/12 en esta computadora (ver "Corridas finales en esta computadora"), y las tablas son de esa tanda; las conclusiones no cambiaron. Cada tabla usa las mismas 10 semillas en todas sus filas, y las diferencias son pareadas (misma semilla), con el intervalo del 95 % de la t de Student. Los valores son media ± desvío estándar entre realizaciones. Ninguna corrida quedó trabada.
 
 ### Paso temporal: dt = 2 ms
 
@@ -118,9 +118,9 @@ TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Cada ta
 
 | dt | J/d (p/(m·s)) | J/d − J/d(0,5 ms), IC 95 % | t90 (s) | t90 − t90(0,5 ms), IC 95 % |
 |---|---|---|---|---|
-| 2 ms | 2,87 ± 0,13 | +0,05 ± 0,15 | 197 ± 8 | −4 ± 9 |
-| 1 ms | 2,80 ± 0,13 | −0,03 ± 0,10 | 203 ± 9 | +1 ± 7 |
-| 0,5 ms | 2,83 ± 0,11 | referencia | 202 ± 8 | referencia |
+| 2 ms | 2,85 ± 0,11 | +0,00 ± 0,09 | 200 ± 8 | −1 ± 6 |
+| 1 ms | 2,81 ± 0,12 | −0,03 ± 0,09 | 202 ± 8 | +1 ± 7 |
+| 0,5 ms | 2,84 ± 0,08 | referencia | 201 ± 5 | referencia |
 
 - Ninguna diferencia es significativa, así que se mantiene **dt = 2 ms**. Con A = 0 vale el test del TP5.
 - El test no incluye la búsqueda ni la manada. **Inferencia:** no cambian el dt admisible, porque lo fija el contacto (0,1·√(m/k) ≈ 2,2 ms para el agente más liviano [T05, p. 19]) y la manada se revisa cada Δt_d, que no depende del dt.
@@ -132,10 +132,10 @@ TSDMD, N = 500, A = 2000 N (el mayor del estudio 1) y visibilidad total. Cada ta
 
 | Corte | J/d (p/(m·s)) | J/d − J/d(2 m), IC 95 % | t90 (s) | t90 − t90(2 m), IC 95 % |
 |---|---|---|---|---|
-| 1 m | 2,82 ± 0,09 | −0,01 ± 0,08 | 201 ± 7 | +1 ± 6 |
-| 2 m | 2,83 ± 0,12 | referencia | 201 ± 8 | referencia |
+| 1 m | 2,86 ± 0,09 | +0,09 ± 0,11 | 199 ± 7 | −5 ± 8 |
+| 2 m | 2,78 ± 0,11 | referencia | 204 ± 8 | referencia |
 
-- Ninguna diferencia es significativa, así que se mantiene el corte en **1 m**. Con 2 m cada corrida tardó cerca del doble (13 a 16 s contra 7 a 8 s, de a 7 en paralelo).
+- Ninguna diferencia es significativa, así que se mantiene el corte en **1 m**. Con 2 m cada corrida tardó cerca del doble (13 a 16 s contra 7 a 8 s, de a 7 en paralelo, en la tanda del 02/12).
 
 ## Abierto: memoria de la dirección propia
 
@@ -272,6 +272,14 @@ Los mismos pilotos (`scripts/piloto_vicsek.py`, con las mismas opciones), con la
 - **Estudio 3:** agentes que todavía no vieron la puerta → tiempo de búsqueda, el instante en que la vio el 90 %. Se compara con t90.
 - Las corridas en las que no sale el 90 % se informan aparte: trabadas, o con la manada atrapada al llegar a t_max.
 
+## Corridas finales en esta computadora (07/12)
+
+Pedido del usuario (07/12): correr de nuevo todos los estudios en esta computadora (Intel Core i7-1165G7), con el mismo motor (`cpp/` sin cambios desde el commit 7530798). Motivo: la presentación se rehízo y varias figuras (evoluciones temporales) necesitan los datos crudos, que no se versionan y estaban en otras computadoras. Además, así todos los estudios, el barrido extendido de A y las animaciones salen de una sola computadora.
+
+- Se repiten el estudio 1 (con el diagnóstico de la puerta), el 2 (con el suyo) y las validaciones del dt y del corte: `make fuerza-social manada dt corte`.
+- El estudio 3 no hace falta repetirlo: su tanda del 04/12 es de esta computadora (ver su sección de resultados).
+- Los resultados de cada estudio se reemplazan por los de esta computadora. Los anteriores quedan en el historial de git.
+
 ## Estudio 1: fuerza social
 
 Diseño decidido por el grupo el 03/12, antes de las corridas.
@@ -301,34 +309,36 @@ Diseño decidido por el grupo el 03/12, antes de las corridas.
 - J y t90 se promedian sobre las corridas que llegan al 90 % de las salidas. Las demás se informan aparte.
 - `scripts/run_fuerza_social.py` y `scripts/resumen_fuerza_social.py` (`make fuerza-social`), con el resumen en `experiments/results/fuerza-social-a.csv`.
 
-#### Resultados (03/12)
+#### Resultados (07/12, esta computadora)
+
+La tanda del 03/12, corrida en la computadora de Francisco, está en el commit 8af78f3. El A elegido no cambia; los valores se mueven dentro de los desvíos, y cambia cuántas corridas se traban.
 
 | A (N) | Trabadas | Llegan al 90 % | J (personas/s) | J/d (p/(m·s)) | t90 (s) |
 |---|---|---|---|---|---|
-| 0 | 7/10 | 3 | 0,46 ± 0,02 | 0,57 ± 0,03 | 973 ± 36 |
-| 100 | 3/10 | 7 | 0,57 ± 0,02 | 0,71 ± 0,03 | 786 ± 33 |
-| 250 | 4/10 | 7 | 0,70 ± 0,06 | 0,88 ± 0,07 | 642 ± 45 |
-| 500 | 1/10 | 9 | 0,92 ± 0,05 | 1,15 ± 0,06 | 489 ± 23 |
-| 750 | 0/10 | 10 | 1,09 ± 0,07 | 1,36 ± 0,09 | 413 ± 24 |
-| **1000** | 0/10 | 10 | 1,34 ± 0,06 | **1,67 ± 0,08** | 338 ± 13 |
-| 1500 | 0/10 | 10 | 1,78 ± 0,08 | 2,22 ± 0,10 | 254 ± 10 |
-| 2000 | 1/10 | 10 | 2,29 ± 0,06 | 2,86 ± 0,07 | 199 ± 5 |
+| 0 | 6/10 | 5 | 0,49 ± 0,04 | 0,61 ± 0,05 | 928 ± 55 |
+| 100 | 5/10 | 8 | 0,57 ± 0,03 | 0,71 ± 0,04 | 792 ± 45 |
+| 250 | 1/10 | 9 | 0,67 ± 0,04 | 0,84 ± 0,05 | 670 ± 43 |
+| 500 | 0/10 | 10 | 0,89 ± 0,04 | 1,11 ± 0,05 | 504 ± 24 |
+| 750 | 0/10 | 10 | 1,09 ± 0,05 | 1,36 ± 0,07 | 410 ± 19 |
+| **1000** | 0/10 | 10 | 1,32 ± 0,07 | **1,66 ± 0,09** | 343 ± 19 |
+| 1500 | 0/10 | 10 | 1,82 ± 0,06 | 2,27 ± 0,07 | 249 ± 8 |
+| 2000 | 0/10 | 10 | 2,25 ± 0,07 | 2,82 ± 0,08 | 202 ± 6 |
 
 J, J/d y t90 son la media ± el desvío entre las corridas que llegan al 90 % de las salidas.
 
-- **A elegido: 1000 N.** Caen en el rango 750 N (1,36) y 1000 N (1,67), y 1000 N es el más cercano al centro.
-- **J/d crece casi linealmente con A**, de 0,57 con A = 0 a 2,86 con A = 2000 N.
-- **Con A chico, la puerta se traba.** Con A = 0 se trabaron 7 de 10 corridas; con A = 100 y 250 N, 3 y 4; con A ≥ 750 N, ninguna hasta 1500 N. Son los arcos con contacto y fricción del TP5. **Inferencia:** la fuerza social separa a los agentes antes del contacto y evita la fricción que sostiene los arcos.
-- **Arco sin contacto con A = 2000 N** (semilla 304). Después de la salida 497, a los 231 s, quedan tres agentes quietos (velocidad cero) frente a la puerta hasta el corte, a los 531 s.
+- **A elegido: 1000 N.** Caen en el rango 750 N (1,36) y 1000 N (1,66), y 1000 N es el más cercano al centro (1,625).
+- **J/d crece casi linealmente con A**, de 0,61 con A = 0 a 2,82 con A = 2000 N.
+- **Con A chico, la puerta se traba.** Con A = 0 se trabaron 6 de 10 corridas; con A = 100 y 250 N, 5 y 1; desde A = 500 N, ninguna. Son los arcos con contacto y fricción del TP5. **Inferencia:** la fuerza social separa a los agentes antes del contacto y evita la fricción que sostiene los arcos.
+- **Arco sin contacto con A = 2000 N, en la tanda del 03/12** (semilla 304; en esta computadora ninguna corrida con 2000 N se traba, y el mismo arco aparece desde 3000 N: ver el barrido extendido). Después de la salida 497, a los 231 s, quedan tres agentes quietos (velocidad cero) frente a la puerta hasta el corte, a los 531 s.
   - Dos están sobre los marcos de la puerta, en (24,59; 0,36) m y (25,41; 0,36) m. El tercero está entre ellos y más atrás, en (25,01; 0,83) m.
   - Ninguno toca a otro ni a la pared: los bordes quedan a 0,22 m entre agentes y a 0,15 m de los marcos.
   - La fuerza social sola equilibra la de deseo. Para el del medio, cada vecino lo empuja con A e^((r_i + r_j − d)/B) ≈ 2000 e^((0,41 − 0,62)/0,08) ≈ 130 N. Las dos componentes verticales suman 197 N, lo mismo que su fuerza de deseo, m v_d/τ = 65,9 kg · 1,5 m/s / 0,5 s = 198 N.
   - Sin ruido, el equilibrio es permanente. No afecta a t90 ni a J/d, que se miden antes, pero sí al tiempo de la última salida.
   - **Inferencia:** pasa al final porque no queda nadie atrás que empuje.
 
-#### El caudal no crece con A indefinidamente (06/12)
+#### El caudal no crece con A indefinidamente (06/12, reemplazado por el barrido extendido)
 
-Corridas exploratorias fuera del barrido del estudio, con las mismas 10 semillas, N = 500 y visibilidad total (`experiments/raw/exploracion-a`, sin versionar), hechas para contestar si existe un A óptimo:
+Corridas exploratorias de Franco en la computadora del grupo, fuera del barrido del estudio, con las mismas 10 semillas, N = 500 y visibilidad total (`experiments/raw/exploracion-a`, sin versionar), hechas para contestar si existe un A óptimo:
 
 | A (N) | Trabadas | J/d (p/(m·s)) | t90 (s) |
 |---|---|---|---|
@@ -339,8 +349,49 @@ Corridas exploratorias fuera del barrido del estudio, con las mismas 10 semillas
 - **Hay un óptimo, y cae fuera del rango barrido.** Con A = 3000 N el caudal es máximo, el t90 mínimo y no se traba ninguna corrida; con 5000 N las tres cosas empeoran. Las diferencias son de varias veces el desvío.
 - **No cambia la calibración:** el óptimo da J/d = 3,43, un 70 % por encima del techo de la banda experimental. No se busca el A que más caudal da, sino el que reproduce el caudal medido.
 - **Con A = 5000 N, 8 de 10 corridas terminan con exactamente 2 agentes adentro**, después de que salieron los otros 498. Es el arco sin contacto documentado con A = 2000 N, ahora en el 80 % de las corridas.
-- **Mecanismo. Inferencia, no verificado con cuadros:** la separación a la que la fuerza social sola equilibra a la de deseo es g* = B ln(A τ/(m v_d)), que crece como ln A: 0,13 m con A = 1000 N, 0,19 m con 2000 N, 0,22 m con 3000 N y 0,26 m con 5000 N. Cuando se vuelve comparable al ancho de la puerta, dos agentes que llegan juntos ya no pasan y se sostienen mutuamente contra los marcos; sin contacto no hay fricción que disipe y, sin ruido, el equilibrio es permanente.
-- **Cómo se informa:** tres puntos no alcanzan para ubicar el óptimo, así que no se afirma dónde está. La diapositiva 16 dice solo que en el rango barrido el caudal crece. Queda como respuesta preparada (ver `presentacion/GUION.md`).
+- El barrido extendido del 07/12 (abajo) reemplaza a estas corridas: ubica el óptimo y verifica el mecanismo de las trabadas.
+
+#### Barrido extendido de A, para el apéndice (diseño del 07/12, antes de las corridas)
+
+Pedido del usuario (07/12): como el estudio 1 no busca el A óptimo sino el calibrado, el óptimo va al apéndice, con un barrido más extenso que el exploratorio de arriba.
+
+- Mismo sistema y opciones que el barrido de A: N = 500, visibilidad total, TSDMD, dt = 2 ms, t_max = 4000 s, semillas 301 a 310.
+- A ∈ {2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000, 4500, 5000, 6000, 8000, 10 000} N. Con paso de 250 N donde las corridas exploratorias ubican el máximo (entre 2000 y 5000 N), y más espaciado después, para ver la caída.
+- Se suma a los 8 valores del barrido de A en una sola curva, toda corrida en esta computadora (ver "Corridas finales", abajo).
+- **Óptimo:** el A de mayor J/d medio. Para cada A, la diferencia pareada de J/d con el óptimo (misma semilla, intervalo del 95 %) dice cuáles no se distinguen de él; se informa ese rango, no solo un valor.
+- `scripts/run_fuerza_social_extendido.py` y `scripts/resumen_fuerza_social_extendido.py`, con el resumen en `experiments/results/fuerza-social-a-extendido.csv`.
+
+#### Barrido extendido de A: resultados (07/12)
+
+Las filas desde 2000 N; las de menos son las del barrido de A de arriba (las mismas corridas).
+
+| A (N) | Trabadas | J/d (p/(m·s)) | J/d − J/d(3250 N), IC 95 % | t90 (s) |
+|---|---|---|---|---|
+| 2000 | 0/10 | 2,82 ± 0,08 | −0,62 ± 0,07 | 202 ± 6 |
+| 2250 | 0/10 | 3,04 ± 0,07 | −0,40 ± 0,05 | 188 ± 4 |
+| 2500 | 0/10 | 3,23 ± 0,10 | −0,21 ± 0,07 | 177 ± 5 |
+| 2750 | 0/10 | 3,40 ± 0,10 | −0,04 ± 0,09 | 170 ± 5 |
+| 3000 | 1/10 | 3,41 ± 0,10 | −0,03 ± 0,09 | 169 ± 4 |
+| 3250 | 0/10 | 3,44 ± 0,08 | referencia | 168 ± 4 |
+| 3500 | 1/10 | 3,41 ± 0,06 | −0,03 ± 0,09 | 169 ± 3 |
+| 3750 | 2/10 | 3,39 ± 0,08 | −0,05 ± 0,07 | 169 ± 4 |
+| 4000 | 6/10 | 3,39 ± 0,09 | −0,05 ± 0,07 | 169 ± 4 |
+| 4500 | 6/10 | 3,22 ± 0,04 | −0,22 ± 0,07 | 178 ± 3 |
+| 5000 | 10/10 | 3,14 ± 0,07 | −0,30 ± 0,09 | 182 ± 4 |
+| 6000 | 10/10 | 2,89 ± 0,10 | −0,55 ± 0,09 | 197 ± 6 |
+| 8000 | 10/10 | 2,51 ± 0,05 | −0,93 ± 0,07 | 225 ± 4 |
+| 10000 | 10/10 | 2,30 ± 0,05 | −1,14 ± 0,07 | 245 ± 5 |
+
+- **Óptimo: A = 3250 N, con J/d = 3,44 ± 0,08 p/(m·s) y t90 = 168 ± 4 s.** De 2750 a 4000 N, J/d no se distingue del óptimo con la diferencia pareada: es una meseta. Fuera de ella, todas las diferencias son significativas.
+- **No cambia la calibración:** el máximo queda un 72 % por encima del techo de la banda experimental (3,44 contra 2,0). Se busca el A que reproduce el caudal medido, no el que más caudal da.
+- **Después de la meseta, el caudal baja:** 3,14 con 5000 N y 2,30 con 10 000 N, mientras t90 sube de 168 a 245 s.
+- **Trabadas al final.** Desde 3000 N hay corridas que terminan con exactamente 2 agentes adentro, después de que salieron los otros 498: 1 de 10 con 3000 y 3500 N, 2 con 3750 N, 6 con 4000 y 4500 N, y todas desde 5000 N. Con 8000 N quedan 2 o 4 agentes, y con 10 000 N, de 3 a 14. Todas llegan antes al 90 % de las salidas, así que no afectan a J/d ni a t90.
+- **Mecanismo, verificado en una corrida** (A = 5000 N, semilla 301, cuadros cada 5 s):
+  - Los dos que quedan están quietos frente a la puerta, uno contra cada marco, y no se tocan: sus bordes quedan a 0,26 y 0,28 m de los marcos y a 0,35 m entre sí.
+  - Esa distancia al marco es la separación a la que la fuerza social del marco iguala a la de deseo: g* = B ln(Aτ/(m v_d)) = 0,08 m · ln(5000 N · 0,5 s / (61,8 kg · 1,5 m/s)) = 0,26 m, para el agente de 0,189 m. La repulsión mutua no deja a ninguno correrse hacia el centro de la puerta.
+  - Sin contacto no hay fricción que disipe y, sin ruido, el equilibrio es permanente. Es el arco sin contacto de la tanda del 03/12 con 2000 N.
+  - **Inferencia:** g* crece con ln A, así que con A más grande el equilibrio se arma con más gente todavía adentro (de 3 a 14 con 10 000 N).
+- **Cómo se informa:** en el apéndice de la presentación (pedido del usuario, 07/12), con J/d y t90 de 0 a 10 000 N, la banda experimental y el óptimo marcado. Las trabadas se cuentan oralmente (`presentacion/GUION.md`).
 
 ### Barrido de N
 
@@ -349,37 +400,37 @@ Corridas exploratorias fuera del barrido del estudio, con las mismas 10 semillas
 - Se pasaron de cinco a diez valores de N porque cada corrida tarda segundos y lo que hay que mostrar es la forma de J/d(N).
 - Mismos scripts; el resumen está en `experiments/results/fuerza-social-n.csv`.
 
-#### Resultados (03/12)
+#### Resultados (07/12, esta computadora)
 
 | N | Trabadas | J (personas/s) | J/d (p/(m·s)) | t90 (s) |
 |---|---|---|---|---|
-| 100 | 0/10 | 1,87 ± 0,07 | 2,33 ± 0,09 | 55 ± 1 |
-| 200 | 0/10 | 1,72 ± 0,08 | 2,15 ± 0,09 | 108 ± 4 |
-| 300 | 0/10 | 1,56 ± 0,09 | 1,94 ± 0,12 | 173 ± 10 |
-| 400 | 0/10 | 1,44 ± 0,07 | 1,80 ± 0,09 | 250 ± 9 |
-| 500 | 0/10 | 1,34 ± 0,06 | 1,67 ± 0,08 | 338 ± 13 |
-| 600 | 0/10 | 1,29 ± 0,05 | 1,61 ± 0,06 | 426 ± 16 |
-| 700 | 1/10 | 1,24 ± 0,04 | 1,55 ± 0,05 | 517 ± 21 |
-| 800 | 0/10 | 1,18 ± 0,05 | 1,48 ± 0,06 | 610 ± 24 |
-| 900 | 1/10 | 1,18 ± 0,03 | 1,47 ± 0,04 | 696 ± 23 |
-| 1000 | 0/10 | 1,15 ± 0,03 | 1,44 ± 0,04 | 787 ± 18 |
+| 100 | 0/10 | 1,85 ± 0,09 | 2,32 ± 0,11 | 55 ± 1 |
+| 200 | 0/10 | 1,73 ± 0,12 | 2,16 ± 0,15 | 108 ± 7 |
+| 300 | 0/10 | 1,60 ± 0,05 | 2,00 ± 0,06 | 169 ± 5 |
+| 400 | 0/10 | 1,41 ± 0,05 | 1,76 ± 0,07 | 255 ± 11 |
+| 500 | 0/10 | 1,32 ± 0,07 | 1,66 ± 0,09 | 343 ± 19 |
+| 600 | 0/10 | 1,31 ± 0,06 | 1,64 ± 0,07 | 420 ± 16 |
+| 700 | 0/10 | 1,27 ± 0,04 | 1,59 ± 0,04 | 504 ± 11 |
+| 800 | 0/10 | 1,19 ± 0,07 | 1,49 ± 0,09 | 609 ± 33 |
+| 900 | 0/10 | 1,19 ± 0,05 | 1,49 ± 0,06 | 686 ± 29 |
+| 1000 | 0/10 | 1,15 ± 0,04 | 1,44 ± 0,05 | 787 ± 28 |
 
-- **El caudal no es constante: baja con N**, de 2,33 p/(m·s) con N = 100 a 1,44 con N = 1000, un 40 % menos. Con N = 100 y 200 queda por encima del rango experimental. Es lo que anticipó Parisi.
+- **El caudal no es constante: baja con N**, de 2,32 p/(m·s) con N = 100 a 1,44 con N = 1000, un 38 % menos. Con N = 100 y 200 queda por encima del rango experimental, y con N = 300, en su borde (2,00 ± 0,06). Es lo que anticipó Parisi. Ninguna corrida se trabó (en la tanda del 03/12, una con N = 700 y otra con N = 900).
 - **No es falta de cola.** `scripts/puerta_fuerza_social.py` corre de nuevo esas corridas con cuadros cada 0,5 s y mira a los agentes adentro a menos de 2 m del centro de la puerta, entre el 10 % y el 90 % de las salidas. Hay al menos 9 en todos los cuadros, incluso con N = 100, así que la puerta está siempre saturada (`experiments/results/fuerza-social-puerta.csv`):
 
 | N | Agentes a menos de 2 m (mediana) | Tocan a otro agente | Hueco mediano al vecino más cercano | Rapidez mediana |
 |---|---|---|---|---|
-| 100 | 23 | 5 % | +5,6 cm | 0,24 m/s |
-| 200 | 31 | 41 % | +0,3 cm | 0,13 m/s |
-| 300 | 33 | 70 % | −0,4 cm | 0,09 m/s |
+| 100 | 23 | 5 % | +5,7 cm | 0,24 m/s |
+| 200 | 31 | 42 % | +0,2 cm | 0,13 m/s |
+| 300 | 33 | 69 % | −0,4 cm | 0,09 m/s |
 | 500 | 34 | 87 % | −1,0 cm | 0,06 m/s |
-| 1000 | 36 | 97 % | −1,9 cm | 0,05 m/s |
+| 1000 | 36 | 96 % | −1,8 cm | 0,05 m/s |
 
 - **Mecanismo.**
   - Con pocos agentes, la fuerza social los mantiene separados frente a la puerta (casi nadie se toca) y pasan rápido.
   - Con muchos, la multitud que empuja desde atrás vence a la repulsión: se comprimen, se tocan, aparece la fricción y la cola casi se frena.
   - La fuerza social actúa como un lubricante que se pierde con la presión, y la presión crece con la cantidad de gente que espera.
-  - **Inferencia:** por eso no sirve para reproducir un caudal constante. El A calibrado con N = 500 da un caudal realista solo con N ≥ 300.
+  - **Inferencia:** por eso no sirve para reproducir un caudal constante. El A calibrado con N = 500 da un caudal realista solo desde N = 300, que queda en el borde del rango. Que ningún A fijo lo logre es lo que anticipó Parisi; acá se midió solo con A = 1000 N.
 
 ## Estudio 2: manada
 
@@ -416,52 +467,57 @@ Diseño decidido por el grupo el 03/12, antes de las corridas.
 - **Agentes que todavía no vieron la puerta** → tiempo de búsqueda: el instante en que la vio el 90 %. Se agregó para que la puerta no tape el efecto de la manada.
 - **Polarización local de los que buscan** → su media en el estacionario: desde los 20 s hasta que vio la puerta la mitad de los agentes (decisión del grupo, 03/12, mirando las curvas φ(t); ver Resultados).
 
-### Resultados (03/12)
+### Resultados (07/12, esta computadora)
 
-`scripts/resumen_manada.py` (`make manada`), con el resumen en `experiments/results/manada.csv`. No se trabó ninguna corrida. Con η = 1, una de diez no llegó al 90 % de las salidas en 10 000 s. Los valores son media ± desvío entre semillas; las diferencias son pareadas contra la misma semilla con visibilidad total (estudio 1, A = 1000 N, N = 500), con el intervalo del 95 %.
+La tanda del 03/12, corrida en la computadora de Francisco, está en el commit a1566b3. `scripts/resumen_manada.py` (`make manada`), con el resumen en `experiments/results/manada.csv`. No se trabó ninguna corrida. Con η = 1, 3 de 10 no llegaron al 90 % de las salidas en 10 000 s, y sus valores son de las 7 que llegaron. Los valores son media ± desvío entre semillas; las diferencias son pareadas contra la misma semilla con visibilidad total (estudio 1, A = 1000 N, N = 500), con el intervalo del 95 %.
 
 | η | Búsqueda 90 % (s) | t90 (s) | t90 − t90 con visibilidad total (s) | J/d (p/(m·s)) |
 |---|---|---|---|---|
-| 0 | 127 ± 23 | 328 ± 24 | −10 ± 22 | 1,73 ± 0,10 |
-| 0,1 | 130 ± 30 | 321 ± 22 | −17 ± 19 | 1,76 ± 0,08 |
-| 0,2 | 140 ± 36 | 334 ± 30 | −5 ± 19 | 1,75 ± 0,13 |
-| 0,25 | 139 ± 31 | 312 ± 25 | −27 ± 19 | 1,85 ± 0,11 |
-| 0,3 | 161 ± 42 | 315 ± 28 | −24 ± 21 | 1,84 ± 0,13 |
-| 0,35 | 173 ± 41 | 309 ± 29 | −30 ± 15 | 1,87 ± 0,19 |
-| 0,4 | 203 ± 49 | 307 ± 28 | −31 ± 19 | 1,89 ± 0,16 |
-| 0,5 | 300 ± 141 | 368 ± 99 | +29 ± 72 | 1,63 ± 0,36 |
-| 0,6 | 523 ± 184 | 534 ± 180 | +196 ± 129 | |
-| 0,7 | 1184 ± 299 | 1190 ± 299 | +852 ± 212 | |
-| 0,8 | 3058 ± 442 | 3064 ± 442 | +2726 ± 318 | |
-| 0,9 | 6317 ± 464 | 6323 ± 464 | +5985 ± 332 | |
-| 1 | 9209 ± 451 | 9215 ± 451 | +8875 ± 348 | |
+| 0 | 135 ± 33 | 323 ± 24 | −19 ± 22 | 1,76 ± 0,12 |
+| 0,05 | 136 ± 37 | 314 ± 29 | −28 ± 21 | 1,82 ± 0,14 |
+| 0,1 | 130 ± 29 | 317 ± 26 | −25 ± 13 | 1,79 ± 0,12 |
+| 0,15 | 136 ± 33 | 324 ± 28 | −19 ± 18 | 1,79 ± 0,12 |
+| 0,2 | 139 ± 35 | 332 ± 33 | −10 ± 23 | 1,76 ± 0,11 |
+| 0,25 | 137 ± 30 | 314 ± 33 | −29 ± 17 | 1,85 ± 0,19 |
+| 0,3 | 152 ± 42 | 313 ± 32 | −30 ± 21 | 1,85 ± 0,14 |
+| 0,35 | 167 ± 42 | 311 ± 31 | −31 ± 19 | 1,84 ± 0,16 |
+| 0,4 | 189 ± 54 | 309 ± 26 | −34 ± 12 | 1,88 ± 0,11 |
+| 0,45 | 253 ± 75 | 312 ± 33 | −31 ± 27 | 1,86 ± 0,20 |
+| 0,5 | 299 ± 74 | 335 ± 52 | −8 ± 36 | 1,75 ± 0,26 |
+| 0,55 | 515 ± 322 | 549 ± 296 | +207 ± 206 |  |
+| 0,6 | 527 ± 194 | 536 ± 193 | +193 ± 141 |  |
+| 0,7 | 1348 ± 310 | 1354 ± 310 | +1011 ± 215 |  |
+| 0,8 | 3007 ± 380 | 3013 ± 380 | +2671 ± 265 |  |
+| 0,9 | 6540 ± 446 | 6546 ± 446 | +6203 ± 315 |  |
+| 1 | 9380 ± 448 | 9386 ± 448 | +9044 ± 410 |  |
 
-En `manada.csv` están los 21 valores de η. Con visibilidad total, J/d es 1,67 ± 0,08.
+En `manada.csv` están los 21 valores de η. Con visibilidad total, J/d es 1,66 ± 0,09.
 
 - **Se confirma que la puerta tapa a la manada.**
-  - Hasta η ≈ 0,4, el 90 % ve la puerta en 130–200 s, antes de que la cola se vacíe, y el t90 queda en 310–340 s.
-  - Desde η ≈ 0,5, la búsqueda se vuelve más lenta que la puerta y el t90 la sigue, unos segundos después.
-  - Desde ahí crece muy rápido: de 534 s con η = 0,6 a 9215 s con η = 1.
+  - Hasta η = 0,45, el 90 % ve la puerta en 130–250 s, antes de que la cola se vacíe, y el t90 queda en 309–332 s.
+  - Con η = 0,5 la búsqueda (299 s) termina apenas 36 s antes que el t90. Desde η = 0,55, la búsqueda es más lenta que la puerta y el t90 la sigue, unos segundos después.
+  - Desde ahí crece muy rápido: de 549 s con η = 0,55 a 9386 s con η = 1.
 - **Un poco de ruido evacúa más rápido que saber dónde está la puerta.**
-  - Con η de 0,25 a 0,4, el t90 es entre 24 y 31 s menor que con visibilidad total, y J/d entre 0,17 y 0,22 p/(m·s) mayor (+12 %). Las cuatro diferencias son significativas.
+  - Hasta η = 0,5, el t90 es menor que con visibilidad total en todos los valores. La diferencia es significativa en 8 de los 11: de 0,05 a 0,45, salvo 0,2. Con η = 0 (−19 ± 22 s) y con 0,5 no lo es.
+  - La mayor es con η = 0,4: 34 ± 12 s menos, y J/d 0,22 ± 0,08 p/(m·s) mayor (+13 %).
+  - **Cambio respecto de la tanda del 03/12:** allá solo eran significativas de 0,25 a 0,4. El η de menor t90 sigue siendo 0,4, el que pasó al estudio 3.
   - **Es el mecanismo del estudio 1.** `scripts/puerta_manada.py` aplica las medidas de `puerta_fuerza_social.py` a estas corridas y a las de visibilidad total con las mismas semillas (`experiments/results/manada-puerta.csv`).
-    - Frente a la puerta hay la misma cantidad de agentes (32–34 a menos de 2 m), y la puerta sigue saturada hasta η = 0,4: hay menos de 4 en a lo sumo el 2 % de los cuadros.
-    - Pero se tocan menos: el 87 % con visibilidad total, contra el 78 % con η = 0,3, el 73 % con η = 0,35 y el 70 % con η = 0,4.
-    - Las diferencias pareadas son de −9 ± 8, −14 ± 12 y −17 ± 11 puntos. Con η ≤ 0,25 no son significativas.
-    - La rapidez mediana frente a la puerta sube de 0,06 a 0,09 m/s.
+    - Frente a la puerta hay la misma cantidad de agentes (33–34 a menos de 2 m), y la puerta sigue saturada hasta η = 0,4: hay menos de 4 en a lo sumo el 1 % de los cuadros.
+    - Pero se tocan menos: el 87 % con visibilidad total, contra el 76 % con η = 0,25, el 75 % con 0,35 y el 76 % con 0,4. Las diferencias pareadas son de −11 ± 9, −12 ± 11 y −11 ± 7 puntos. Con η ≤ 0,2 y con 0,3 no son significativas.
+    - La rapidez mediana frente a la puerta sube de 0,06 a 0,08 m/s.
     - **Inferencia:** si los que buscan llegan escalonados, hay menos gente empujando desde atrás, la cola está menos comprimida, hay menos fricción y fluye más. Es el mismo efecto que hace que J/d baje con N en el estudio 1.
-    - Con η = 0,5 hay menos de 4 agentes frente a la puerta en el 18 % de los cuadros: la puerta deja de estar siempre saturada, y la búsqueda empieza a limitar.
+    - Con η = 0,5 hay menos de 4 agentes frente a la puerta en el 16 % de los cuadros: la puerta deja de estar siempre saturada, y la búsqueda empieza a limitar.
 - **Polarización** media en el estacionario:
 
 | η | 0 | 0,1 | 0,2 | 0,3 | 0,4 | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 | 1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| φ | 0,94 | 0,96 | 0,94 | 0,91 | 0,84 | 0,75 | 0,65 | 0,48 | 0,31 | 0,19 | 0,16 |
+| φ | 0,93 | 0,95 | 0,94 | 0,91 | 0,83 | 0,76 | 0,64 | 0,48 | 0,31 | 0,19 | 0,16 |
 
   La transición orden–desorden es la del TP2: φ empieza a bajar cerca de η = 0,3 y cae más rápido entre 0,5 y 0,8. Con η = 1 queda en 0,16 y no en 0: cada uno ve pocos vecinos, y el promedio de pocas direcciones al azar no se anula.
 - **Ventana del estacionario** (decisión del grupo, 03/12): desde los 20 s hasta que vio la puerta la mitad de los agentes.
   - En φ(t), el transitorio dura unos 20 s (40 revisiones).
-  - Cuando quedan pocos buscando, φ sube: con menos vecinos, las direcciones al azar se cancelan menos. Con η = 1 llega a 0,45 a los 10 000 s.
-  - Con otras ventanas (desde los 10 s, o hasta que la vio el 25 %), la media cambia menos de 0,015.
+  - Cuando quedan pocos buscando, φ sube: con menos vecinos, las direcciones al azar se cancelan menos. En la tanda del 03/12, con η = 1 llegaba a 0,45 a los 10 000 s.
+  - En la tanda del 03/12, con otras ventanas (desde los 10 s, o hasta que la vio el 25 %), la media cambiaba menos de 0,015.
 
 ## Estudio 3: visibilidad
 
@@ -517,67 +573,68 @@ Diseño decidido por el grupo el 04/12, antes de las corridas.
 - Con η = 0,4, un poco más arriba, cerca de 7 m: en el estudio 2, con d_vis = 7 m, la búsqueda fue de 203 s y el t90 de 307 s.
 - Con d_vis ≥ 20 m, las dos curvas de t90 se juntan con la de visibilidad total: si se ve la puerta desde casi toda la sala, la manada no interviene.
 
-### Resultados (06/12)
+### Resultados (tanda del 04/12, que vuelve a valer desde el 07/12)
+
+**Historia de esta tanda.** Se corrió el 04/12 en esta computadora. El 06/12, Franco la rehízo en la computadora del grupo para que coincidiera con los estudios 1 y 2, que se habían corrido allá (tablas de esa tanda en el commit c6a65d3). El 07/12, el usuario pidió correr todo de nuevo en esta computadora, para poder rehacer las figuras con los datos crudos (ver "Corridas finales en esta computadora", arriba). Así vuelve a valer esta tanda: el motor no cambió y dos corridas repetidas el 07/12 (d_vis = 7 m, η = 0, semilla 303; d_vis = 3 m, η = 0,4, semilla 305) dan salidas idénticas a las del 04/12, salvo `wall_seconds`. `resumen_visibilidad.py` regenera el mismo `visibilidad.csv` del 04/12.
 
 `scripts/resumen_visibilidad.py`, con el resumen en `experiments/results/visibilidad.csv`: 220 corridas. Valores: media ± desvío entre semillas. Δt90 es la diferencia de t90 con la misma semilla y d_vis = 56 m, con el intervalo del 95 %. Tiempos en s.
 
-**Las corridas del 04/12 se rehicieron el 06/12 en la computadora del grupo** y los promedios cambiaron. El motor es determinista (tres corridas con la misma semilla dan salidas idénticas salvo `wall_seconds`) y el código no cambió desde el 04/12, así que la tanda vieja venía de otro binario o de otra computadora. La tanda nueva es la que vale, por un motivo que se puede verificar: **coincide exactamente con el estudio 2 en el punto en que los dos estudios se solapan** (d_vis = 7 m, N = 500, A = 1000 N), hasta el último decimal y con los dos η; la tanda vieja no (ver "Coherencia", abajo). Las conclusiones del 04/12 se mantienen, salvo el d_vis a partir del cual t90 deja de distinguirse del de visibilidad total, que pasa de 10 a 14 m.
-
 | d_vis (m) | Búsqueda 90 %, η = 0 | t90, η = 0 | Δt90, η = 0 | Búsqueda 90 %, η = 0,4 | t90, η = 0,4 | Δt90, η = 0,4 |
 |---|---|---|---|---|---|---|
-| 1 | 5551 ± 429 | 5552 ± 429 | +5215 ± 307 | 2760 ± 221 | 2762 ± 221 | +2425 ± 156 |
-| 2 | 444 ± 69 | 454 ± 66 | +116 ± 49 | 1526 ± 161 | 1529 ± 160 | +1191 ± 113 |
-| 3 | 339 ± 48 | 353 ± 48 | +16 ± 40 | 1162 ± 154 | 1166 ± 153 | +829 ± 107 |
-| 4 | 290 ± 61 | 317 ± 56 | −20 ± 35 | 891 ± 207 | 896 ± 206 | +559 ± 148 |
-| 5 | 245 ± 55 | 293 ± 43 | −44 ± 32 | 464 ± 186 | 475 ± 184 | +138 ± 133 |
-| 7 | 127 ± 23 | 328 ± 24 | −9 ± 23 | 203 ± 49 | 307 ± 28 | −30 ± 19 |
-| 10 | 96 ± 12 | 333 ± 12 | −5 ± 16 | 111 ± 24 | 315 ± 16 | −22 ± 13 |
-| 14 | 33 ± 1 | 329 ± 14 | −8 ± 14 | 40 ± 1 | 328 ± 13 | −9 ± 12 |
-| 20 | 20 ± 0 | 336 ± 13 (9 corridas) | −1 ± 14 | 24 ± 0 | 335 ± 17 (9 corridas) | −4 ± 14 |
-| 35 | 10 ± 0 | 346 ± 17 | +9 ± 15 | 11 ± 0 | 332 ± 13 | −5 ± 11 |
-| 56 | 0 ± 0 | 337 ± 15 | referencia | 0 ± 0 | 337 ± 15 | referencia |
+| 1 | 5531 ± 773 | 5533 ± 773 | +5197 ± 557 | 2787 ± 158 | 2789 ± 158 | +2453 ± 112 |
+| 2 | 463 ± 98 | 473 ± 96 | +137 ± 70 | 1526 ± 134 | 1528 ± 134 | +1192 ± 101 |
+| 3 | 333 ± 56 | 351 ± 53 | +15 ± 44 | 1058 ± 230 | 1065 ± 227 | +729 ± 155 |
+| 4 | 276 ± 55 | 308 ± 47 | −27 ± 28 | 791 ± 162 | 798 ± 161 | +462 ± 122 |
+| 5 | 252 ± 53 | 299 ± 47 | −37 ± 36 | 594 ± 208 | 604 ± 204 | +268 ± 151 |
+| 7 | 135 ± 33 | 323 ± 24 | −12 ± 24 | 189 ± 54 | 309 ± 26 | −27 ± 18 |
+| 10 | 96 ± 12 | 339 ± 12 | +3 ± 16 | 120 ± 29 | 324 ± 22 | −12 ± 15 |
+| 14 | 32 ± 1 | 332 ± 9 (9 corridas) | −5 ± 13 | 41 ± 2 | 334 ± 9 | −2 ± 9 |
+| 20 | 20 ± 0 | 341 ± 22 | +5 ± 13 | 24 ± 0 | 334 ± 11 | −2 ± 13 |
+| 35 | 10 ± 0 | 336 ± 21 | +0 ± 13 | 11 ± 0 | 340 ± 15 | +4 ± 10 |
+| 56 | 0 | 336 ± 17 | referencia | 0 | 336 ± 17 | referencia |
 
 Caudal específico J/d (p/(m·s)) y espera media desde que un agente ve la puerta hasta que sale (s):
 
 | d_vis (m) | J/d, η = 0 | Espera, η = 0 | J/d, η = 0,4 | Espera, η = 0,4 |
 |---|---|---|---|---|
-| 1 | 0,09 ± 0,01 | 3 ± 0 | 0,19 ± 0,02 | 3 ± 0 |
-| 2 | 1,25 ± 0,18 | 10 ± 0 | 0,34 ± 0,04 | 5 ± 1 |
-| 3 | 1,67 ± 0,22 | 19 ± 2 | 0,45 ± 0,06 | 9 ± 2 |
-| 4 | 1,93 ± 0,20 | 32 ± 4 | 0,63 ± 0,13 | 17 ± 6 |
-| 5 | 2,09 ± 0,05 | 53 ± 14 | 1,30 ± 0,41 | 27 ± 7 |
-| 7 | 1,73 ± 0,10 | 132 ± 29 | 1,89 ± 0,16 | 89 ± 26 |
-| 10 | 1,67 ± 0,08 | 155 ± 9 | 1,77 ± 0,09 | 133 ± 21 |
-| 14 | 1,71 ± 0,07 | 176 ± 10 | 1,70 ± 0,07 | 170 ± 8 |
-| 20 | 1,64 ± 0,15 | 177 ± 33 | 1,66 ± 0,10 | 170 ± 43 |
-| 35 | 1,64 ± 0,08 | 199 ± 10 | 1,70 ± 0,07 | 189 ± 10 |
-| 56 | 1,68 ± 0,08 | 196 ± 8 | 1,68 ± 0,08 | 196 ± 8 |
+| 1 | 0,09 ± 0,02 | 3 ± 0 | 0,19 ± 0,01 | 3 ± 0 |
+| 2 | 1,21 ± 0,23 | 10 ± 0 | 0,34 ± 0,03 | 5 ± 1 |
+| 3 | 1,69 ± 0,27 | 19 ± 2 | 0,53 ± 0,19 | 10 ± 2 |
+| 4 | 1,98 ± 0,17 | 31 ± 5 | 0,72 ± 0,18 | 17 ± 5 |
+| 5 | 2,05 ± 0,15 | 55 ± 15 | 1,01 ± 0,34 | 27 ± 7 |
+| 7 | 1,76 ± 0,12 | 129 ± 27 | 1,88 ± 0,11 | 98 ± 21 |
+| 10 | 1,64 ± 0,07 | 160 ± 7 | 1,73 ± 0,13 | 136 ± 24 |
+| 14 | 1,67 ± 0,05 | 165 ± 43 | 1,67 ± 0,05 | 172 ± 6 |
+| 20 | 1,66 ± 0,13 | 190 ± 14 | 1,69 ± 0,07 | 183 ± 8 |
+| 35 | 1,68 ± 0,11 | 194 ± 13 | 1,66 ± 0,08 | 193 ± 9 |
+| 56 | 1,70 ± 0,11 | 198 ± 11 | 1,70 ± 0,11 | 198 ± 11 |
 
 - **Corridas.**
-  - Todas llegan al 90 % de las salidas, salvo las dos trabadas (abajo).
-  - Con d_vis = 1 m y η = 0, ninguna termina: a los 20 000 s quedan de 5 a 15 agentes que nunca vieron la puerta.
-  - Con d_vis = 1 m y η = 0,4 salen todos.
+  - Todas llegan al 90 % de las salidas, salvo una trabada (abajo).
+  - Con d_vis = 1 m y η = 0, ninguna termina: a los 20 000 s quedan de 6 a 14 agentes que nunca vieron la puerta.
+  - Con d_vis = 1 m y η = 0,4 salen todos, el último entre los 6080 y los 14 243 s.
   - Con d_vis = 56 m, las corridas con η = 0 y η = 0,4 son idénticas (mismos `exit` y `seen` en las 10 semillas): nadie busca, así que el ruido no interviene.
-- **Dos trabadas, las dos con d_vis = 20 m:** una con η = 0 (179 salidas, cortada a los 477 s) y otra con η = 0,4 (135 salidas, cortada a los 410 s).
-  - Son arcos con contacto en la puerta, el del TP5, que la fuerza social hace raro pero no imposible. En el estudio 1, con A = 1000 N, también se trabaron una corrida con N = 700 y otra con N = 900.
-  - Con visibilidad total esas semillas no se traban. **Inferencia:** no se ve relación con d_vis; son dos de 220.
-  - Sus t90 no entran en las tablas, que por eso tienen 9 corridas en esa fila.
-  - **Cómo se informa** (decisión del grupo, 04/12): en la presentación van en el apéndice, porque las figuras usan los promedios, que ya las excluyen. En el informe, en una nota al pie de la tabla o figura del estudio 3.
-- **Qué limita.** Se compara la búsqueda del 90 % con el tiempo que necesita la puerta, el t90 con visibilidad total (337 s). **Cruce** (propuesta del agente, confirmada por el grupo el 04/12): el d_vis en que la búsqueda del 90 % iguala ese tiempo.
-  - **η = 0:** el cruce cae entre 3 m (búsqueda de 339 ± 48 s, apenas por encima) y 4 m (290 ± 61 s). Con 1 y 2 m, el t90 llega a lo sumo 10 s después de la búsqueda: limita la búsqueda. Desde 7 m, la búsqueda termina 200 s o más antes, y el t90 es el de la puerta.
-  - **η = 0,4:** el cruce cae entre 5 m (464 ± 186 s) y 7 m (203 ± 49 s). Hasta 5 m, el t90 llega a lo sumo 11 s después de la búsqueda.
-  - **Con ruido hace falta ver más lejos para que la puerta pase a limitar.** Las dos curvas de búsqueda caen con d_vis, pero la de η = 0,4 queda arriba hasta 7 m.
-  - **Desde 14 m el t90 no difiere del de visibilidad total con ningún η:** las diferencias van de −9 a +9 s y ninguna es significativa. Con 10 m y η = 0,4 todavía lo es (−22 ± 13 s). El 04/12 este umbral daba 10 m.
-  - Hipótesis previas: para η = 0 se esperaba el cruce entre 4 y 7 m, con la lectura menos precisa del piloto, y cae entre 3 y 4 m. Para η = 0,4 se esperaba cerca de 7 m, y cae entre 5 y 7 m. Que desde 20 m se juntara con la visibilidad total se cumple, y ya desde 14 m.
+- **Una trabada:** d_vis = 14 m, η = 0, semilla 309.
+  - Es un arco con contacto en la puerta. La última salida es a los 91 s, después de 119; el criterio la corta a los 391 s, con 381 adentro, todos viendo la puerta.
+  - Los de adelante están quietos, se tocan entre sí (de 1 a 3 cm de superposición) y uno toca el marco izquierdo.
+  - Con visibilidad total, la misma semilla no se traba. En la tanda del estudio 1 del 03/12, con A = 1000 N, también se trabaron una corrida con N = 700 y otra con N = 900; en la de esta computadora, ninguna.
+  - **Inferencia:** es el arco del TP5, que la fuerza social hace raro pero no imposible. No se ve relación con d_vis.
+  - Su t90 no entra en la tabla, y su espera media (165 ± 43 s en esa fila) solo cuenta las 119 salidas.
+  - **Cómo se informa** (decisión del grupo, 04/12): en la presentación no se menciona, porque las figuras usan los promedios, que ya la excluyen. En el informe va en una nota al pie de la tabla o figura del estudio 3.
+- **Qué limita.** Se compara la búsqueda del 90 % con el tiempo que necesita la puerta, el t90 con visibilidad total (336 s). **Cruce** (propuesta del agente, confirmada por el grupo el 04/12): el d_vis en que la búsqueda del 90 % iguala ese tiempo.
+  - **η = 0:** el cruce cae cerca de 3 m (búsqueda de 333 ± 56 s). Con 1 y 2 m, el t90 llega a lo sumo 10 s después de la búsqueda: limita la búsqueda. Desde 7 m, la búsqueda termina unos 190 s o más antes, y el t90 es el de la puerta.
+  - **η = 0,4:** el cruce cae entre 5 m (594 s) y 7 m (189 s). Hasta 5 m, el t90 llega a lo sumo 10 s después de la búsqueda.
+  - **Con ruido hace falta ver más lejos para que la puerta pase a limitar.** Las dos curvas de búsqueda caen con d_vis, pero la de η = 0,4 queda arriba hasta 7 m. Desde 10 m el t90 no difiere del de visibilidad total con ningún η: las diferencias van de −12 a +5 s, y ninguna es significativa.
+  - Hipótesis previas: para η = 0 se esperaba el cruce entre 4 y 7 m, con la lectura menos precisa del piloto. Para η = 0,4 se esperaba cerca de 7 m, y cae entre 5 y 7 m. Que desde 20 m se juntara con la visibilidad total se cumple, y ya desde 10 m.
 - **Cerca del cruce se evacúa más rápido que con visibilidad total.**
-  - Con η = 0, el t90 es de 293–317 s con d_vis = 4 y 5 m. La diferencia con visibilidad total es de −20 ± 35 s con 4 m (no significativa) y de −44 ± 32 s con 5 m (significativa).
-  - Con η = 0,4: −30 ± 19 s en 7 m y −22 ± 13 s en 10 m, las dos significativas. En 7 m es el mismo resultado del estudio 2 (−31 ± 19 s).
-  - J/d sube a 2,09 con η = 0 (5 m) y a 1,89 con η = 0,4 (7 m), contra 1,68 con visibilidad total.
+  - Con η = 0, el t90 es de 299–308 s con d_vis = 4 y 5 m. La diferencia con visibilidad total es de −27 ± 28 s con 4 m (no significativa) y de −37 ± 36 s con 5 m (significativa por poco).
+  - Con η = 0,4, en 7 m: −27 ± 18 s, significativa. Es el mismo resultado del estudio 2 con d_vis = 7 m (−31 ± 19 s).
+  - J/d sube a 1,98–2,05 con η = 0 (4 y 5 m) y a 1,88 con η = 0,4 (7 m), contra 1,70 con visibilidad total.
   - **Inferencia:** es el mecanismo de los estudios 1 y 2. Si la gente llega a la puerta escalonada, a medida que la puerta la puede pasar, la cola se comprime menos y fluye más. El t90 es mínimo cuando la búsqueda termina un poco antes que la puerta.
 - **J/d y la espera dicen quién espera a quién.**
   - Mientras limita la búsqueda, J/d mide a qué ritmo llega la gente, no la capacidad de la puerta: 0,09 p/(m·s) con d_vis = 1 m y η = 0.
-  - La espera media sube de 3 s (d_vis = 1 m: casi nadie hace cola) a 196 s (visibilidad total).
-- **d_vis = 1 m: la manada ordenada tarda el doble.** Con η = 0, la búsqueda del 90 % tarda 5551 s, contra 2760 s con η = 0,4. Mecanismo, con `scripts/orbitas_visibilidad.py` sobre la semilla 301 (cuadros cada 1 s; 10 agentes nunca ven la puerta en 20 000 s):
+  - La espera media sube de 3 s (d_vis = 1 m: casi nadie hace cola) a 198 s (visibilidad total).
+- **d_vis = 1 m: la manada ordenada tarda el doble.** Con η = 0, la búsqueda del 90 % tarda 5531 s, contra 2787 s con η = 0,4. Mecanismo, con `scripts/orbitas_visibilidad.py` sobre la semilla 301 (cuadros cada 1 s; 10 agentes nunca ven la puerta en 20 000 s):
   - Recorren órbitas casi cuadradas, de lados rectos un poco inclinados respecto de las paredes, y al pasar frente a la puerta están a 2–3 m de la pared (`experiments/raw/visibilidad/diagnostico/orbitas.png`).
   - Desde los 500 s, su distancia a la pared más cercana se reparte casi igual que la de los demás que buscan: el 12 % de los cuadros a menos de 1 m y la mayoría entre 2 y 10 m. Casi nunca pasan por el centro: el 0,4 % de los cuadros a más de 10 m de las paredes.
   - Ejemplo, el agente 27 a los 1367 s:
@@ -592,11 +649,9 @@ Caudal específico J/d (p/(m·s)) y espera media desde que un agente ve la puert
     - Un agente que busca, sin otro a menos de 0,3 m, tiene el borde a menos de 0,3 m de una pared en el 1,37 % de los cuadros con d_vis = 1 m, y en el 0,16 % con d_vis = 2 m (η = 0, semilla 301).
   - **Por qué el ruido ayuda:** con η > 0 la inclinación no se conserva, y tarde o temprano el agente pasa a menos de 1 m de la puerta.
   - **Inferencia:** es un efecto del modelo determinista con d_vis menor que el recorrido de frenado, no de la manada (casi no hay vecinos).
-- **Coherencia con los estudios 1 y 2.**
-  - Con d_vis = 7 m y η = 0: búsqueda de 127,17 ± 23,21 s y t90 de 328,23 ± 23,98 s, **exactamente** los del estudio 2 con η = 0.
-  - Con d_vis = 7 m y η = 0,4: 203,18 ± 48,81 s y 307,26 ± 27,92 s, exactamente los del estudio 2 con η = 0,4.
-  - Es la verificación que falló con la tanda del 04/12, que daba 135 ± 33 y 323 ± 24 contra 127 ± 23 y 328 ± 24, y que entonces se atribuyó a haberse corrido en otra computadora.
-  - Con d_vis = 56 m: t90 de 337 ± 15 s y J/d de 1,68 ± 0,08, contra 338 ± 13 s y 1,67 ± 0,08 en el estudio 1. No son idénticos porque d_vis = 56 m y la visibilidad total (L√2 ≈ 70,7 m) dan radios de vecindad distintos, y con eso cambia el orden en que se suman las fuerzas. **Inferencia:** la diferencia (1 s, sobre un desvío de 15) es de redondeo amplificado, no del modelo.
+- **Coherencia con los estudios 1 y 2,** corridos en esta computadora el 07/12:
+  - Con d_vis = 7 m, η = 0 y η = 0,4: búsqueda, t90 y J/d **exactamente** iguales a los del estudio 2 (135 ± 33 y 323 ± 24 s; 189 ± 54 y 309 ± 26 s), hasta el último decimal. Es la verificación que el 04/12 no se pudo hacer, porque el estudio 2 venía de otra computadora.
+  - Con d_vis = 56 m: t90 de 336 ± 17 s y J/d de 1,70 ± 0,11, contra 343 ± 19 s y 1,66 ± 0,09 en el estudio 1 con A = 1000 N. No son idénticos aunque los dos ven la puerta desde el principio. **Inferencia** (de Franco, 06/12): d_vis = 56 m y la visibilidad total dan radios de vecindad distintos, con eso cambia el orden en que se suman las fuerzas, y la dinámica amplifica el redondeo. La diferencia pareada, −7 ± 13 s (misma semilla, intervalo del 95 %), no es significativa.
 
 ## Punto extra (del TP5): radios iguales (04/12)
 

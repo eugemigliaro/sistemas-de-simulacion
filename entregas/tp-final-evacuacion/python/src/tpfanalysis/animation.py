@@ -88,11 +88,8 @@ def animate(
         bar.set_label("Rapidez (m/s)", fontsize=22, labelpad=8)
         bar.ax.tick_params(labelsize=20)
         bar.ax.yaxis.set_major_formatter(lambda value, _: f"{value:g}".replace(".", ","))
-    elif color == "seen":
-        for label, c in (("Ya vio la salida", STEP), ("Todavía busca", EVENT)):
-            full.scatter([], [], s=90, color=c, label=label)
-        full.legend(loc="lower center", bbox_to_anchor=(0.5, 1.005), ncol=2, frameon=False, fontsize=20,
-                    handletextpad=0.3, columnspacing=1.4)
+    # Con color "seen" no va leyenda adentro: los colores (azul busca, naranja ya vio la salida)
+    # se explican en la diapositiva, y así la sala ocupa todo el cuadro.
     elif color == "mode" and run.scheme == "hybrid":
         for label, c in (("EDMD", EVENT), ("TSDMD", STEP)):
             full.scatter([], [], s=90, color=c, label=label)
@@ -102,7 +99,7 @@ def animate(
     if caption:
         figure.text(0.5, 0.965, caption, ha="center", fontsize=25, color=INK)
     right = (0.86 if zoom else 0.73) if color == "speed" else 0.99
-    top = 0.90 if color == "seen" else 0.97
+    top = 0.97
     figure.subplots_adjust(left=0.04, right=right, top=top, bottom=0.08, wspace=0.06)
     figure.canvas.draw()
     width, height = figure.canvas.get_width_height()
