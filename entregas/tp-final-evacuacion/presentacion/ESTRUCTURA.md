@@ -117,9 +117,12 @@ Numeración de contenido; las diapositivas de sección no se cuentan ni se numer
    `docs/decisiones.md`); falta barrerlo con la grilla del estudio y las 10 semillas, y
    rehacer `caudal-a.pdf`. Decidir si va en el cuerpo o en el apéndice: el óptimo cae un
    70 % por encima de la banda experimental, así que no cambia la calibración.
-2. Terminar las corridas y regenerar los CSV (verificar que coincidan con los archivados).
-3. Figuras y `valores.tex`.
-4. Videos de las seis animaciones, subirlos y completar `enlaces.json` [GPRES 2.4.8, p. 3].
-5. Guion con reparto balanceado entre los tres integrantes [GPRES 3.1, 3.2].
-6. Ensayar y cronometrar: 10 a 15 min.
-7. Pasar la lista de control de errores corregidos sobre el PDF.
+2. **Diapositiva 17: decidir si se recorta el texto del costado.** Dos de los cinco bloques
+   se leen directamente de la figura (los valores extremos de J/d y que con N ≤ 200 queda
+   por encima de la banda), así que podrían pasar a lo hablado. Ver `GUION.md`. Sin decidir.
+3. Terminar las corridas y regenerar los CSV (verificar que coincidan con los archivados).
+4. Figuras y `valores.tex`.
+5. Videos de las seis animaciones, subirlos y completar `enlaces.json` [GPRES 2.4.8, p. 3].
+6. Guion con reparto balanceado entre los tres integrantes [GPRES 3.1, 3.2].
+7. Ensayar y cronometrar: 10 a 15 min.
+8. Pasar la lista de control de errores corregidos sobre el PDF.

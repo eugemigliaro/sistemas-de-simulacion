@@ -119,6 +119,73 @@ contacto del apéndice.
 
 ---
 
+### Diapositiva 17: el caudal calibrado no se mantiene al cambiar N
+
+> En la diapositiva anterior calibramos *A* con 500 agentes. **Ahora lo ponemos a prueba.**
+>
+> La pregunta es: ese *A* que elegimos, ¿sirve en general, o solo para los 500 agentes con
+> los que lo calibramos? Para responderla dejamos *A* fijo en 1000 N, dejamos la sala igual,
+> y **movemos solamente la cantidad de gente**, de 100 a 1000 agentes. La densidad va de 0,04
+> a 0,4 agentes por metro cuadrado: un factor 10.
+>
+> Antes de ver el resultado, qué esperaríamos. El caudal **específico** se llama así porque
+> se divide por el ancho de la puerta: la idea es que sea una propiedad de la puerta, no de
+> cuánta gente haya esperando. Los valores experimentales se dan como un número, sin aclarar
+> con cuánta gente se midieron. Así que si el modelo reprodujera bien la realidad, **esta
+> curva tendría que ser plana**.
+>
+> **Y no lo es.** El caudal baja de 2,33 con 100 agentes a 1,44 con 1000: **un 40 % menos**,
+> de manera monótona, sin señal de estabilizarse hasta el final.
+>
+> Esto tiene dos consecuencias. La primera, práctica: **con 100 y 200 agentes el modelo se va
+> por encima de la banda experimental**. O sea que el *A* que calibramos con 500 agentes solo
+> da un caudal realista de 300 agentes para arriba. No es un parámetro universal: viene atado
+> a la cantidad de gente con la que lo ajustamos.
+>
+> La segunda es más de fondo: **la fuerza social no puede reproducir un caudal específico
+> constante.** No es que elegimos mal el *A* — ningún *A* fijo lo lograría, porque la
+> pendiente de esta curva no depende de dónde la cruces.
+>
+> Y esto no nos sorprendió, porque fue justamente lo que nos anticipó la cátedra cuando nos
+> aprobó la propuesta.
+>
+> Ahora, la objeción obvia a todo esto es: *el caudal baja con pocos agentes porque con poca
+> gente no hay cola*. **Eso lo medimos, y es lo que viene en la próxima diapositiva.**
+
+**Preguntas previstas**
+
+- *¿Por qué de 100 a 1000?* Lo pidió Parisi en la devolución a la propuesta: "variar tambien
+  el N de agentes de 100 hasta 1000". No es un rango del grupo.
+- *¿Por qué debería ser constante el caudal específico?* Porque así está dado en la
+  bibliografía: un único rango para condiciones normales, sin referencia a cuánta gente
+  espera. La hipótesis detrás de dividir por el ancho es que el caudal es proporcional al
+  ancho de la puerta, es decir que J/d es una característica del flujo y no de la multitud.
+- *¿El punto de N = 500 es el mismo que el de la diapositiva anterior?* Sí, y conviene
+  decirlo: son **las mismas 10 corridas**. El valor 1,67 aparece en las dos figuras. Es el
+  punto que engancha una diapositiva con la otra.
+- *¿Hubo atascos en este barrido?* Dos en total: uno con N = 700 y uno con N = 900, de 10
+  corridas cada uno. **No hay tendencia**, no se traba más con más gente. En la figura no se
+  ven, así que conviene tenerlo a mano.
+- *¿Entonces el resto del trabajo está mal calibrado?* No: **los estudios 2 y 3 usan N = 500
+  siempre**, dentro de la zona donde el caudal cae en la banda. La limitación no los afecta.
+- *¿La curva se estabiliza?* Se aplana hacia la derecha (1,48, 1,47 y 1,44 en los últimos
+  tres puntos), pero con estos datos no se puede afirmar que tienda a un valor. No extrapolar.
+
+**La transición importa.** La 16 termina con "elegimos A = 1000 N" y suena a éxito; la 17
+arranca poniéndolo a prueba y muestra el límite. Decir explícitamente "ahora lo ponemos a
+prueba" al empezar: si se pasa de una a otra sin marcar el giro, parece una contradicción.
+
+**Pendiente: recortar el texto de la diapositiva.** El costado tiene cinco bloques y dos se
+leen directamente de la figura, así que podrían pasar a lo hablado:
+
+- "de 2,33 con N = 100 a 1,44 con N = 1000" — los dos extremos se ven en el gráfico;
+- "Con N ≤ 200 queda por encima de la banda experimental" — también se ve.
+
+Quedarían la premisa (se espera constante), la conclusión (sirve solo para N ≥ 300) y las
+condiciones del resultado, que no pueden salir [GPRES 1.7]. Sin decidir.
+
+---
+
 ## El óptimo de A está fuera del rango barrido (06/12)
 
 El caudal **no** crece con A indefinidamente. Corridas exploratorias con las mismas 10
