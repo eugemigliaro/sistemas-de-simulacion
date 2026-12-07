@@ -102,7 +102,7 @@ def animate(
     if caption:
         figure.text(0.5, 0.965, caption, ha="center", fontsize=25, color=INK)
     right = (0.86 if zoom else 0.73) if color == "speed" else 0.99
-    top = 0.93 if color == "seen" else 0.97
+    top = 0.90 if color == "seen" else 0.97
     figure.subplots_adjust(left=0.04, right=right, top=top, bottom=0.08, wspace=0.06)
     figure.canvas.draw()
     width, height = figure.canvas.get_width_height()
