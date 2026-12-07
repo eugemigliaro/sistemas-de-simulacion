@@ -84,8 +84,8 @@ def animate(
             disks.set_cmap("viridis")
             disks.set_norm(norm)
         bar = figure.colorbar(collections[-1][1],
-                              cax=figure.add_axes((0.88 if zoom else 0.84, 0.18, 0.018, 0.62)))
-        bar.set_label("Rapidez (m/s)", fontsize=24)
+                              cax=figure.add_axes((0.88 if zoom else 0.78, 0.18, 0.018, 0.62)))
+        bar.set_label("Rapidez (m/s)", fontsize=22, labelpad=8)
         bar.ax.tick_params(labelsize=20)
         bar.ax.yaxis.set_major_formatter(lambda value, _: f"{value:g}".replace(".", ","))
     elif color == "seen":
@@ -101,7 +101,7 @@ def animate(
     clock = figure.text(0.5, 0.03, "", ha="center", fontsize=26, color=INK)
     if caption:
         figure.text(0.5, 0.965, caption, ha="center", fontsize=25, color=INK)
-    right = (0.86 if zoom else 0.80) if color == "speed" else 0.99
+    right = (0.86 if zoom else 0.73) if color == "speed" else 0.99
     top = 0.93 if color == "seen" else 0.97
     figure.subplots_adjust(left=0.04, right=right, top=top, bottom=0.08, wspace=0.06)
     figure.canvas.draw()
