@@ -83,10 +83,13 @@ personas/s. Divididos por d = 0,8 m dan J/d = 0,59 y 2,88 p/(m·s).
 > Abajo, el tiempo de evacuación cuenta la misma historia desde el otro lado: **baja de 973 a
 > 199 segundos**, casi un factor 5.
 >
-> Y hay un efecto que se ve en los atascos: **con *A* chico la salida se traba, y la fuerza
-> social la destraba.** Con A = 0 se trabaron 7 de 10 corridas; desde 750 N, ninguna. El
-> mecanismo es el que vimos en la animación: la fuerza social separa a los agentes **antes**
-> de que se toquen, y sin contacto no hay fricción. Y sin fricción el arco no se sostiene.
+> Y hay un efecto que no está escrito en la diapositiva pero que vale la pena contar:
+> **con *A* chico la salida se traba, y la fuerza social la destraba.** Con A = 0 se trabaron
+> 7 de 10 corridas; con 100 y 250 N, 3 y 4; con 500 N, 1; y desde 750 N, ninguna hasta
+> 1500 N. El mecanismo es el que vimos en la animación: la fuerza social separa a los agentes
+> **antes** de que se toquen, y sin contacto no hay fricción. Y sin fricción el arco no se
+> sostiene. Es decir: el mismo parámetro que nos sirve para ajustar el caudal es el que
+> elimina los atascos.
 
 **Preguntas previstas**
 
@@ -107,8 +110,12 @@ personas/s. Divididos por d = 0,8 m dan J/d = 0,59 y 2,88 p/(m·s).
 - *Los promedios de A ≤ 500, ¿sobre cuántas corridas son?* 3, 7, 7 y 9. Decirlo antes de que
   lo pregunten: las barras de error de esos puntos se leen igual que las demás y no lo son.
 
-**Ojo con el texto de la diapositiva:** dice "con A ≤ 250 se trabaron de 3 a 7" y "con
-A ≥ 750, ninguna". A = 500 queda afuera de las dos frases; tuvo 1 de 10.
+**Los atascos ya no están en la diapositiva** (06/12, para descargarla): van solo acá, en lo
+que se dice. La tabla completa, por si la piden: 7, 3, 4, 1, 0, 0, 0 y 1 de cada 10, para
+A = 0, 100, 250, 500, 750, 1000, 1500 y 2000 N. La única con A = 2000 N es el arco sin
+contacto del apéndice.
+
+**La cita de la banda va al pie de la diapositiva** [GPRES 1.11], no en el texto del costado.
 
 ---
 

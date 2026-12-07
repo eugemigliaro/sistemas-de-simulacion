@@ -74,6 +74,8 @@
     \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#1}{}\end{column}
     \begin{column}{.49\textwidth}\centering\grafico[5.1cm]{#2}{}\end{column}
   \end{columns}\smallskip\par{\footnotesize #3}}
+% Cita abreviada al pie, para no cargar el texto del costado [GPRES 1.11].
+\newcommand{\fuente}[1]{\vfill{\tiny\color{gray!60!black}#1}\vspace{-3pt}}
 % Fotograma y enlace en el PDF; en el PPTX se reemplaza por el video [GPRES 2.4.8, p. 3].
 \newcommand{\animacion}[3]{%
   \vspace{1.5mm}
@@ -367,15 +369,13 @@ $N=500$, ve todo.}
 \end{frame}
 
 \begin{frame}{Estudio 1: calibración de $A$}
-\figura[.54]{caudal-a.pdf}{%
-Banda: rango experimental de $J/d$ en condiciones normales, 1,25 a 2,0 p/(m$\cdot$s).\\[1pt]
-{\scriptsize Nueve fuentes (1958--2007); extremos: Rasbash \emph{et al.}, Wiley (2004)
-y Seyfried \emph{et al.}, arXiv (2007).}\\[6pt]
-$J/d$ crece casi linealmente con $A$ en el rango barrido.\\[6pt]
-En la banda caen $A=750$ N (\valor{jdASieteCincuenta}) y $A=1000$ N (\valor{jdAMil}).\\[6pt]
-\textcolor{accent}{\textbf{Se elige $A=1000$ N}}, el más cercano al centro.\\[6pt]
-Con $A \leq 250$ N se trabaron de 3 a 7 de cada 10; con $A \geq 750$ N, ninguna hasta 1500 N.\\[6pt]
+\figura[.6]{caudal-a.pdf}{%
+Banda: rango experimental de $J/d$ en condiciones normales, 1,25 a 2,0 p/(m$\cdot$s).\\[8pt]
+$J/d$ crece casi linealmente con $A$ en el rango barrido.\\[8pt]
+En la banda caen $A=750$ N (\valor{jdASieteCincuenta}) y $A=1000$ N (\valor{jdAMil}).\\[8pt]
+\textcolor{accent}{\textbf{Se elige $A=1000$ N}}, el más cercano al centro.\\[8pt]
 $N=500$, ve todo, 10 realizaciones.}
+\fuente{Banda experimental: nueve fuentes (1958--2007); extremos, Rasbash \emph{et al.}, Wiley (2004) y Seyfried \emph{et al.}, arXiv (2007).}
 \end{frame}
 
 \begin{frame}{Estudio 1: el caudal calibrado no se mantiene al cambiar $N$}
