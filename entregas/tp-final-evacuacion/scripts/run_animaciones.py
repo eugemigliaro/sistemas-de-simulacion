@@ -14,13 +14,17 @@ FOLDER = RAW / "animaciones"
 OUTPUT_DT = 0.5
 SEED = 301
 
-# nombre: (opciones del motor, hasta cuándo simular)
+# nombre: (opciones del motor, hasta cuándo simular). Tres por estudio: los dos extremos del
+# barrido y el valor intermedio que se usa en el resto del trabajo.
 RUNS = {
     "a0": (dict(social_a=0.0), 600.0),
+    "a1000": (dict(social_a=CHOSEN_FORCE), 400.0),
     "a2000": (dict(social_a=2000.0), 260.0),
     "eta0": (dict(social_a=CHOSEN_FORCE, visibility=7.0, herd_model="vicsek", herd_noise=0.0), 400.0),
+    "eta04": (dict(social_a=CHOSEN_FORCE, visibility=7.0, herd_model="vicsek", herd_noise=0.4), 600.0),
     "eta1": (dict(social_a=CHOSEN_FORCE, visibility=7.0, herd_model="vicsek", herd_noise=1.0), 600.0),
     "dvis1": (dict(social_a=CHOSEN_FORCE, visibility=1.0, herd_model="vicsek", herd_noise=0.0), 600.0),
+    "dvis5": (dict(social_a=CHOSEN_FORCE, visibility=5.0, herd_model="vicsek", herd_noise=0.0), 600.0),
     "dvis56": (dict(social_a=CHOSEN_FORCE, visibility=56.0, herd_model="vicsek", herd_noise=0.0), 400.0),
 }
 

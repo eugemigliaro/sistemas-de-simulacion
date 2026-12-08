@@ -2,13 +2,13 @@
 
 Las diapositivas llevan poco texto a propósito: un título, una figura o un esquema y pocas líneas. Lo que sigue es lo que se dice, y no hace falta leer en voz alta lo que ya está escrito en la diapositiva. Las animaciones corren embebidas en el PPTX. Cada integrante tiene que poder presentar cualquier parte y responder sobre todo el trabajo. Nadie agrega nada a lo que acaba de decir otro [GPRES 3.1 y 3.2].
 
-Duración: la defensa es de 20 min (dato del grupo, 07/12; GPRES 1.3 da 10 a 15 min para los TP). Los tiempos de abajo suman unos 13,5 min sin el apéndice: el margen es para las preguntas, o para explicar más despacio. Son estimados: falta cronometrarlos en el ensayo.
+Duración: la defensa es de 20 min (dato del grupo, 07/12; GPRES 1.3 da 10 a 15 min para los TP). Los tiempos de abajo suman unos 14 min sin el apéndice: el margen es para las preguntas, o para explicar más despacio. Son estimados: falta cronometrarlos en el ensayo.
 
 | Parte | Integrante (propuesta, a confirmar) | Diapositivas | Tiempo |
 |---|---|---|---|
 | Introducción, implementación y simulaciones | Franco | 1 a 12 | 4:30 |
-| Estudios 1 y 2 | Francisco | 13 a 22 | 5:00 |
-| Estudio 3, punto extra y conclusiones | Eugenio | 23 a 30 | 4:00 |
+| Estudios 1 y 2 | Francisco | 13 a 22 | 5:20 |
+| Estudio 3, punto extra y conclusiones | Eugenio | 23 a 30 | 4:10 |
 | Apéndice (solo si preguntan) | quien corresponda | 31 a 33 | — |
 
 Los números de las diapositivas de resultados salen de `valores.tex`. Los que se dicen acá y no están en la diapositiva salen de `docs/decisiones.md` (tanda final, 07/12).
@@ -93,9 +93,9 @@ En todos hay 10 realizaciones por punto, con las mismas condiciones iniciales en
 
 ## Estudios 1 y 2
 
-### 14. Estudio 1: fuerza social, animación (0:30)
+### 14. Estudio 1: fuerza social, animación (0:40)
 
-Mismo sistema, dos valores extremos de A. El color es la rapidez. Con A = 0, como en el TP5, los agentes solo interactúan al tocarse: frente a la salida se arma un arco con contacto y fricción, y la salida se traba (todo violeta: quietos). Con A = 2000 N se repelen antes de tocarse, y la cola fluye.
+Misma condición inicial y tres valores de A: los dos extremos del barrido y, en el medio, 1000 N, el que se usa desde el estudio 2. El color es la rapidez. Con A = 0, como en el TP5, los agentes solo interactúan al tocarse: frente a la salida se arman arcos con contacto y fricción que la frenan varios segundos (violeta: quietos); a los 600 s siguen adentro 212. Con 1000 N se repelen antes de tocarse y la cola fluye: el 90 % sale a los 333 s. Con 2000 N, a los 199 s.
 
 ### 15. Estudio 1: población en el tiempo (0:30)
 
@@ -127,9 +127,9 @@ Ahora **ponemos a prueba la calibración**: dejamos A = 1000 N y la misma sala, 
 - *¿Entonces ningún A reproduce un caudal constante?* Es lo que anticipó Parisi; nosotros lo medimos solo con A = 1000 N.
 - *¿Afecta a los estudios 2 y 3?* No: usan siempre N = 500, donde se calibró.
 
-### 18. Estudio 2: ruido de la manada, animación (0:30)
+### 18. Estudio 2: ruido de la manada, animación (0:40)
 
-Ahora no todos ven la salida: d_vis = 7 m. Azul, los que la buscan; naranja, los que ya la vieron. Con η = 0, la manada se ordena y recorre la sala en bloque, por el borde, hasta que alguno ve la salida. Con η = 1, cada uno gira al azar y la salida se encuentra de a uno.
+Ahora no todos ven la salida: d_vis = 7 m. Azul, los que la buscan; naranja, los que ya la vieron. Con η = 0, la manada se ordena y recorre la sala en bloque, por el borde, hasta que alguno ve la salida. Con η = 1, cada uno gira al azar y la salida se encuentra de a uno: en 600 s salen 84. En el medio, η = 0,4, el que pasa al estudio 3: la manada sigue junta pero más abierta, y a la salida llega gente más repartida en el tiempo. En esta realización el 90 % sale a los 281 s, contra 326 s con η = 0.
 
 ### 19. Estudio 2: búsqueda y polarización en el tiempo (0:40)
 
@@ -157,9 +157,9 @@ La diferencia de t90 contra la misma condición inicial con todos viendo la sali
 
 ## Estudio 3, punto extra y conclusiones
 
-### 23. Estudio 3: distancia de visibilidad, animación (0:30)
+### 23. Estudio 3: distancia de visibilidad, animación (0:40)
 
-η = 0 y dos valores extremos de d_vis. Con 1 m casi nadie ve la salida: la encuentran al pasar justo al lado. Con 56 m todos la ven desde el principio (la esquina más lejana está a 55,7 m), y es el caso del estudio 1.
+η = 0 y tres valores de d_vis. Con 1 m casi nadie ve la salida: la encuentran al pasar justo al lado, y en 600 s salen 165. Con 56 m todos la ven desde el principio (la esquina más lejana está a 55,7 m): es el caso del estudio 1 con A = 1000 N, una sola cola grande. En el medio, 5 m: la manada recorre la sala y, cada vez que pasa frente a la salida, una parte la ve; la cola se llena de a tandas y queda chica. En esta realización el 90 % sale a los 266 s, antes que con 56 m (326 s).
 
 ### 24. Estudio 3: población y búsqueda en el tiempo (0:30)
 

@@ -46,11 +46,13 @@
   \end{columns}}
 % Animación: fotograma y enlace en el PDF, video en el PPTX [GPRES 2.4.8 y p. 3].
 \newcommand{\cuadro}[3][5.5cm]{\grafico[#1]{anim-#2.png}\par\smallskip{\small #3}\par{\scriptsize\color{gris}\enlace{#2}}}
-\newcommand{\animaciones}[5]{%
+% Tres por estudio: los dos extremos del barrido y el valor intermedio que se usa después.
+\newcommand{\animaciones}[7]{%
   \begin{columns}[t,onlytextwidth]
-    \begin{column}{.485\textwidth}\centering\cuadro{#1}{#2}\end{column}
-    \begin{column}{.485\textwidth}\centering\cuadro{#3}{#4}\end{column}
-  \end{columns}\cond{#5}}
+    \begin{column}{.32\textwidth}\centering\cuadro{#1}{#2}\end{column}
+    \begin{column}{.32\textwidth}\centering\cuadro{#3}{#4}\end{column}
+    \begin{column}{.32\textwidth}\centering\cuadro{#5}{#6}\end{column}
+  \end{columns}\cond{#7}}
 \newcommand{\fuente}[1]{\vfill{\tiny\color{gris}#1}}
 \newcommand{\paso}[1]{\tikz[baseline=-.6ex]\node[circle,fill=itbablue,text=white,font=\scriptsize\bfseries,inner sep=1.6pt,minimum size=11pt]{#1};}
 
@@ -285,7 +287,7 @@ Espera: de ver la salida a salir, media sobre los agentes
 
 % ---------------------------------------------------------- estudio 1
 \begin{frame}{Estudio 1: fuerza social}
-\animaciones{a0}{$A = 0$}{a2000}{$A = 2000$ N}{$N = 500$, ven la salida desde el inicio. Color: rapidez. 15 veces el tiempo real.}
+\animaciones{a0}{$A = 0$}{a1000}{$A = 1000$ N}{a2000}{$A = 2000$ N}{$N = 500$, ven la salida desde el inicio. Color: rapidez. 15 veces el tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 1: población en el tiempo}
@@ -311,7 +313,7 @@ En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
 
 % ---------------------------------------------------------- estudio 2
 \begin{frame}{Estudio 2: ruido de la manada}
-\animaciones{eta0}{$\eta = 0$}{eta1}{$\eta = 1$}{$\dvis = 7$ m, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
+\animaciones{eta0}{$\eta = 0$}{eta04}{$\eta = 0{,}4$}{eta1}{$\eta = 1$}{$\dvis = 7$ m, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}
@@ -342,7 +344,7 @@ $\eta = 0{,}4$ pasa al estudio 3
 
 % ---------------------------------------------------------- estudio 3
 \begin{frame}{Estudio 3: distancia de visibilidad}
-\animaciones{dvis1}{$\dvis = 1$ m}{dvis56}{$\dvis = 56$ m}{$\eta = 0$, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
+\animaciones{dvis1}{$\dvis = 1$ m}{dvis5}{$\dvis = 5$ m}{dvis56}{$\dvis = 56$ m}{$\eta = 0$, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 3: población y búsqueda en el tiempo}
