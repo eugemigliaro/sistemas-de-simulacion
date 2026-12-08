@@ -25,7 +25,7 @@ Buenas tardes. Somos Eugenio Migliaro, Francisco Costa y Franco Branda, del grup
 
 Una sala con una sola salida angosta. Frente a la salida se forma una cola, y el ritmo al que sale la gente lo fija esa salida. Pero en una evacuación real no todos saben dónde está: unos la buscan y, mientras tanto, siguen a los que tienen cerca. La pregunta que atraviesa el trabajo es cuál de las dos cosas limita la evacuación: pasar por la salida o encontrarla.
 
-### 4. Modelo: Social Force Model (0:45)
+### 4. Social Force Model (0:45)
 
 Cada agente es un disco con masa. Tres fuerzas:
 - **Deseo:** lleva la velocidad hacia la deseada, de módulo v_d y dirección e_i, en un tiempo τ.
@@ -38,7 +38,7 @@ Lo nuevo respecto del TP5 es todo lo que decide e_i, la dirección hacia la que 
 
 **Si preguntan:** g(x) es la superposición, o cero si no se tocan. Δv^t es la velocidad relativa tangencial.
 
-### 5. Modelo: hacia dónde camina el que no ve la salida (1:00)
+### 5. Dirección deseada: manada, paredes y salida (1:00)
 
 Se explica mientras corre la animación; el número de la esquina dice qué regla se está mostrando.
 
@@ -66,7 +66,7 @@ La sala del TP5: 50 m de lado y una salida de 0,8 m. 500 agentes con radios al a
 
 **Si preguntan por Δt:** sale de un test de convergencia (apéndice). Con 2 ms, las diferencias contra pasos más finos quedan dentro del intervalo del 95 %.
 
-### 10. Observables: la población de la sala (0:40)
+### 10. Observables: población y caudal (0:40)
 
 n(t) son los agentes que todavía están adentro. De ahí salen dos escalares:
 - **t90:** cuándo sale el 90 %. No usamos el último porque al final pueden quedar agentes trabados que no cambian nada del resto.
@@ -80,7 +80,7 @@ Cada escalar sale de una realización y después se promedia sobre las 10. Las q
 - **Polarización local φ:** para cada agente que busca, el módulo del promedio de las direcciones de los que también buscan y están a menos de d_vis. Vale 1 si todos caminan igual y tiende a 0 si caminan al azar. El escalar es su media en el estacionario: desde los 20 s hasta que vio la salida la mitad.
 - **Espera:** para cada agente, el tiempo entre que ve la salida y sale; se promedia sobre los agentes.
 
-### 12. Tres estudios, un parámetro por vez (0:30)
+### 12. Estudios realizados (0:30)
 
 Cada estudio varía un solo parámetro, como pidió la cátedra.
 - **Estudio 1:** A, con todos viendo la salida desde el principio, para calibrarla contra el caudal experimental. Después, con ese A, N de 100 a 1000.
@@ -103,7 +103,7 @@ Las 10 realizaciones de cada A. Con A = 2000 N, todas bajan juntas y rápido. Co
 
 **Decirlo sin que lo pregunten:** con A = 0 los promedios son sobre las 5 realizaciones que llegaron al 90 % de las salidas; con 100 y 250 N, sobre 8 y 9. Las barras de esos puntos no se leen igual que las demás.
 
-### 16. Estudio 1: calibración de A (0:50)
+### 16. Estudio 1: caudal y t90 en función de A (0:50)
 
 Arriba, el caudal específico; abajo, t90. **El caudal crece casi linealmente con A** en todo el rango, de 0,61 a 2,82 p/(m·s), y t90 baja de 928 a 202 s. Acá no se optimiza: **se calibra**. A no se puede medir en personas; el caudal específico sí. La banda verde es el rango experimental en condiciones normales, de 1,25 a 2 p/(m·s).
 
@@ -116,7 +116,7 @@ Caen en la banda A = 750 N (1,36) y A = 1000 N (1,66). Elegimos **1000 N**, el m
 - *¿Sus agentes están en condiciones normales?* No del todo: v_d = 1,5 m/s, heredado del TP5, es el techo de lo que [B26] cita como nervioso.
 - *¿Por qué A chico se traba?* Sin fuerza social, los agentes se tocan y la fricción sostiene el arco. La fuerza social los separa antes del contacto (inferencia nuestra, consistente con que desde 500 N no se traba ninguna).
 
-### 17. Estudio 1: con A fijo, el caudal depende de N (0:50)
+### 17. Estudio 1: caudal y contacto en función de N (0:50)
 
 Ahora **ponemos a prueba la calibración**: dejamos A = 1000 N y la misma sala, y movemos solo la cantidad de gente, de 100 a 1000. Si el caudal específico fuera una propiedad de la salida, esta curva sería plana. **No lo es:** baja un 38 %, de 2,32 a 1,44 p/(m·s). Con 100 y 200 agentes queda por encima del rango experimental, y con 300 en su borde. Es lo que nos había anticipado Parisi.
 
@@ -137,17 +137,17 @@ Izquierda: la fracción que todavía no vio la salida. Con η = 0, la búsqueda 
 
 Derecha: la polarización de los que buscan, cada realización hasta que vio la salida la mitad. Con η = 0 se ordenan en unos 20 s y quedan cerca de 1; con η = 1 queda cerca de 0,16. El escalar es su media desde los 20 s, la línea vertical.
 
-### 20. Estudio 2: qué limita, la salida o la búsqueda (0:40)
+### 20. Estudio 2: t_b y t90 en función de η (0:40)
 
 En violeta, la búsqueda; en naranja, t90. **Hasta η = 0,5**, el 90 % ve la salida antes de que se vacíe la cola, y t90 queda en unos 310 a 335 s: lo fija la salida. **Desde η = 0,55**, la búsqueda es más lenta que la salida y t90 la sigue a pocos segundos. De ahí crece rápido, hasta unos 9400 s con η = 1. La escala de tiempo es logarítmica, porque cubre dos órdenes de magnitud.
 
 **Si preguntan:** con η = 1, 3 de las 10 realizaciones no llegaron al 90 % de las salidas en 10 000 s.
 
-### 21. Estudio 2: transición orden-desorden (0:30)
+### 21. Estudio 2: polarización en función de η (0:30)
 
 La polarización media en el estacionario. Es la transición del Vicsek del TP2: cerca de 0,95 hasta η = 0,2, empieza a bajar y cae rápido entre 0,5 y 0,8. Con η = 1 queda en 0,16 y no en 0: cada uno ve pocos vecinos, y el promedio de pocas direcciones al azar no se anula.
 
-### 22. Estudio 2: un poco de ruido evacúa más rápido (0:40)
+### 22. Estudio 2: diferencia de t90 en función de η (0:40)
 
 La diferencia de t90 contra la misma condición inicial con todos viendo la salida, con el intervalo del 95 %. Por debajo de 0, evacúa más rápido. Con η de 0,05 a 0,45 la diferencia es significativa en 8 de los 11 valores. **La mayor es con η = 0,4: 34 s menos.** Ese η pasa al estudio 3.
 
@@ -165,7 +165,7 @@ La diferencia de t90 contra la misma condición inicial con todos viendo la sali
 
 En cada panel, la fracción adentro (negro) y la que todavía no vio la salida (azul punteado), promediadas sobre las 10 realizaciones. Lo sombreado entre las dos son los que ya vieron la salida y siguen adentro: la cola. Con 1 m las dos curvas van juntas: cada uno sale apenas encuentra la salida, y limita la búsqueda. Con 56 m nadie busca, todo es cola, y limita la salida.
 
-### 25. Estudio 3: dónde deja de limitar la búsqueda (0:50)
+### 25. Estudio 3: t_b y t90 en función de d_vis (0:50)
 
 Un panel por η. Azul, la búsqueda; naranja, t90; la línea, el t90 cuando todos ven la salida, que es lo que necesita la salida. **El cruce** es donde la búsqueda iguala ese tiempo: con η = 0, cerca de 3 m; con η = 0,4, entre 5 y 7 m. **Con ruido hace falta ver más lejos** para que la salida pase a limitar. Desde 10 m, t90 no se distingue del de todos viendo la salida.
 
@@ -175,11 +175,11 @@ Fíjense que cerca del cruce t90 queda un poco por debajo de la línea: con η =
 
 **Si preguntan si se trabó alguna:** una de las 220 (d_vis = 14 m, η = 0): un arco con contacto en la salida, sin relación con d_vis. No entra en los promedios.
 
-### 26. Estudio 3: quién espera a quién (0:40)
+### 26. Estudio 3: caudal y espera en función de d_vis (0:40)
 
 Arriba, el caudal específico; abajo, la espera desde que cada uno ve la salida. Mientras limita la búsqueda, el caudal no mide la salida sino a qué ritmo llega la gente: con 1 m es 0,09 p/(m·s), y la espera es de 3 s, porque nadie hace cola. A medida que crece d_vis, la espera sube hasta 198 s, cuando todos ven la salida. **El caudal es máximo cerca del cruce**, 2,1 p/(m·s) con 5 m y η = 0, contra 1,70 cuando todos ven la salida: la gente llega a la salida a medida que puede pasar.
 
-### 27. Punto extra (TP5): radios iguales (0:40)
+### 27. Punto extra (TP5): tiempo de ejecución con radios iguales (0:40)
 
 El punto c del TP5, con su sistema: 60 agentes sin fuerza social. Comparamos el tiempo de reloj de los tres esquemas con los radios del TP5 (línea llena, puntos llenos) y con todos los radios iguales a 0,215 m, el centro de ese rango (línea punteada, rombos). Las dos tandas se corrieron juntas en una sola computadora. **Los radios iguales no cambian el tiempo de reloj:** las diferencias quedan dentro de las barras. Y el orden se mantiene: el híbrido, abajo, es el más barato, entre un 17 y un 38 % menos que TSDMD con la misma condición inicial; EDMD, arriba, el más caro, de 1,4 a 1,7 veces TSDMD.
 
@@ -195,7 +195,7 @@ Leer los cinco puntos, sin agregar nada que no se haya mostrado [GPRES 2.5].
 
 ## Apéndice
 
-### 32. El A que hace máximo el caudal
+### 32. Apéndice: barrido extendido de A
 
 El barrido del estudio 1 extendido hasta 10 000 N, con las mismas 10 condiciones iniciales. El caudal sube hasta una meseta y después baja. El máximo es con A = 3250 N, con J/d = 3,44 ± 0,08 p/(m·s); de 2750 a 4000 N no se distingue de él con la diferencia pareada. Está un 72 % por encima del techo del rango experimental, así que no cambia la calibración: buscamos el A que reproduce el caudal medido, no el que más caudal da.
 
@@ -203,6 +203,6 @@ El barrido del estudio 1 extendido hasta 10 000 N, con las mismas 10 condiciones
 
 Lo último es una inferencia: no lo medimos.
 
-### 33. Paso temporal y corte
+### 33. Apéndice: paso temporal y corte de la fuerza social
 
 Δt de 0,5 a 2 ms y el corte de la fuerza social en 1 y 2 m, con A = 2000 N, el mayor del estudio 1. Todas las diferencias pareadas contra el valor más fino quedan dentro del intervalo del 95 %, así que usamos Δt = 2 ms y el corte en 1 m.

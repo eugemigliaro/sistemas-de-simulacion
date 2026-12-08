@@ -92,7 +92,7 @@
 \end{columns}
 \end{frame}
 
-\begin{frame}{Modelo: Social Force Model}
+\begin{frame}{Social Force Model}
 \vspace{-2mm}
 \begin{equation*}
 m_i \frac{d\vect{v}_i}{dt} =
@@ -119,7 +119,7 @@ $\vect{e}_i$: \textbf{hacia dónde quiere ir}
 \fuente{Helbing, Farkas y Vicsek, Nature (2000).}
 \end{frame}
 
-\begin{frame}{Modelo: hacia dónde camina el que no ve la salida}
+\begin{frame}{Dirección deseada: manada, paredes y salida}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{.52\textwidth}\centering
 \grafico[6.1cm]{anim-navegacion.png}\par{\scriptsize\color{gris}\enlace{navegacion}}
@@ -203,7 +203,7 @@ Inicio: posiciones al azar sin superponerse y dirección al azar
 \end{columns}
 \end{frame}
 
-\begin{frame}{Observables: la población de la sala}
+\begin{frame}{Observables: población y caudal}
 \begin{columns}[c,onlytextwidth]
 \begin{column}{.45\textwidth}\centering
 \begin{tikzpicture}[x=.82cm,y=.9cm]
@@ -264,7 +264,7 @@ Espera: de ver la salida a salir, media sobre los agentes
 \end{columns}
 \end{frame}
 
-\begin{frame}{Tres estudios, un parámetro por vez}
+\begin{frame}{Estudios realizados}
 \centering\small
 \begin{tabular}{@{}lllll@{}}
 \toprule
@@ -294,7 +294,7 @@ Con $A = 0$, la salida se traba en \valor{trabadasACero} de 10 realizaciones
 \cond{$N = 500$, ven la salida desde el inicio, 10 realizaciones por valor de $A$.}}
 \end{frame}
 
-\begin{frame}{Estudio 1: calibración de $A$}
+\begin{frame}{Estudio 1: caudal y $t_{90}$ en función de $A$}
 \figura[.56]{caudal-a.pdf}{%
 Banda: \textcolor{banda}{\textbf{rango experimental}} de $J/d$\par\bigskip
 \textcolor{accent}{\textbf{$A = 1000$ N}}: $J/d = $ \valor{jdAMil}, el más cercano al centro
@@ -302,7 +302,7 @@ Banda: \textcolor{banda}{\textbf{rango experimental}} de $J/d$\par\bigskip
 \fuente{Rango experimental en condiciones normales: tabla de la Teórica 6 (nueve fuentes, 1958 a 2007).}
 \end{frame}
 
-\begin{frame}{Estudio 1: con $A$ fijo, el caudal depende de $N$}
+\begin{frame}{Estudio 1: caudal y contacto en función de $N$}
 \figura[.56]{caudal-n.pdf}{%
 $J/d$ baja \valor{caidaN} entre $N = 100$ y $N = 1000$\par\bigskip
 En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
@@ -319,20 +319,20 @@ En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
 \cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones por valor de $\eta$. Polarización: hasta que vio la salida la mitad; $\bar\varphi$ es su media desde los 20 s.}
 \end{frame}
 
-\begin{frame}{Estudio 2: qué limita, la salida o la búsqueda}
+\begin{frame}{Estudio 2: $\tb$ y $t_{90}$ en función de $\eta$}
 \figura{t90-eta.pdf}{%
 Hasta $\eta = 0{,}5$: limita la \textbf{salida}\par\bigskip
 Desde $\eta = 0{,}55$: limita la \textbf{búsqueda}
 \cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones.}}
 \end{frame}
 
-\begin{frame}{Estudio 2: transición orden-desorden}
+\begin{frame}{Estudio 2: polarización en función de $\eta$}
 \figura{polarizacion-barrido.pdf}{%
 La manada se desordena entre $\eta \approx 0{,}5$ y $0{,}8$
 \cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones.}}
 \end{frame}
 
-\begin{frame}{Estudio 2: un poco de ruido evacúa más rápido}
+\begin{frame}{Estudio 2: diferencia de $t_{90}$ en función de $\eta$}
 \figura{diferencia-eta.pdf}{%
 Debajo de 0: evacúa más rápido que si todos vieran la salida\par\bigskip
 Mayor diferencia con $\eta = $ \valor{etaMejor}: \valor{difEtaMejor} menos\par\bigskip
@@ -350,7 +350,7 @@ $\eta = 0{,}4$ pasa al estudio 3
 \cond{\textcolor{sale}{\rule{8pt}{6pt}} vieron la salida y siguen adentro. $\eta = 0$, $N = 500$, $A = 1000$ N, 10 realizaciones por valor de $\dvis$.}
 \end{frame}
 
-\begin{frame}{Estudio 3: dónde deja de limitar la búsqueda}
+\begin{frame}{Estudio 3: $\tb$ y $t_{90}$ en función de $\dvis$}
 \figura[.66]{cruce-dvis.pdf}{%
 Línea: $t_{90}$ si todos ven la salida\par\bigskip
 La búsqueda la cruza\\[3pt]
@@ -359,7 +359,7 @@ $\eta = 0{,}4$: \valor{cruceEtaCuatro}
 \cond{$N = 500$, $A = 1000$ N, 10 realizaciones.}}
 \end{frame}
 
-\begin{frame}{Estudio 3: quién espera a quién}
+\begin{frame}{Estudio 3: caudal y espera en función de $\dvis$}
 \figura[.56]{caudal-espera-dvis.pdf}{%
 Cerca del cruce, $J/d$ máximo: \valor{jdMaxDvis}\par\bigskip
 Si todos ven la salida, cada uno espera \valor{esperaTotal}
@@ -367,7 +367,7 @@ Si todos ven la salida, cada uno espera \valor{esperaTotal}
 \end{frame}
 
 % ---------------------------------------------------------- punto extra
-\begin{frame}{Punto extra (TP5): radios iguales}
+\begin{frame}{Punto extra (TP5): tiempo de ejecución con radios iguales}
 \figura[.6]{extra-tiempos.pdf}{%
 Con radios iguales, el mismo tiempo de reloj\par\bigskip
 Híbrido $<$ TSDMD $<$ EDMD en los dos casos
@@ -396,7 +396,7 @@ Híbrido $<$ TSDMD $<$ EDMD en los dos casos
 \section{Apéndice}
 \begin{frame}\sectionpage\end{frame}
 
-\begin{frame}{Apéndice: el $A$ que hace máximo el caudal}
+\begin{frame}{Apéndice: barrido extendido de $A$}
 \figura[.56]{caudal-a-extendido.pdf}{%
 Máximo: $A = $ \valor{aOptimo}, $J/d = $ \valor{jdOptimo}\par\bigskip
 \valor{aOptimoRango}\par\bigskip
