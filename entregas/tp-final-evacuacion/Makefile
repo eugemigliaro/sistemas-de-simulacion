@@ -2,7 +2,7 @@ PYTHON ?= $(firstword $(wildcard python/.venv/bin/python ../tp3-billar-metegol/p
 export PYTHONPATH := $(CURDIR)/python/src
 export MPLBACKEND := Agg
 
-.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad extra figures presentation videos delivery
+.PHONY: release test sanitize python-env dt corte fuerza-social manada visibilidad extra figures presentation informe videos delivery
 
 release:
 	$(MAKE) -C cpp release
@@ -44,6 +44,9 @@ extra: release
 # Presentación y entrega.
 presentation:
 	$(PYTHON) scripts/build_presentation.py
+# Esqueleto del informe (docx con figuras, ecuaciones y tablas; el texto se redacta en Google Docs).
+informe:
+	$(PYTHON) scripts/build_informe.py
 figures:
 	$(PYTHON) scripts/build_figures.py
 # Animaciones: las de los estudios (corridas del motor) y la explicativa del modelo (Manim,
