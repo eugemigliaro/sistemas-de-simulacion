@@ -33,7 +33,9 @@
 \newcommand{\tb}{t_{\mathrm{b}}}
 \newcommand{\valor}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\textcolor{accent}{[pendiente]}\fi}
 \newcommand{\enlace}[1]{\ifcsname enlace#1\endcsname\csname enlace#1\endcsname\else Enlace de YouTube pendiente\fi}
-% Condiciones del resultado, al costado de la figura [GPRES 1.7].
+% Condiciones del resultado, al costado de la figura [GPRES 1.7]. Solo lo que no se dijo antes: N, A,
+% las 10 realizaciones y los fijos de cada estudio están en Sistema simulado y Estudios realizados, y no se
+% repiten (pedido del usuario, 10/12).
 \newcommand{\cond}[1]{\par\vfill{\footnotesize\color{gris}#1\par}}
 % Figura a la izquierda y pocas líneas al costado.
 \newcommand{\grafico}[2][6.6cm]{%
@@ -129,7 +131,7 @@ $\vect{e}_i$: \textbf{hacia dónde quiere ir}
 \begin{column}{.46\textwidth}
 \paso{1}\ \textbf{Manada} (Vicsek), cada $\Delta t_d$:
 \[
-\vect{e}_i \leftarrow \mathcal{R}_\eta\!\left[\frac{\sum_{j} \hat{\vect{v}}_j}{\big|\sum_{j} \hat{\vect{v}}_j\big|}\right]
+\textcolor{itbablue}{\vect{e}_i} \leftarrow \mathcal{R}_\eta\!\left[\frac{\sum_{j} \textcolor{gris}{\hat{\vect{v}}_j}}{\big|\sum_{j} \textcolor{gris}{\hat{\vect{v}}_j}\big|}\right]
 \]
 {\small $j$: los que ve a menos de $\dvis$, él incluido\\
 $\mathcal{R}_\eta$: giro al azar en $[-\eta\pi, \eta\pi]$}\\[10pt]
@@ -287,20 +289,18 @@ Espera: de ver la salida a salir, media sobre los agentes
 
 % ---------------------------------------------------------- estudio 1
 \begin{frame}{Estudio 1: fuerza social}
-\animaciones{a0}{$A = 0$}{a1000}{$A = 1000$ N}{a2000}{$A = 2000$ N}{$N = 500$, ven la salida desde el inicio. Color: rapidez. 15 veces el tiempo real.}
+\animaciones{a0}{$A = 0$}{a1000}{$A = 1000$ N}{a2000}{$A = 2000$ N}{15 veces el tiempo real.}
 \end{frame}
 
 \begin{frame}{Estudio 1: población en el tiempo}
 \figura{poblacion-a.pdf}{%
-Con $A = 0$, la salida se traba en \valor{trabadasACero} de 10 realizaciones
-\cond{$N = 500$, ven la salida desde el inicio, 10 realizaciones por valor de $A$.}}
+Con $A = 0$, la salida se traba en \valor{trabadasACero} de 10 realizaciones}
 \end{frame}
 
 \begin{frame}{Estudio 1: caudal y $t_{90}$ en función de $A$}
 \figura[.56]{caudal-a.pdf}{%
 Banda: \textcolor{banda}{\textbf{rango experimental}} de $J/d$\par\bigskip
-\textcolor{accent}{\textbf{$A = 1000$ N}}: $J/d = $ \valor{jdAMil}, el más cercano al centro
-\cond{$N = 500$, ven la salida desde el inicio, 10 realizaciones.}}
+\textcolor{accent}{\textbf{$A = 1000$ N}}: $J/d = $ \valor{jdAMil}, el más cercano al centro}
 \fuente{Rango experimental en condiciones normales: tabla de la Teórica 6 (nueve fuentes, 1958 a 2007).}
 \end{frame}
 
@@ -308,30 +308,28 @@ Banda: \textcolor{banda}{\textbf{rango experimental}} de $J/d$\par\bigskip
 \figura[.56]{caudal-n.pdf}{%
 $J/d$ baja \valor{caidaN} entre $N = 100$ y $N = 1000$\par\bigskip
 En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
-\cond{$A = 1000$ N, ven la salida desde el inicio, 10 realizaciones. Cola: a menos de 2 m del centro de la salida, entre el 10 \% y el 90 \% de las salidas.}}
+\cond{Cola: a menos de 2 m del centro de la salida, entre el 10 \% y el 90 \% de las salidas.}}
 \end{frame}
 
 % ---------------------------------------------------------- estudio 2
 \begin{frame}{Estudio 2: ruido de la manada}
-\animaciones{eta0}{$\eta = 0$}{eta04}{$\eta = 0{,}4$}{eta1}{$\eta = 1$}{$\dvis = 7$ m, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
+\animaciones{eta0}{$\eta = 0$}{eta04}{$\eta = 0{,}4$}{eta1}{$\eta = 1$}{\textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}.}
 \end{frame}
 
 \begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}
 \centering\grafico[5.7cm]{manada-tiempo.pdf}
-\cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones por valor de $\eta$. Polarización: hasta que vio la salida la mitad; $\bar\varphi$ es su media desde los 20 s.}
+\cond{Polarización: hasta que vio la salida la mitad; $\bar\varphi$ es su media desde los 20 s.}
 \end{frame}
 
 \begin{frame}{Estudio 2: $\tb$ y $t_{90}$ en función de $\eta$}
 \figura{t90-eta.pdf}{%
 Hasta $\eta = 0{,}5$: limita la \textbf{salida}\par\bigskip
-Desde $\eta = 0{,}55$: limita la \textbf{búsqueda}
-\cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones.}}
+Desde $\eta = 0{,}55$: limita la \textbf{búsqueda}}
 \end{frame}
 
 \begin{frame}{Estudio 2: polarización en función de $\eta$}
 \figura{polarizacion-barrido.pdf}{%
-La manada se desordena entre $\eta \approx 0{,}5$ y $0{,}8$
-\cond{$\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones.}}
+La manada se desordena entre $\eta \approx 0{,}5$ y $0{,}8$}
 \end{frame}
 
 \begin{frame}{Estudio 2: diferencia de $t_{90}$ en función de $\eta$}
@@ -339,17 +337,17 @@ La manada se desordena entre $\eta \approx 0{,}5$ y $0{,}8$
 Debajo de 0: evacúa más rápido que si todos vieran la salida\par\bigskip
 Mayor diferencia con $\eta = $ \valor{etaMejor}: \valor{difEtaMejor} menos\par\bigskip
 $\eta = 0{,}4$ pasa al estudio 3
-\cond{Diferencia con la misma condición inicial, intervalo del 95 \%. $\dvis = 7$ m, $N = 500$, $A = 1000$ N, 10 realizaciones.}}
+\cond{Diferencia con la misma condición inicial, intervalo del 95 \%.}}
 \end{frame}
 
 % ---------------------------------------------------------- estudio 3
 \begin{frame}{Estudio 3: distancia de visibilidad}
-\animaciones{dvis1}{$\dvis = 1$ m}{dvis5}{$\dvis = 5$ m}{dvis56}{$\dvis = 56$ m}{$\eta = 0$, $N = 500$, $A = 1000$ N. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}. 15 veces el tiempo real.}
+\animaciones{dvis1}{$\dvis = 1$ m}{dvis5}{$\dvis = 5$ m}{dvis56}{$\dvis = 56$ m}{$\eta = 0$. \textcolor{busca}{Busca}, \textcolor{sale}{ya vio la salida}.}
 \end{frame}
 
 \begin{frame}{Estudio 3: población y búsqueda en el tiempo}
 \centering\grafico[5.5cm]{visibilidad-tiempo.pdf}
-\cond{\textcolor{sale}{\rule{8pt}{6pt}} vieron la salida y siguen adentro. $\eta = 0$, $N = 500$, $A = 1000$ N, 10 realizaciones por valor de $\dvis$.}
+\cond{\textcolor{sale}{\rule{8pt}{6pt}} vieron la salida y siguen adentro. $\eta = 0$.}
 \end{frame}
 
 \begin{frame}{Estudio 3: $\tb$ y $t_{90}$ en función de $\dvis$}
@@ -357,15 +355,13 @@ $\eta = 0{,}4$ pasa al estudio 3
 Línea: $t_{90}$ si todos ven la salida\par\bigskip
 La búsqueda la cruza\\[3pt]
 $\eta = 0$: \valor{cruceEtaCero}\\
-$\eta = 0{,}4$: \valor{cruceEtaCuatro}
-\cond{$N = 500$, $A = 1000$ N, 10 realizaciones.}}
+$\eta = 0{,}4$: \valor{cruceEtaCuatro}}
 \end{frame}
 
 \begin{frame}{Estudio 3: caudal y espera en función de $\dvis$}
 \figura[.56]{caudal-espera-dvis.pdf}{%
 Cerca del cruce, $J/d$ máximo: \valor{jdMaxDvis}\par\bigskip
-Si todos ven la salida, cada uno espera \valor{esperaTotal}
-\cond{$N = 500$, $A = 1000$ N, 10 realizaciones.}}
+Si todos ven la salida, cada uno espera \valor{esperaTotal}}
 \end{frame}
 
 % ---------------------------------------------------------- punto extra
@@ -402,8 +398,7 @@ Híbrido $<$ TSDMD $<$ EDMD en los dos casos
 \figura[.56]{caudal-a-extendido.pdf}{%
 Máximo: $A = $ \valor{aOptimo}, $J/d = $ \valor{jdOptimo}\par\bigskip
 \valor{aOptimoRango}\par\bigskip
-Fuera del rango experimental: no se usa
-\cond{$N = 500$, ven la salida desde el inicio, 10 realizaciones.}}
+Fuera del rango experimental: no se usa}
 \end{frame}
 
 \begin{frame}{Apéndice: paso temporal y corte de la fuerza social}
@@ -411,7 +406,7 @@ Fuera del rango experimental: no se usa
 \begin{column}{.485\textwidth}\centering\grafico[5.4cm]{dt-validacion.pdf}\end{column}
 \begin{column}{.485\textwidth}\centering\grafico[5.4cm]{corte-validacion.pdf}\end{column}
 \end{columns}
-\cond{Diferencias contra el valor más fino dentro del intervalo del 95 \%: $\Delta t = 2\cdot10^{-3}$ s y corte en 1 m. $N = 500$, $A = 2000$ N, 10 realizaciones.}
+\cond{Con $A = 2000$ N. Diferencias contra el valor más fino dentro del intervalo del 95 \%: $\Delta t = 2\cdot10^{-3}$ s y corte en 1 m.}
 \end{frame}
 
 \end{document}

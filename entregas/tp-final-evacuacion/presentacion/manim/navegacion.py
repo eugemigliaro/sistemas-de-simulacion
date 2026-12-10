@@ -8,6 +8,13 @@ motor (cpp/src/navigation.cpp):
    esquina, la que se aleja de las dos (avoid_walls).
 3. Salida: cuando la puerta queda a menos de d_vis, va hacia ella y no la olvida (update_sight).
 
+Dos flechas sobre el agente: la azul es la dirección deseada e_i, que cambia de golpe en cada
+decisión; la gris, la velocidad, que no gira de golpe sino que se relaja hacia v_d e_i con la
+ecuación del modelo sin las fuerzas, dv/dt = (v_d e_i - v)/tau, con v_d = 1,5 m/s y tau = 0,5 s
+(una unidad de la escena es 1 m y el video corre en tiempo real). Simplificación: el motor apunta
+al punto más cercano del 60 % central de la puerta y la fuerza de la pared lo separa del marco;
+el esquema no tiene fuerzas y apunta al centro de la puerta, para no rozar el marco.
+
 Fondo blanco y colores de las diapositivas y de las animaciones de los estudios: azul, todavía
 busca; naranja, ya vio la salida. Sin textos explicativos adentro [GPRES 1.7]: las tres reglas
 están escritas al costado, en la diapositiva, y el número de la esquina dice cuál se muestra.
@@ -18,9 +25,9 @@ Uso (desde entregas/tp-final-evacuacion): make videos, o
 from __future__ import annotations
 
 import numpy as np
-from manim import (DOWN, LEFT, ORIGIN, RIGHT, UP, Arrow, Circle, Create, DashedVMobject, Dot, FadeIn,
-                   FadeOut, Line, MathTex, Polygon, Rectangle, Scene, Sector, Text, Transform, VGroup,
-                   ValueTracker, always_redraw, config, linear, rate_functions)
+from manim import (RIGHT, UP, Arrow, Circle, Create, DashedVMobject, Dot, FadeIn, FadeOut, Line, MathTex,
+                   Scene, Sector, Text, Transform, UpdateFromAlphaFunc, VGroup, ValueTracker,
+                   always_redraw, config, linear, rate_functions)
 
 config.background_color = "#ffffff"
 config.frame_height = 8.0
@@ -36,7 +43,9 @@ RADIUS = 0.21           # agente
 VISIBILITY = 1.9        # d_vis del esquema
 WALL_X, FLOOR_Y = -4.9, -3.0
 DOOR = (2.4, 3.3)       # hueco de la puerta en el piso
-V_LEN, E_LEN = 0.9, 1.4  # flechas de velocidad y de dirección deseada
+V_LEN, E_LEN = 0.9, 1.4  # flechas de velocidad (con rapidez v_d) y de dirección deseada
+DESIRED_SPEED, TAU = 1.5, 0.5  # v_d (m/s) y tau (s) del modelo
+STEP = 1 / 600          # paso de integración de la trayectoria del esquema (s)
 
 
 def unit(angle: float) -> np.ndarray:
@@ -50,6 +59,25 @@ def angle_of(v: np.ndarray) -> float:
 def arrow(start: np.ndarray, direction: np.ndarray, length: float, color: str, width: float = 7) -> Arrow:
     return Arrow(start, start + length * direction, buff=0, color=color, stroke_width=width,
                  max_tip_length_to_length_ratio=0.3, max_stroke_width_to_length_ratio=12)
+
+
+def velocity_arrow(start: np.ndarray, velocity: np.ndarray) -> Arrow:
+    """Flecha gris de la velocidad: largo V_LEN cuando la rapidez es v_d."""
+    speed = float(np.linalg.norm(velocity))
+    return arrow(start, velocity / speed, V_LEN * speed / DESIRED_SPEED, MUTED, 6)
+
+
+def trajectory(position: np.ndarray, velocity: np.ndarray, desired, stop):
+    """Integra dv/dt = (v_d e - v)/tau, dx/dt = v hasta que stop(x) sea cierto. desired(x) da e.
+    Devuelve las muestras (x, v, e) y la duración en segundos."""
+    x, v = position.copy(), velocity.copy()
+    samples = [(x.copy(), v.copy(), desired(x))]
+    while not stop(x):
+        e = desired(x)
+        v = v + STEP * (DESIRED_SPEED * e - v) / TAU
+        x = x + STEP * v
+        samples.append((x.copy(), v.copy(), e))
+    return samples, STEP * (len(samples) - 1)
 
 
 class Navegacion(Scene):
@@ -129,37 +157,56 @@ class Navegacion(Scene):
         self.remove(needle)
         e = arrow(center, unit(heading), E_LEN, DIRECTION, 10)
         self.add(e)
-        self.play(FadeOut(copies, wedge, eta, near_dots, near_v, far_dots, far_v, me_v, reach, reach_label),
+        self.add(me_v)  # la velocidad propia, encima de la dirección deseada
+        self.play(FadeOut(copies, wedge, eta, near_dots, near_v, far_dots, far_v, reach, reach_label),
                   run_time=0.8)
 
         # 2. Paredes ----------------------------------------------------------------------
         self.step(2)
-        position = ValueTracker(0.0)
-        # Tramo 1: sigue su dirección hasta que la pared izquierda entra en d_vis.
-        start = center.copy()
-        stop_x = WALL_X + VISIBILITY - 0.02
-        travel = (start[0] - stop_x) / -unit(heading)[0]
-        first = start + travel * unit(heading)
-        body = VGroup(me, ring, e)
-        self.play(body.animate.shift(first - start), run_time=1.6, rate_func=linear)
+        velocity = DESIRED_SPEED * unit(own)
+
+        def follow(samples, duration, color=DIRECTION, fade_below=None, with_ring=True):
+            """Mueve al agente por la trayectoria: e cambia de golpe, la velocidad gira de a poco.
+            Con fade_below, se desvanece al cruzar esa altura (ya salió)."""
+            last = len(samples) - 1
+
+            def update(group, alpha):
+                x, v, d = samples[min(int(round(alpha * last)), last)]
+                me.move_to(x)
+                if with_ring:
+                    ring.move_to(x)
+                e.become(arrow(x, d, E_LEN, color, 10))
+                me_v.become(velocity_arrow(x, v))
+                if fade_below is not None:
+                    opacity = float(np.clip((x[1] - fade_below + 0.7) / 0.7, 0.0, 1.0))
+                    for mob in (me, e, me_v):
+                        mob.set_opacity(opacity)
+
+            moving = VGroup(me, ring, e, me_v) if with_ring else VGroup(me, e, me_v)
+            self.play(UpdateFromAlphaFunc(moving, update), run_time=duration, rate_func=linear)
+            return samples[-1][0], samples[-1][1]
 
         def forbidden(center_point: np.ndarray, normal: np.ndarray) -> Sector:
             """Medio disco de las direcciones con componente hacia la pared (normal: de la pared al agente)."""
             return Sector(radius=VISIBILITY, start_angle=np.radians(angle_of(-normal) - 90), angle=np.pi,
                           color=FORBIDDEN, fill_opacity=0.55, stroke_width=0).move_arc_center_to(center_point)
 
+        # Tramo 1: sigue su dirección deseada hasta que la pared izquierda entra en d_vis.
+        samples, duration = trajectory(center, velocity, lambda x: unit(heading),
+                                       lambda x: x[0] - WALL_X <= VISIBILITY)
+        first, velocity = follow(samples, duration)
         left_seen = Line([WALL_X, first[1] - 1.2, 0], [WALL_X, first[1] + 1.2, 0]).set_stroke(NOISE, 10)
         shade = forbidden(first, RIGHT)
         self.bring_to_back(shade)
         self.play(FadeIn(shade), Create(left_seen), run_time=0.6)
-        slide = arrow(first, unit(-90), E_LEN, DIRECTION, 10)
-        self.play(Transform(e, slide), run_time=0.8)
+        self.play(Transform(e, arrow(first, unit(-90), E_LEN, DIRECTION, 10)), run_time=0.8)
         self.wait(1.0)
         self.play(FadeOut(shade), FadeOut(left_seen), run_time=0.3)
 
-        # Tramo 2: desliza hacia abajo hasta que el piso también entra en d_vis (esquina).
-        second = np.array([first[0], FLOOR_Y + VISIBILITY - 0.02, 0])
-        self.play(body.animate.shift(second - first), run_time=1.4, rate_func=linear)
+        # Tramo 2: baja, girando de a poco, hasta que el piso también entra en d_vis (esquina).
+        samples, duration = trajectory(first, velocity, lambda x: unit(-90),
+                                       lambda x: x[1] - FLOOR_Y <= VISIBILITY)
+        second, velocity = follow(samples, duration)
         corner = VGroup(forbidden(second, RIGHT), forbidden(second, UP))
         seen_walls = VGroup(Line([WALL_X, FLOOR_Y, 0], [WALL_X, second[1] + 1.2, 0]),
                             Line([WALL_X, FLOOR_Y, 0], [second[0] + 1.3, FLOOR_Y, 0])).set_stroke(NOISE, 10)
@@ -171,19 +218,28 @@ class Navegacion(Scene):
 
         # Tramo 3: sigue el piso hasta que la puerta entra en d_vis.
         door_center = np.array([(DOOR[0] + DOOR[1]) / 2, FLOOR_Y, 0])
-        third_x = DOOR[0] - np.sqrt(VISIBILITY ** 2 - (second[1] - FLOOR_Y) ** 2) + 0.02
-        third = np.array([third_x, second[1], 0])
-        self.play(body.animate.shift(third - second), run_time=2.4, rate_func=linear)
+
+        def door_distance(x: np.ndarray) -> float:
+            return float(np.hypot(x[0] - np.clip(x[0], DOOR[0], DOOR[1]), x[1] - FLOOR_Y))
+
+        samples, duration = trajectory(second, velocity, lambda x: unit(0),
+                                       lambda x: door_distance(x) <= VISIBILITY)
+        third, velocity = follow(samples, duration)
 
         # 3. Salida -----------------------------------------------------------------------
         self.step(3)
         door_mark = Line([DOOR[0], FLOOR_Y, 0], [DOOR[1], FLOOR_Y, 0]).set_stroke(SAW, 10)
-        towards = door_center - third
-        towards /= np.linalg.norm(towards)
+
+        def towards_door(x: np.ndarray) -> np.ndarray:
+            """Hacia el centro de la puerta; ya afuera, hacia abajo (se aleja de la puerta)."""
+            if x[1] < FLOOR_Y:
+                return unit(-90)
+            d = door_center - x
+            return d / np.linalg.norm(d)
+
         self.play(Create(door_mark), me.animate.set_color(SAW), FadeOut(ring),
-                  Transform(e, arrow(third, towards, E_LEN, SAW, 10)), run_time=0.8)
+                  Transform(e, arrow(third, towards_door(third), E_LEN, SAW, 10)), run_time=0.8)
         self.wait(0.5)
-        out = door_center + np.array([0, -0.7, 0])
-        self.play(VGroup(me, e).animate.shift(door_center - third), run_time=1.4, rate_func=linear)
-        self.play(me.animate.move_to(out), FadeOut(e), run_time=0.6, rate_func=linear)
+        samples, duration = trajectory(third, velocity, towards_door, lambda x: x[1] < FLOOR_Y - 0.7)
+        follow(samples, duration, color=SAW, fade_below=FLOOR_Y, with_ring=False)
         self.wait(1.0)

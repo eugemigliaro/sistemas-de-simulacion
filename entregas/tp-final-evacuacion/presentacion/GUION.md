@@ -8,7 +8,7 @@ Duración: la defensa es de 20 min (dato del grupo, 07/12; GPRES 1.3 da 10 a 15 
 |---|---|---|---|
 | Introducción, implementación y simulaciones | Franco | 1 a 12 | 4:30 |
 | Estudios 1 y 2 | Francisco | 13 a 22 | 5:20 |
-| Estudio 3, punto extra y conclusiones | Eugenio | 23 a 30 | 4:10 |
+| Estudio 3, punto extra y conclusiones | Eugenio | 23 a 30 | 4:20 |
 | Apéndice (solo si preguntan) | quien corresponda | 31 a 33 | — |
 
 Los números de las diapositivas de resultados salen de `valores.tex`. Los que se dicen acá y no están en la diapositiva salen de `docs/decisiones.md` (tanda final, 07/12).
@@ -40,7 +40,7 @@ Lo nuevo respecto del TP5 es todo lo que decide e_i, la dirección hacia la que 
 
 ### 5. Dirección deseada: manada, paredes y salida (1:00)
 
-Se explica mientras corre la animación; el número de la esquina dice qué regla se está mostrando.
+Se explica mientras corre la animación; el número de la esquina dice qué regla se está mostrando. Las flechas grises son velocidades; la azul, la dirección deseada e_i, la que deciden las reglas (los mismos colores que en la fórmula). Cuando una regla cambia e_i, la azul gira de golpe, pero el agente no: su velocidad se relaja hacia v_d e_i en un tiempo τ = 0,5 s, como dice la ecuación del modelo, y la gris alcanza a la azul de a poco.
 
 1. **Manada.** El agente no ve la salida. Mira a los que tiene a menos de d_vis, él incluido, y toma el promedio de las direcciones en que caminan. Promediamos versores, así que cada uno pesa lo mismo, camine rápido o esté casi quieto. Después le suma un giro al azar, uniforme entre −ηπ y ηπ: η es el ruido, el pánico. Es el modelo de Vicsek del TP2, con las velocidades reales de los vecinos. Se revisa cada Δt_d = 0,5 s.
 2. **Paredes.** Si ve una pared, no camina hacia ella: toma la dirección más cercana que no tenga componente hacia ninguna pared que ve. Con una pared es deslizar en paralelo; en una esquina, la única permitida se aleja de las dos.
@@ -161,9 +161,9 @@ La diferencia de t90 contra la misma condición inicial con todos viendo la sali
 
 η = 0 y tres valores de d_vis. Con 1 m casi nadie ve la salida: la encuentran al pasar justo al lado, y en 600 s salen 165. Con 56 m todos la ven desde el principio (la esquina más lejana está a 55,7 m): es el caso del estudio 1 con A = 1000 N, una sola cola grande. En el medio, 5 m: la manada recorre la sala y, cada vez que pasa frente a la salida, una parte la ve; la cola se llena de a tandas y queda chica. En esta realización el 90 % sale a los 266 s, antes que con 56 m (326 s).
 
-### 24. Estudio 3: población y búsqueda en el tiempo (0:30)
+### 24. Estudio 3: población y búsqueda en el tiempo (0:40)
 
-En cada panel, la fracción adentro (negro) y la que todavía no vio la salida (azul punteado), promediadas sobre las 10 realizaciones. Lo sombreado entre las dos son los que ya vieron la salida y siguen adentro: la cola. Con 1 m las dos curvas van juntas: cada uno sale apenas encuentra la salida, y limita la búsqueda. Con 56 m nadie busca, todo es cola, y limita la salida.
+En cada panel, la fracción adentro (negro) y la que todavía no vio la salida (azul punteado), promediadas sobre las 10 realizaciones. Lo sombreado entre las dos son los que ya vieron la salida y siguen adentro: la cola. Con 1 m las dos curvas van juntas: cada uno sale apenas encuentra la salida, y limita la búsqueda. Con 56 m nadie busca, todo es cola, y limita la salida. En el medio, con 5 m, la franja es angosta: la salida se encuentra de a tandas, cada vez que la manada pasa frente a ella, y en la cola nunca hay más de unos 200 agentes, contra los 500 de 56 m. Cada uno espera en promedio unos 55 s desde que ve la salida, contra 198 s cuando todos la ven. Es el caso con más caudal, como vamos a ver.
 
 ### 25. Estudio 3: t_b y t90 en función de d_vis (0:50)
 

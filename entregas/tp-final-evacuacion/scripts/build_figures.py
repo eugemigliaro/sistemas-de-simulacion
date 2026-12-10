@@ -218,11 +218,12 @@ def series_dvis(visibility: float, noise: float, seed: int):
 
 
 def visibilidad_tiempo() -> None:
-    """Un panel por d_vis extremo: fracción adentro y fracción que no vio la salida (media de las
-    10 realizaciones). Entre las dos curvas, los que ya vieron la salida y siguen adentro."""
-    figure, axes = plt.subplots(1, 2, figsize=(14.4, 5.2), sharey=True, gridspec_kw={"wspace": .08})
+    """Un panel por d_vis, los dos extremos y 5 m (el caudal máximo): fracción adentro y fracción
+    que no vio la salida (media de las 10 realizaciones). Entre las dos curvas, los que ya vieron
+    la salida y siguen adentro."""
+    figure, axes = plt.subplots(1, 3, figsize=(14.4, 5.4), sharey=True, gridspec_kw={"wspace": .08})
     grid = np.logspace(0, np.log10(2e4), 600)
-    for axis, visibility in zip(axes, (1.0, 56.0)):
+    for axis, visibility in zip(axes, (1.0, 5.0, 56.0)):
         inside, searching = [], []
         for seed in SEEDS:
             data = series_dvis(visibility, 0.0, seed)
@@ -235,10 +236,11 @@ def visibilidad_tiempo() -> None:
         axis.set_xscale("log")
         axis.set_xlim(1, 2e4)
         axis.set_ylim(0, 1.02)
-        axis.set_xlabel("Tiempo (s)")
+        axis.set_xticks([10, 100, 1000, 10000])  # sin 10^0: se pisaría con el 10^4 del panel vecino
         corner(axis, f"$d_{{vis}}$ = {visibility:g} m")
         powers(axis)
         comma_axis(axis, "y")
+    figure.supxlabel("Tiempo (s)", y=-0.02, fontsize=22)
     axes[0].set_ylabel("Fracción de los agentes")
     axes[0].legend(loc="lower left")
     save(figure, FIGURES / "visibilidad-tiempo")
