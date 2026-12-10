@@ -125,19 +125,16 @@ def caudal_tiempo_a(rows, output: str, optimum: float | None = None) -> None:
 
 
 def caudal_n() -> None:
-    """J/d y la fracción de la cola que toca a otro, en función de N (A calibrado)."""
-    rows, door = table("fuerza-social-n.csv"), table("fuerza-social-puerta.csv")
-    figure, (top, bottom) = plt.subplots(2, 1, figsize=(7.6, 7.4), sharex=True, gridspec_kw={"hspace": .12})
-    band(top)
-    guide(top, column(rows, "N"), column(rows, "specific_flow_mean"), column(rows, "specific_flow_std"), BLUE)
-    guide(bottom, column(door, "N"), 100 * column(door, "touching"), None, ORANGE, "s")
-    top.set_ylabel("Caudal específico\n(p/(m·s))")
-    top.set_ylim(0, None)
-    bottom.set_ylabel("Cola que toca\na otro agente (%)")
-    bottom.set_ylim(0, 105)
-    bottom.set_xlabel("Cantidad de agentes $N$")
-    for axis in (top, bottom):
-        comma_axis(axis)
+    """J/d en función de N (A calibrado). El contacto en la cola (puerta_fuerza_social.py) ya no
+    va en la figura: es una inferencia sobre el mecanismo y se cuenta de palabra si preguntan."""
+    rows = table("fuerza-social-n.csv")
+    figure, axis = plt.subplots(figsize=(7.6, 5.4))
+    band(axis)
+    guide(axis, column(rows, "N"), column(rows, "specific_flow_mean"), column(rows, "specific_flow_std"), BLUE)
+    axis.set_ylabel("Caudal específico (p/(m·s))")
+    axis.set_ylim(0, None)
+    axis.set_xlabel("Cantidad de agentes $N$")
+    comma_axis(axis)
     save(figure, FIGURES / "caudal-n")
 
 
@@ -148,17 +145,19 @@ def series_eta(noise: float, seed: int):
 
 def manada_tiempo() -> None:
     """Izquierda: s(t). Derecha: φ(t) de cada realización hasta que vio la salida la mitad (lo
-    que entra en el escalar); con pocos buscando, φ fluctúa y ya no describe a la manada."""
+    que entra en el escalar); con pocos buscando, φ fluctúa y ya no describe a la manada. Los
+    tres η de las animaciones: los extremos y el que pasa al estudio 3."""
     figure, (left, right) = plt.subplots(1, 2, figsize=(14.4, 5.4), gridspec_kw={"wspace": .3})
-    for noise, color in ((0.0, BLUE), (1.0, ORANGE)):
+    for noise, color in ((0.0, BLUE), (CHOSEN_ETA, PURPLE), (1.0, ORANGE)):
         for k, seed in enumerate(SEEDS):
             data = series_eta(noise, seed)
-            label = f"$\\eta$ = {comma(noise)}" if k == 0 else None
+            label = f"$\\eta$ = {comma(noise, 0 if noise in (0.0, 1.0) else 1)}" if k == 0 else None
             left.plot(data["time"], data["searching"] / N_AGENTS, color=color, linewidth=1.3, alpha=.8, label=label)
             half = np.argmax(data["searching"] <= N_AGENTS / 2) if (data["searching"] <= N_AGENTS / 2).any() \
                 else len(data["time"])
             right.plot(data["time"][:half], data["phi"][:half], color=color, linewidth=1.3, alpha=.8, label=label)
     left.axhline(0.1, color=MUTED, linestyle=":", linewidth=1.6)
+    left.text(1.15, 0.115, "0,1", color=MUTED, fontsize=18, va="bottom")  # nivel que define t_b
     right.axvline(TRANSIENT, color=MUTED, linestyle=":", linewidth=1.6)
     left.set_ylabel("Fracción que no vio la salida")
     right.set_ylabel("Polarización local\nde los que buscan")
@@ -170,7 +169,7 @@ def manada_tiempo() -> None:
         powers(axis)
         comma_axis(axis, "y")
     handles, labels = left.get_legend_handles_labels()
-    figure.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.96), ncol=2, fontsize=20)
+    figure.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.96), ncol=3, fontsize=20)
     save(figure, FIGURES / "manada-tiempo")
 
 
@@ -402,9 +401,6 @@ def valores() -> None:
     out["caidaN"] = f"un {round(100 * drop):d} \\%"
     above = [k for k, r in n.items() if float(r["specific_flow_mean"]) > BAND[1]]
     out["nMinBanda"] = str(min(k for k in n if k > max(above))) if above else str(min(n))
-    door = {int(r["N"]): r for r in table("fuerza-social-puerta.csv")}
-    out["contactoNCien"] = f"{round(100 * float(door[100]['touching'])):d} \\%"
-    out["contactoNMil"] = f"{round(100 * float(door[1000]['touching'])):d} \\%"
 
     manada = [r for r in table("manada.csv") if float(r["eta"]) <= 0.5]
     faster = [r for r in manada if float(r["t90_diff_mean"]) + float(r["t90_diff_half_ci95"]) < 0]

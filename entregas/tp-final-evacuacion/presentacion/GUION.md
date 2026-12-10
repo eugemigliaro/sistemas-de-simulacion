@@ -116,13 +116,12 @@ Caen en la banda A = 750 N (1,36) y A = 1000 N (1,66). Elegimos **1000 N**, el m
 - *¿Sus agentes están en condiciones normales?* No del todo: v_d = 1,5 m/s, heredado del TP5, es el techo de lo que [B26] cita como nervioso.
 - *¿Por qué A chico se traba?* Sin fuerza social, los agentes se tocan y la fricción sostiene el arco. La fuerza social los separa antes del contacto (inferencia nuestra, consistente con que desde 500 N no se traba ninguna).
 
-### 17. Estudio 1: caudal y contacto en función de N (0:50)
+### 17. Estudio 1: caudal en función de N (0:40)
 
 Ahora **ponemos a prueba la calibración**: dejamos A = 1000 N y la misma sala, y movemos solo la cantidad de gente, de 100 a 1000. Si el caudal específico fuera una propiedad de la salida, esta curva sería plana. **No lo es:** baja un 38 %, de 2,32 a 1,44 p/(m·s). Con 100 y 200 agentes queda por encima del rango experimental, y con 300 en su borde. Es lo que nos había anticipado Parisi.
 
-¿Por qué baja, si la salida siempre tiene cola? Abajo: medimos la cola, los agentes a menos de 2 m del centro de la salida. Siempre hay al menos 9, incluso con N = 100: la salida nunca se queda sin cola. Lo que cambia es el contacto: con 100 agentes se toca el 5 % de la cola; con 1000, el 96 %. Con más gente empujando desde atrás, la presión vence a la repulsión, aparece la fricción y la cola se frena (rapidez mediana de 0,24 a 0,05 m/s).
-
 **Preguntas previstas:**
+- *¿Por qué baja?* No es que falte cola: entre el 10 % y el 90 % de las salidas siempre hay al menos 9 agentes a menos de 2 m del centro de la salida, incluso con N = 100. Lo que cambia es el contacto: con 100 agentes se toca el 5 % de la cola; con 1000, el 96 %, y la rapidez mediana frente a la salida cae de 0,24 a 0,05 m/s. Inferencia nuestra, no probada: con más gente empujando desde atrás, la presión vence a la repulsión, aparece la fricción y la cola se frena. Está en `docs/decisiones.md`; no va en la diapositiva porque es una correlación.
 - *¿Por qué de 100 a 1000?* Lo pidió Parisi en la devolución de la propuesta.
 - *¿Entonces ningún A reproduce un caudal constante?* Es lo que anticipó Parisi; nosotros lo medimos solo con A = 1000 N.
 - *¿Afecta a los estudios 2 y 3?* No: usan siempre N = 500, donde se calibró.
@@ -131,11 +130,11 @@ Ahora **ponemos a prueba la calibración**: dejamos A = 1000 N y la misma sala, 
 
 Ahora no todos ven la salida: d_vis = 7 m. Azul, los que la buscan; naranja, los que ya la vieron. Con η = 0, la manada se ordena y recorre la sala en bloque, por el borde, hasta que alguno ve la salida. Con η = 1, cada uno gira al azar y la salida se encuentra de a uno: en 600 s salen 84. En el medio, η = 0,4, el que pasa al estudio 3: la manada sigue junta pero más abierta, y a la salida llega gente más repartida en el tiempo. En esta realización el 90 % sale a los 281 s, contra 326 s con η = 0.
 
-### 19. Estudio 2: búsqueda y polarización en el tiempo (0:40)
+### 19. Estudio 2: búsqueda y polarización en el tiempo (0:50)
 
-Izquierda: la fracción que todavía no vio la salida. Con η = 0, la búsqueda termina en un par de minutos; con η = 1, en miles de segundos. La línea punteada es el 10 %: ahí se lee t_b.
+Los tres η de las animaciones, con los mismos valores. Izquierda: la fracción que todavía no vio la salida. Con η = 0, la búsqueda termina en un par de minutos; con η = 1, en miles de segundos; con η = 0,4, en violeta, tarda un poco más que con η = 0 (t_b de 189 ± 54 s contra 135 ± 33 s). La línea punteada es el 0,1: ahí se lee t_b.
 
-Derecha: la polarización de los que buscan, cada realización hasta que vio la salida la mitad. Con η = 0 se ordenan en unos 20 s y quedan cerca de 1; con η = 1 queda cerca de 0,16. El escalar es su media desde los 20 s, la línea vertical.
+Derecha: la polarización de los que buscan. Cada curva termina cuando la mitad de los agentes ya vio la salida: después quedan pocos buscando, cada uno con pocos vecinos, y φ sube solo porque pocas direcciones al azar se cancelan menos; ya no describe a la manada. Con η = 0 se ordenan en unos 20 s, la línea vertical, y quedan cerca de 1; con η = 0,4, la manada sigue ordenada pero menos, cerca de 0,83; con η = 1 queda cerca de 0,16. El escalar del gráfico siguiente, φ̄, es la media de cada curva entre esa línea y su final.
 
 ### 20. Estudio 2: t_b y t90 en función de η (0:40)
 
@@ -151,7 +150,7 @@ La polarización media en el estacionario. Es la transición del Vicsek del TP2:
 
 La diferencia de t90 contra la misma condición inicial con todos viendo la salida, con el intervalo del 95 %. Por debajo de 0, evacúa más rápido. Con η de 0,05 a 0,45 la diferencia es significativa en 8 de los 11 valores. **La mayor es con η = 0,4: 34 s menos.** Ese η pasa al estudio 3.
 
-¿Por qué? Frente a la salida hay la misma cantidad de gente, pero se toca menos: el 76 % de la cola con η = 0,4 contra el 87 % si todos ven la salida. Inferencia nuestra: si la gente llega escalonada, empuja menos desde atrás. Es el mismo mecanismo del estudio 1.
+¿Por qué? Frente a la salida hay la misma cantidad de gente, pero se toca menos: el 76 % de la cola con η = 0,4 contra el 87 % si todos ven la salida. Inferencia nuestra: si la gente llega escalonada, empuja menos desde atrás. Es el mismo mecanismo que, creemos, hace bajar el caudal con N en el estudio 1.
 
 ---
 

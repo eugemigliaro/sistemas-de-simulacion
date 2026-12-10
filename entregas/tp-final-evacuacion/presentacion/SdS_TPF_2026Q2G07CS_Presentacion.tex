@@ -262,7 +262,7 @@ Polarización local de los que buscan:
 \varphi_i = \frac{1}{n_i}\Big|\sum_{j} \hat{\vect{v}}_j\Big|, \qquad \varphi(t) = \langle \varphi_i \rangle_i
 \]
 {\small $j$: los $n_i$ que buscan a menos de $\dvis$ de $i$}\par
-$\bar\varphi$: media de $\varphi(t)$ en el estacionario\par\bigskip
+$\bar\varphi$: media de $\varphi(t)$ en el estacionario, mientras busca al menos la mitad\par\bigskip
 Espera: de ver la salida a salir, media sobre los agentes
 \end{column}
 \end{columns}
@@ -304,11 +304,9 @@ Banda: \textcolor{banda}{\textbf{rango experimental}} de $J/d$\par\bigskip
 \fuente{Rango experimental en condiciones normales: tabla de la Teórica 6 (nueve fuentes, 1958 a 2007).}
 \end{frame}
 
-\begin{frame}{Estudio 1: caudal y contacto en función de $N$}
-\figura[.56]{caudal-n.pdf}{%
-$J/d$ baja \valor{caidaN} entre $N = 100$ y $N = 1000$\par\bigskip
-En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
-\cond{Cola: a menos de 2 m del centro de la salida, entre el 10 \% y el 90 \% de las salidas.}}
+\begin{frame}{Estudio 1: caudal en función de $N$}
+\figura{caudal-n.pdf}{%
+$J/d$ baja \valor{caidaN} entre $N = 100$ y $N = 1000$}
 \end{frame}
 
 % ---------------------------------------------------------- estudio 2
@@ -318,7 +316,7 @@ En la cola se tocan más: del \valor{contactoNCien} al \valor{contactoNMil}
 
 \begin{frame}{Estudio 2: búsqueda y polarización en el tiempo}
 \centering\grafico[5.7cm]{manada-tiempo.pdf}
-\cond{Polarización: hasta que vio la salida la mitad; $\bar\varphi$ es su media desde los 20 s.}
+\cond{Punteada vertical: 20 s, fin del transitorio. Cada curva de polarización termina cuando la mitad de los agentes ya vio la salida.}
 \end{frame}
 
 \begin{frame}{Estudio 2: $\tb$ y $t_{90}$ en función de $\eta$}
@@ -378,7 +376,7 @@ Híbrido $<$ TSDMD $<$ EDMD en los dos casos
 
 \begin{frame}{Conclusiones}
 \begin{itemize}\setlength\itemsep{9pt}
-\item Con $A = 1000$ N el caudal cae en el rango experimental, pero baja \valor{caidaN} de $N = 100$ a 1000: con más gente, más contacto en la cola
+\item Con $A = 1000$ N el caudal cae en el rango experimental, pero baja \valor{caidaN} de $N = 100$ a 1000
 \item Con ruido de la manada hasta $\eta = 0{,}5$ limita la salida; con más ruido, la búsqueda
 \item Ver la salida desde \valor{cruceEtaCeroCorto} ($\eta = 0$) o \valor{cruceEtaCuatroCorto} ($\eta = 0{,}4$) alcanza para que limite la salida
 \item Con algo de ruido se evacúa más rápido que si todos ven la salida
