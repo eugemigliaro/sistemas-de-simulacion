@@ -2,7 +2,7 @@
 
 - `SdS_TPF_2026Q2G07CS_Presentacion.tex`: fuente Beamer, con el formato del TP4 y el TP5. Cada diapositiva lleva un título, una figura o un esquema y pocas líneas; lo demás se dice.
 - `valores.tex`: números de los resultados. Lo genera `scripts/build_figures.py` desde `experiments/results`; no editarlo a mano. Lo que todavía no tiene datos aparece como "[pendiente]" en el PDF.
-- `enlaces.json`: enlaces públicos de las diez animaciones (claves `navegacion`, `a0`, `a1000`, `a2000`, `eta0`, `eta04`, `eta1`, `dvis1`, `dvis5` y `dvis56`). Cada estudio lleva tres: los dos extremos del barrido y el valor intermedio que se usa en el resto del trabajo. `build_presentation.py` los escribe en `enlaces.tex`, debajo de cada fotograma; mientras falten, dice "Enlace de YouTube pendiente".
+- `enlaces.json`: enlaces públicos de las diez animaciones (claves `navegacion`, `a0`, `a1000`, `a2000`, `eta0`, `eta04`, `eta1`, `dvis1`, `dvis5` y `dvis56`). Cada estudio lleva tres: los dos extremos del barrido y el valor intermedio que se usa en el resto del trabajo. `build_presentation.py` los escribe en `enlaces.tex`, debajo de cada fotograma; mientras falten, dice "Enlace de YouTube pendiente". Van en la forma corta `https://youtu.be/<código>`, aunque los videos se subieron como Shorts: la dirección `youtube.com/shorts/...` no entra en una línea debajo de un fotograma de un tercio de ancho.
 - `figuras/`: figuras (PDF y PNG) y fotogramas de las animaciones (`anim-*.png`).
 - `manim/navegacion.py`: animación explicativa de la regla de la dirección deseada (manada, paredes y salida), con Manim y fondo blanco, como las diapositivas.
 - `videos/`: los MP4 que se suben a YouTube y se embeben en el PPTX. No se versionan.
@@ -28,6 +28,7 @@ make presentation   # PDF oficial y PPTX
 
 ## Antes de entregar
 
-1. Subir `videos/*.mp4` a YouTube (público o no listado), completar `enlaces.json` y regenerar.
-2. Repartir el guion entre los tres y ensayar: 10 a 15 min [GPRES 1.3, 3.1 y 3.2].
-3. Probar el PPTX con los videos en la computadora de la exposición.
+1. Repartir el guion entre los tres y ensayar: la defensa es de 20 min (dato del grupo, 07/12) [GPRES 3.1 y 3.2].
+2. Probar el PPTX con los videos en la computadora de la exposición.
+
+Los videos ya están en YouTube y sus enlaces en `enlaces.json` (10/12). Si se vuelve a generar alguno, hay que subirlo de nuevo y cambiar su enlace.
