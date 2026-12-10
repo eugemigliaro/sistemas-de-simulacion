@@ -9,12 +9,15 @@
 
 namespace tpf {
 
-// Celdas de lado >= 2 radius_max (más el corte de la fuerza social, si la hay) que cubren la sala y la franja de salida (CIM del TP1).
-// Solo se recorren las celdas ocupadas, en el mismo orden que el barrido completo: el costo
-// por paso es proporcional a los agentes y no a las ~10^4 celdas de la sala.
+// Celdas cuadradas que cubren la sala y la franja de salida (CIM del TP1). Las de las fuerzas
+// tienen lado >= 2 radius_max (más el corte de la fuerza social, si la hay); las de la
+// manada, lado >= R o d_vis. Solo se recorren las celdas ocupadas, en el mismo orden que el
+// barrido completo: el costo por paso es proporcional a los agentes y no a las celdas.
 class CellGrid {
 public:
     CellGrid(const Params& params, const Room& room);
+    // Lado de celda de al menos `min_size` (infinito: una sola celda).
+    CellGrid(const Params& params, const Room& room, double min_size);
 
     void build(const std::vector<Agent>& agents, const std::vector<std::size_t>& indices);
 

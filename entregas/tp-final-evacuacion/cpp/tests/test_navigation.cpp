@@ -2,6 +2,7 @@
 // criterio de atasco del TP final.
 #include <cmath>
 #include <numbers>
+#include <random>
 #include <stdexcept>
 #include <sstream>
 #include <string>
@@ -386,6 +387,88 @@ int main() {
         Params loud = q;
         loud.herd_noise = 1.5;  // fuera de [0, 1]
         CHECK_THROWS(std::invalid_argument, validate(loud));
+    }
+
+    // ---------------------------------------------------------------- manada: celdas contra todos los pares
+    {
+        // 150 agentes repartidos en varias celdas: la media vecindad tiene que encontrar los
+        // mismos vecinos que comparar todos contra todos, con las dos reglas de manada.
+        // Uno de cada cuatro ve la puerta; el último ya salió y no es vecino de nadie.
+        std::mt19937_64 rng(7);
+        std::uniform_real_distribution<double> coordinate(0.3, 19.7);
+        std::uniform_real_distribution<double> turn(0.0, 2.0 * std::numbers::pi);
+        std::vector<Agent> crowd;
+        std::vector<std::size_t> all;
+        for (std::size_t k = 0; k < 150; ++k) {
+            Agent a = agent_at({coordinate(rng), coordinate(rng)});
+            const double heading = turn(rng);
+            const double walking = turn(rng);
+            a.heading = a.own = {std::cos(heading), std::sin(heading)};
+            a.velocity = {1.5 * std::cos(walking), 1.5 * std::sin(walking)};
+            a.sees_door = k % 4 == 0;
+            crowd.push_back(a);
+            all.push_back(k);
+        }
+        crowd.back().outside = true;
+        crowd.back().position = {crowd[1].position.x, crowd[1].position.y + 0.5};
+        auto close = [&](std::size_t i, std::size_t k, double radius) {
+            return !crowd[k].outside && norm_squared(crowd[k].position - crowd[i].position) < radius * radius;
+        };
+        auto blind = [&](std::size_t i) { return !crowd[i].outside && !crowd[i].sees_door; };
+
+        Params v = p;
+        v.agents = 150;
+        v.herd_model = HerdModel::Vicsek;
+        v.visibility = 3.0;
+        const Room room_v(v);
+        std::vector<Agent> agents = crowd;
+        std::vector<Vec2> expected(agents.size());
+        int pairs = 0;
+        for (std::size_t i : all) {
+            if (!blind(i)) continue;
+            Vec2 sum{};
+            for (std::size_t k : all) {
+                if (!close(i, k, v.visibility)) continue;
+                sum += (1.0 / norm(agents[k].velocity)) * agents[k].velocity;
+                pairs += k != i ? 1 : 0;
+            }
+            expected[i] = avoid_walls(room_v, agents[i].position, (1.0 / norm(sum)) * sum, agents[i].velocity,
+                                      v.visibility);
+        }
+        Navigation vicsek(v, room_v);
+        vicsek.start(agents, all);
+        vicsek.herd(agents, all);
+        vicsek.steer(agents, all);
+        bool same = pairs > 300;  // que haya vecinos de sobra en celdas distintas
+        for (std::size_t i : all) {
+            if (blind(i)) same = same && norm(agents[i].heading - expected[i]) < 1e-12;
+        }
+        CHECK(same);
+
+        Params h = p;
+        h.agents = 150;
+        h.panic = 1.0;
+        h.herd_radius = 3.0;
+        const Room room_h(h);
+        agents = crowd;
+        pairs = 0;
+        for (std::size_t i : all) {
+            if (!blind(i)) continue;
+            Vec2 sum{};
+            for (std::size_t k : all) {
+                if (k == i || !close(i, k, h.herd_radius)) continue;
+                sum += desired_direction(room_h, agents[k]);
+                ++pairs;
+            }
+            expected[i] = norm(sum) > 1e-12 ? (1.0 / norm(sum)) * sum : agents[i].heading;
+        }
+        Navigation helbing(h, room_h);
+        helbing.herd(agents, all);
+        same = pairs > 300;
+        for (std::size_t i : all) {
+            if (blind(i)) same = same && norm(agents[i].heading - expected[i]) < 1e-12;
+        }
+        CHECK(same);
     }
 
     // ---------------------------------------------------------------- vicsek: corrida chica

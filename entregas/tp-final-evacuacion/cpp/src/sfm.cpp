@@ -5,14 +5,16 @@
 
 namespace tpf {
 
+// Con fuerza social, la celda alcanza también para los pares dentro del corte.
 CellGrid::CellGrid(const Params& p, const Room& room)
+    : CellGrid(p, room, 2.0 * p.radius_max + (p.social_a > 0.0 ? p.social_cutoff : 0.0)) {}
+
+CellGrid::CellGrid(const Params& p, const Room& room, double min_size)
     : x0_(-1.0),
       y0_(-(room.exit_distance + 1.0)) {
     // La franja de afuera llega a exit_distance; un metro de margen alrededor.
     const double width = p.side + 2.0;
     const double height = p.side + room.exit_distance + 2.0;
-    // Con fuerza social, la celda alcanza también para los pares dentro del corte.
-    const double min_size = 2.0 * p.radius_max + (p.social_a > 0.0 ? p.social_cutoff : 0.0);
     columns_ = std::max(1, static_cast<int>(width / min_size));
     rows_ = std::max(1, static_cast<int>(height / min_size));
     size_ = std::max(width / columns_, height / rows_);

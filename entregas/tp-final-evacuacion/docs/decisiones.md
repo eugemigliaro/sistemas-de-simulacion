@@ -280,6 +280,13 @@ Pedido del usuario (07/12): correr de nuevo todos los estudios en esta computado
 - El estudio 3 no hace falta repetirlo: su tanda del 04/12 es de esta computadora (ver su sección de resultados).
 - Los resultados de cada estudio se reemplazan por los de esta computadora. Los anteriores quedan en el historial de git.
 
+## Búsqueda de vecinos de la manada: media vecindad (10/12)
+
+- **Antes:** la manada (Vicsek y la regla de Helbing) recorría, para cada agente que no ve la puerta, su celda y las 8 de alrededor. Cuando ninguno de los dos ve la puerta, la distancia de un par se medía dos veces, una desde cada agente. El resultado era correcto (cada uno sumaba a cada vecino una vez), pero se repetía trabajo y no se aprovechaba la simetría, a diferencia del TP2 (`tp2-bandadas/cpp/src/neighbors.cpp`).
+- **Ahora** (pedido del usuario): la manada usa la misma grilla que las fuerzas (`CellGrid`), con celdas de lado ≥ d_vis (o R) y la media vecindad del CIM del TP1. Cada par se mide una sola vez y cada uno le suma al otro lo que ve de él, si no ve la puerta. Queda un solo CIM en el motor.
+- **Mismos vecinos:** una prueba nueva compara, con 150 agentes en varias celdas, la dirección de cada agente contra la que da comparar todos contra todos, con las dos reglas. Si se saca una de las celdas vecinas de la media vecindad, la prueba falla.
+- **Las corridas no se repitieron** (pedido del usuario). Los resultados, las figuras y las animaciones de los estudios 2 y 3 son del motor del commit 7530798. Con la misma semilla, el motor nuevo suma los versores en otro orden: cambia el redondeo y, como la dinámica es caótica, las trayectorias se separan. Es lo mismo que pasa entre computadoras distintas; las medias deberían quedar dentro de las barras. El estudio 1 no cambia: con visibilidad total no hay manada, y la grilla de las fuerzas es la misma.
+
 ## Estudio 1: fuerza social
 
 Diseño decidido por el grupo el 03/12, antes de las corridas.

@@ -14,12 +14,6 @@ Vec2 normalized(const Vec2& z, const Vec2& fallback) noexcept {
     return length > 1e-12 ? (1.0 / length) * z : fallback;
 }
 
-// Lado mínimo de las celdas de la grilla de vecinos: R (helbing) o d_vis (vicsek).
-int cell_count(const Params& p) noexcept {
-    const double radius = p.herd_model == HerdModel::Vicsek ? p.visibility : p.herd_radius;
-    return std::isfinite(radius) ? std::max(1, static_cast<int>(p.side / radius)) : 1;
-}
-
 }  // namespace
 
 Vec2 avoid_walls(const Room& room, const Vec2& position, const Vec2& e, const Vec2& velocity, double visibility) {
@@ -77,19 +71,16 @@ Vec2 avoid_walls(const Room& room, const Vec2& position, const Vec2& e, const Ve
 Navigation::Navigation(const Params& p, const Room& room)
     : params_(p),
       room_(room),
-      cells_(cell_count(p)),
-      head_(),
-      next_(static_cast<std::size_t>(p.agents), -1),
+      // Celdas de lado >= R (o d_vis): los vecinos están en la celda o en las de al lado.
+      grid_(p, room, p.herd_model == HerdModel::Vicsek ? p.visibility : p.herd_radius),
       direction_(static_cast<std::size_t>(p.agents)),
+      sum_(static_cast<std::size_t>(p.agents)),
+      count_(static_cast<std::size_t>(p.agents), 0),
       updated_(static_cast<std::size_t>(p.agents)),
       anchor_(static_cast<std::size_t>(p.agents)),
       reflected_(static_cast<std::size_t>(p.agents), 0),
       vicsek_(static_cast<std::size_t>(p.agents)),
-      rng_(p.seed ^ 0x2545f4914f6cdd1dull) {
-    // Celdas de lado >= R (o d_vis) sobre la sala: los vecinos están en la celda o en las 8 de alrededor.
-    cell_size_ = p.side / cells_;
-    head_.assign(static_cast<std::size_t>(cells_ * cells_), -1);
-}
+      rng_(p.seed ^ 0x2545f4914f6cdd1dull) {}
 
 bool Navigation::update_sight(std::vector<Agent>& agents, const std::vector<std::size_t>& active, double time,
                               Writer& writer) const {
@@ -144,45 +135,43 @@ Vec2 Navigation::rotate_noise(const Vec2& e) {
     return {c * e.x - s * e.y, s * e.x + c * e.y};
 }
 
-void Navigation::fill_grid(const std::vector<Agent>& agents, const std::vector<std::size_t>& active) {
-    std::fill(head_.begin(), head_.end(), -1);
+void Navigation::gather(const std::vector<Agent>& agents, const std::vector<std::size_t>& active, double radius) {
+    inside_.clear();
     for (std::size_t i : active) {
-        const Agent& a = agents[i];
-        if (a.outside) continue;
-        const auto cx = std::clamp(static_cast<int>(std::floor(a.position.x / cell_size_)), 0, cells_ - 1);
-        const auto cy = std::clamp(static_cast<int>(std::floor(a.position.y / cell_size_)), 0, cells_ - 1);
-        const auto cell = static_cast<std::size_t>(cy * cells_ + cx);
-        next_[i] = head_[cell];
-        head_[cell] = static_cast<int>(i);
+        if (agents[i].outside) continue;
+        inside_.push_back(i);
+        sum_[i] = {};
+        count_[i] = 0;
     }
+    grid_.build(agents, inside_);
+    const double radius_squared = radius * radius;
+    // Media vecindad, como en el CIM del TP1: cada par se mide una sola vez y la relación es
+    // simétrica, así que cada uno le suma al otro lo que ve de él (si no ve la puerta).
+    grid_.for_each_pair(agents, [&](std::size_t i, std::size_t j) {
+        if (norm_squared(agents[i].position - agents[j].position) >= radius_squared) return;
+        if (!agents[i].sees_door) {
+            sum_[i] += direction_[j];
+            ++count_[i];
+        }
+        if (!agents[j].sees_door) {
+            sum_[j] += direction_[i];
+            ++count_[j];
+        }
+    });
 }
 
 void Navigation::herd_vicsek(std::vector<Agent>& agents, const std::vector<std::size_t>& active) {
     if (!std::isfinite(params_.visibility)) return;
-    fill_grid(agents, active);
-    const double radius_squared = params_.visibility * params_.visibility;
+    // Lo que los vecinos ven de cada uno: el versor de su velocidad (nulo si está quieto).
     for (std::size_t i : active) {
-        const Agent& a = agents[i];
-        if (a.outside || a.sees_door) continue;
-        const int cx = std::clamp(static_cast<int>(std::floor(a.position.x / cell_size_)), 0, cells_ - 1);
-        const int cy = std::clamp(static_cast<int>(std::floor(a.position.y / cell_size_)), 0, cells_ - 1);
-        Vec2 sum{};  // él incluido (distancia 0)
-        for (int y = std::max(0, cy - 1); y <= std::min(cells_ - 1, cy + 1); ++y) {
-            for (int x = std::max(0, cx - 1); x <= std::min(cells_ - 1, cx + 1); ++x) {
-                for (int j = head_[static_cast<std::size_t>(y * cells_ + x)]; j >= 0;
-                     j = next_[static_cast<std::size_t>(j)]) {
-                    const auto k = static_cast<std::size_t>(j);
-                    if (norm_squared(agents[k].position - a.position) < radius_squared)
-                        sum += normalized(agents[k].velocity, Vec2{});
-                }
-            }
-        }
-        updated_[i] = normalized(sum, vicsek_[i]);
+        if (!agents[i].outside) direction_[i] = normalized(agents[i].velocity, Vec2{});
     }
+    gather(agents, active, params_.visibility);
     for (std::size_t i : active) {
         const Agent& a = agents[i];
         if (a.outside || a.sees_door) continue;
-        vicsek_[i] = rotate_noise(updated_[i]);
+        // Él incluido (distancia 0); si la suma se anula, queda la anterior.
+        vicsek_[i] = rotate_noise(normalized(sum_[i] + direction_[i], vicsek_[i]));
     }
 }
 
@@ -230,45 +219,25 @@ void Navigation::herd(std::vector<Agent>& agents, const std::vector<std::size_t>
     const double v_min = params_.herd_frustration;
     const bool motion = params_.herd_motion;
     if (p <= 0.0 && params_.herd_noise <= 0.0 && v_min <= 0.0 && !(motion && params_.herd_memory)) return;
-    auto cell_of = [&](double coordinate) {
-        return std::clamp(static_cast<int>(std::floor(coordinate / cell_size_)), 0, cells_ - 1);
-    };
-    // Grilla con los agentes adentro de la sala y lo que ven de cada uno: su dirección
-    // deseada actual o, con marcha, su desplazamiento desde la revisión anterior.
-    std::fill(head_.begin(), head_.end(), -1);
+    // Lo que los vecinos ven de cada uno: su dirección deseada actual o, con marcha, su
+    // desplazamiento desde la revisión anterior.
     bool anyone_blind = false;
     for (std::size_t i : active) {
         const Agent& a = agents[i];
         if (a.outside) continue;
         direction_[i] = motion ? a.position - anchor_[i] : desired_direction(room_, a);
         anyone_blind = anyone_blind || !a.sees_door;
-        const auto cell = static_cast<std::size_t>(cell_of(a.position.y) * cells_ + cell_of(a.position.x));
-        next_[i] = head_[cell];
-        head_[cell] = static_cast<int>(i);
     }
     if (!anyone_blind) {
         anchor(agents);
         return;
     }
-    const double radius_squared = params_.herd_radius * params_.herd_radius;
+    gather(agents, active, params_.herd_radius);
     for (std::size_t i : active) {
-        Agent& a = agents[i];  // en este bucle solo cambia `own` al sortear (los vecinos leen direction_)
+        Agent& a = agents[i];
         if (a.outside || a.sees_door) continue;
-        const int cx = cell_of(a.position.x);
-        const int cy = cell_of(a.position.y);
-        Vec2 sum{};
-        int neighbours = 0;
-        for (int y = std::max(0, cy - 1); y <= std::min(cells_ - 1, cy + 1); ++y) {
-            for (int x = std::max(0, cx - 1); x <= std::min(cells_ - 1, cx + 1); ++x) {
-                for (int j = head_[static_cast<std::size_t>(y * cells_ + x)]; j >= 0;
-                     j = next_[static_cast<std::size_t>(j)]) {
-                    const auto k = static_cast<std::size_t>(j);
-                    if (k == i || norm_squared(agents[k].position - a.position) >= radius_squared) continue;
-                    sum += direction_[k];
-                    ++neighbours;
-                }
-            }
-        }
+        const Vec2 sum = sum_[i];
+        const int neighbours = count_[i];
         const Vec2 moved = a.position - anchor_[i];
         Vec2 base = params_.herd_memory ? a.heading : a.own;
         if (params_.herd_memory && motion && !reflected_[i]) base = normalized(moved, base);

@@ -6,6 +6,7 @@
 
 #include "tpf/model.hpp"
 #include "tpf/output.hpp"
+#include "tpf/sfm.hpp"
 
 namespace tpf {
 
@@ -65,11 +66,11 @@ public:
 private:
     const Params& params_;
     const Room& room_;
-    double cell_size_;
-    int cells_;
-    std::vector<int> head_;
-    std::vector<int> next_;
-    std::vector<Vec2> direction_;  // dirección deseada de cada agente en el instante de la revisión
+    CellGrid grid_;                    // celdas de lado >= R (o d_vis)
+    std::vector<std::size_t> inside_;  // los de `active` adentro de la sala
+    std::vector<Vec2> direction_;      // lo que los vecinos ven de cada agente en la revisión
+    std::vector<Vec2> sum_;            // suma de lo que ve de sus vecinos (sin él)
+    std::vector<int> count_;           // cuántos vecinos tiene
     std::vector<Vec2> updated_;
     std::vector<Vec2> anchor_;      // posición en la revisión anterior
     std::vector<char> reflected_;   // se reflejó desde la revisión anterior
@@ -78,7 +79,9 @@ private:
 
     Vec2 random_direction();
     Vec2 rotate_noise(const Vec2& e);
-    void fill_grid(const std::vector<Agent>& agents, const std::vector<std::size_t>& active);
+    // Para los de `active` adentro de la sala que no ven la puerta: sum_ y count_ con lo que
+    // ven (direction_) de los demás adentro a menos de `radius` entre centros.
+    void gather(const std::vector<Agent>& agents, const std::vector<std::size_t>& active, double radius);
     void herd_vicsek(std::vector<Agent>& agents, const std::vector<std::size_t>& active);
 };
 
